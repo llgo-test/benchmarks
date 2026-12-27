@@ -117,7 +117,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
     wasmTarget: html.match(/data-wasm-target="([^"]+)"/)?.[1],
   };
   const document = {
-    body: { dataset }, createElement: () => element(), querySelectorAll: () => [raw],
+    title: file, body: { dataset }, createElement: () => element(), querySelectorAll: () => [raw],
     querySelector(selector) {
       if (selector === '.site-nav') return nav;
       if (!elements.has(selector)) elements.set(selector, element());
@@ -147,9 +147,13 @@ const views = ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo
 
 test('all views keep navigation, raw files, run requests and trends on the selected track', async () => {
   for (const file of views) {
-    for (const query of ['', '?track=newgen']) {
+    for (const query of ['', '?track=dev']) {
       const p = await loadView(file, query);
       const root = query ? 'newgen/data/' : 'data/';
+      const branch = query ? 'dev' : 'main';
+      assert.deepEqual(p.switches.map(link => link.textContent), ['main', 'dev']);
+      assert.equal(p.dataset.track, branch);
+      assert.ok(p.evaluate('document.title').endsWith(' · ' + branch));
       assert.equal(p.switches.find(link => link['aria-current']).href, file + query);
       assert.ok(p.links.every(link => link.href.endsWith('.html' + query)));
       assert.ok(p.raw.href.startsWith(root));
@@ -174,9 +178,29 @@ test('all views keep navigation, raw files, run requests and trends on the selec
   }
 });
 
-test('missing NewGen indexes show a pending view without reading legacy data', async () => {
+test('old history links select the same data and use branch names for navigation', async () => {
+  for (const [track, branch] of [['newgen', 'dev'], ['legacy', 'main'], ['main', 'main']]) {
+    const p = await loadView('index.html', '?track=' + track);
+    assert.equal(p.dataset.track, branch);
+    assert.equal(p.requests[0], (branch === 'dev' ? 'newgen/' : '') + 'data/wasm/index.json');
+    assert.equal(p.switches.find(a => a['aria-current']).href, 'index.html' + (branch === 'dev' ? '?track=dev' : ''));
+  }
+});
+
+test('branch search follows LLGo even when the workflow ran on benchmarks main', async () => {
+  for (const [file, state, filter] of [['index.html', 'wasmState', 'wasmFilteredRuns'], ['linux.html', 'state', 'filteredRuns']]) {
+    const p = await loadView(file, '?track=dev');
+    p.evaluate(state + '.index.runs[0].ref = "main"');
+    for (const [query, count] of [['dev', 1], ['main', 0]]) {
+      p.evaluate(state + '.query = "' + query + '"');
+      assert.equal(p.evaluate(filter + '().length'), count);
+    }
+  }
+});
+
+test('missing dev indexes show a pending view without reading main data', async () => {
   for (const file of views) {
-    const p = await loadView(file, '?track=newgen', {missing: true});
+    const p = await loadView(file, '?track=dev', {missing: true});
     assert.deepEqual(p.requests, [p.raw.href]);
     assert.equal(p.dataset.pending, 'true');
   }
@@ -192,8 +216,8 @@ test('a JS-only tsgo revision leaves standard WASM results and target-specific l
   };
   for (let i = 0; i < 6; i++) history['older' + i] = history.standard;
   history.oldest = {benchmarks: [row('other', 'wasip1'), row('other-js', 'js')]};
-  const wasi = await loadView('index.html', '?track=newgen', {history});
-  const js = await loadView('js-wasm.html', '?track=newgen', {history});
+  const wasi = await loadView('index.html', '?track=dev', {history});
+  const js = await loadView('js-wasm.html', '?track=dev', {history});
   for (const [view, latest, ids] of [[wasi, 'standard', ['gcd', 'other']], [js, 'latest', ['tsgo', 'gcd-js', 'other-js']]]) {
     assert.deepEqual(Array.from(view.evaluate('wasmState.applications.map(row => row.id)')), ids);
     assert.equal(view.elements.get('#wasm-raw').href, 'newgen/data/runs/' + latest + '/results.json');
@@ -206,12 +230,12 @@ test('a JS-only tsgo revision leaves standard WASM results and target-specific l
       assert.ok(view.elements.get('#wasm-application-select').innerHTML.includes('value="' + id + '"'));
     }
   }
-  const awaiting = await loadView('index.html', '?track=newgen', {history: {latest: history.latest}});
+  const awaiting = await loadView('index.html', '?track=dev', {history: {latest: history.latest}});
   assert.equal(awaiting.dataset.pending, 'true');
 });
 
 test('small WASM measurements retain nonzero ratios and distinct signed deltas', async () => {
-  const p = await loadView('index.html', '?track=newgen');
+  const p = await loadView('index.html', '?track=dev');
   const table = p.elements.get('#wasm-size-grid').innerHTML;
   assert.match(table, /-99\.980% vs Go/);
   assert.match(table, /-99\.960% vs Go/);
@@ -222,18 +246,18 @@ test('small WASM measurements retain nonzero ratios and distinct signed deltas',
 });
 
 test('WASM build failures expose an escaped known issue without a size or rank', async () => {
-  const p = await loadView('index.html', '?track=newgen');
+  const p = await loadView('index.html', '?track=dev');
   const cell = p.evaluate(`wasmCellHtml({
     values: {Go: 100, LLGoNoLTO: null},
     builds: {LLGoNoLTO: {status: 'failed', knownIssue: 'NewGen runtime.Caller unavailable "test" <tag>'}}
   }, 'LLGoNoLTO')`);
-  assert.match(cell, /title="NewGen runtime\.Caller unavailable &quot;test&quot; &lt;tag&gt;"/);
-  assert.match(cell, /Build failed.*>NewGen runtime\.Caller unavailable/);
-  assert.doesNotMatch(cell, /<tag>|rank-number|0 B/);
+  assert.match(cell, /title="runtime\.Caller unavailable &quot;test&quot; &lt;tag&gt;"/);
+  assert.match(cell, /Build failed.*>runtime\.Caller unavailable/);
+  assert.doesNotMatch(cell, /NewGen|<tag>|rank-number|0 B/);
 });
 
 test('All shows partial application coverage without relying on hover', async () => {
-  const p = await loadView('index.html', '?track=newgen');
+  const p = await loadView('index.html', '?track=dev');
   p.evaluate(`wasmState.activeApplication = "all";
     historyData = [{benchmarks: [
       {command: "small <demo>", values:{Go:100, LLGoNoLTO:10, LLGoFullLTO:5}},

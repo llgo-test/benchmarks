@@ -4,8 +4,8 @@ function wasmTargetRows(data) {
   return ((data && data.benchmarks) || []).filter(row => ((row.target || {}).goos || "wasip1") === wasmTarget);
 }
 const wasmBaseline = document.body.dataset.wasmBaseline === "TinyGo" ? "TinyGo" : "Go";
-const wasmNewGen = document.body.dataset.track === "newgen";
-const wasmModes = wasmNewGen
+const wasmBranch = document.body.dataset.track || "main";
+const wasmModes = wasmBranch === "dev"
   ? ["LLGoNoLTO", "LLGoFullLTO"]
   : ["LLGoNoLTO", "LLGoDeadcodeDrop", "LLGoFullLTONoGlobalDCE", "LLGoFullLTOGlobalDCE"];
 const wasmCompilers = [wasmBaseline, ...wasmModes];
@@ -183,7 +183,7 @@ function wasmValue(benchmark, compiler) {
   if (!benchmark || !benchmark.values) return NaN;
   const values = benchmark.values;
   // Schema v1 stored only LLGo -Oz. Do not invent historical LTO results.
-  const value = !wasmNewGen && compiler === "LLGoNoLTO" && !Object.hasOwn(values, compiler) ? values.LLGo : values[compiler];
+  const value = wasmBranch === "main" && compiler === "LLGoNoLTO" && !Object.hasOwn(values, compiler) ? values.LLGo : values[compiler];
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : NaN;
 }
 
@@ -192,7 +192,7 @@ function wasmFilteredRuns() {
   const runs = (wasmState.index && wasmState.index.runs) || [];
   if (!query) return runs;
   return runs.filter(function (run) {
-    return [run.llgoCommit, run.sourceCommit, run.ref, run.createdAt, run.llgoCommittedAt, run.key]
+    return [run.llgoCommit, run.sourceCommit, wasmBranch, run.createdAt, run.llgoCommittedAt, run.key]
       .some(function (value) { return String(value || "").toLowerCase().includes(query); });
   });
 }
@@ -257,7 +257,8 @@ function wasmCellHtml(benchmark, compiler) {
   if (!Number.isFinite(value)) {
     const build = benchmark && benchmark.builds && benchmark.builds[compiler];
     const failure = build && ["failed", "timeout"].includes(build.status) ? '<span class="secondary-value">' + (build.status === "timeout" ? "Build timed out" : "Build failed") + "</span>" : "";
-    const issue = build && build.knownIssue ? wasmEscape(build.knownIssue) : "";
+    // Older reports included a compiler generation in this diagnostic.
+    const issue = build && build.knownIssue ? wasmEscape(String(build.knownIssue).replace(/^NewGen /, "")) : "";
     const reason = issue ? '<span class="secondary-value" style="white-space: normal; overflow-wrap: anywhere">' + issue + "</span>" : "";
     return '<td class="matrix-cell missing"' + (issue ? ' title="' + issue + '"' : "") + '>—' + failure + reason + toolchain + '</td>';
   }

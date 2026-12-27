@@ -1,6 +1,6 @@
 # Go, TinyGo, and LLGo WASM application-size CI
 
-The legacy benchmark builds twelve command-line applications for `wasip1/wasm` or `js/wasm` with
+The benchmark on `main` builds twelve command-line applications for `wasip1/wasm` or `js/wasm` with
 the native Go compiler, TinyGo, and LLGo, then compares the final `.wasm` file
 sizes. These are application workloads rather than single-package probes. The
 suite covers image convolution, JSON processing, SHA-256, a streaming Base64
@@ -8,17 +8,17 @@ codec, multi-hash checksums, recursive computation, regular-expression and
 wildcard filters, an HTML path report, Unicode-aware text statistics, and Go
 package import/type metadata processing, and the TypeScript Go compiler.
 
-## NewGen measurements
+## Measurements on dev
 
-`LLGO_TRACK=newgen` selects LLVM 23 and two LLGo modes, `-Oz -lto=off`
+The `dev` workflow (`LLGO_TRACK=newgen` internally) selects LLVM 23 and two LLGo modes, `-Oz -lto=off`
 and `-Oz -lto=full`. Both WASI and GoJS emit the final `.wasm` directly
 through `wasm-ld`. Only TinyGo uses Binaryen on this track. Go, TinyGo and
 LLGo share each application's pinned Go toolchain. The runner sets
-`GOROOT` to match `GOTOOLCHAIN` for NewGen, including the Go 1.27 apps.
+`GOROOT` to match `GOTOOLCHAIN` on `dev`, including the Go 1.27 apps.
 
-NewGen keeps every application in `apps.tsv`. The standard job also runs
-four required cases from [apps-newgen.tsv](apps-newgen.tsv). Legacy
-measurements keep their original application set.
+The `dev` suite keeps every application in `apps.tsv`. The standard job also runs
+four required cases from [apps-newgen.tsv](apps-newgen.tsv). The `main` suite
+keeps its original application set.
 
 - WASI uses the `println` and `fmtprintf` programs from
   [LLGo's binary-size benchmarks](https://github.com/xgo-dev/llgo/tree/dd575e350633012826b2b2dcd9cd0ffd9042a557/benchmark/binary_size).
@@ -28,7 +28,7 @@ measurements keep their original application set.
   two unsigned inputs. For 210 and 84 it publishes 42. `prime-count-js`
   counts primes through the low 16 bits of one input. For 100 it publishes 25.
 
-The NewGen freestanding runtime currently lacks `runtime.Caller` for
+The freestanding runtime on `dev` currently lacks `runtime.Caller` for
 `internal/reflectlite`. The runner still builds all original applications.
 For those LLGo builds only, the specific `LLGO0200` diagnostic for this
 missing function produces a CI warning. Affected cells retain `failed`,
@@ -39,10 +39,10 @@ Remove the exception from `report.py` when the runtime supports this API.
 **All** reflects the valid application pairs at each revision. Check the
 sample count before comparing revisions. When only the two new cases for a
 host build, that host's LLGo trend represents those two cases. It does not
-measure the full application set. NewGen publishes under
+measure the full application set. The `dev` workflow publishes under
 `newgen/data/wasm/` to keep these histories separate.
 
-## Legacy measurements and shared inputs
+## Measurements on main and shared inputs
 
 External applications are **not stored in this repository**. `apps.tsv` records
 an HTTPS repository URL, a full commit SHA, and the upstream command directory

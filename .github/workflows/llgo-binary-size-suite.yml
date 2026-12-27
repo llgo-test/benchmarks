@@ -84,7 +84,7 @@ jobs:
           fi
 
           if [[ -z "$LLGO_COMMIT" ]]; then
-            echo "Missing NewGen revision" >&2
+            echo "Missing dev revision" >&2
             exit 1
           fi
           {
@@ -198,7 +198,7 @@ jobs:
             if [[ -z "$llgo_main_index" ]] ||
                ! git -C .ci/llgo cat-file -e "$LLGO_COMMIT:cmd/llgo/flags.go" ||
                git -C .ci/llgo cat-file -e "$LLGO_COMMIT:ltoplugin" 2>/dev/null; then
-              echo "Expected a NewGen first-parent revision on $LLGO_BRANCH" >&2
+              echo "Expected a first-parent revision on $LLGO_BRANCH" >&2
               exit 1
             fi
           elif [[ -z "$llgo_main_index" ]]; then
@@ -225,7 +225,7 @@ jobs:
           [[ "$("$WASMOPT" --version)" == 'wasm-opt version 132' ]]
           printf 'LLGO_WASMOPT=%s\n' "$WASMOPT" >> "$GITHUB_ENV"
 
-      - name: Build LLGo and the legacy LTO plugin
+      - name: Build LLGo and the main branch LTO plugin when applicable
         run: |
           set -euo pipefail
           source ci/llgo-size/timing.sh

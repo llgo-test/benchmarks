@@ -16,8 +16,8 @@ const state = {
   selectedKeys: [],
 };
 
-const newgen = document.body.dataset.track === "newgen";
-const configs = newgen ? ["Go", "LLGoNoLTO", "LLGoFullLTO"] : [
+const llgoBranch = document.body.dataset.track || "main";
+const configs = llgoBranch === "dev" ? ["Go", "LLGoNoLTO", "LLGoFullLTO"] : [
   "Go",
   "LLGoNoLTO",
   "LLGoDeadcodeDrop",
@@ -293,7 +293,7 @@ function filteredRuns() {
   const query = state.query.trim().toLowerCase();
   if (!query) return state.index.runs;
   return state.index.runs.filter(function (run) {
-    return [commitLabel(run), run.llgoCommit, run.sourceCommit, run.ref, run.llgoCommittedAt, run.createdAt, run.key]
+    return [commitLabel(run), run.llgoCommit, run.sourceCommit, llgoBranch, run.llgoCommittedAt, run.createdAt, run.key]
       .some(function (value) { return String(value || "").toLowerCase().includes(query); });
   });
 }
@@ -468,9 +468,9 @@ async function renderEnvironment() {
   const run = document.run || {};
   dom.envRunner.textContent = normalizeRunner(run);
   dom.envToolchain.textContent = goVersionLabel(run.goVersion || meta.goVersion) + " · LLVM " + (run.llvmVersion || meta.llvmVersion || "—");
-  dom.envLlgo.textContent = commitLabel(meta) + " · " + (newgen ? "NewGen" : run.ref || meta.ref || "main");
+  dom.envLlgo.textContent = commitLabel(meta) + " · " + llgoBranch;
   const runNumber = run.number || meta.number || meta.key;
-  const protocol = newgen ? "Cold build (-a)" : document.sizeProtocol ? "One build · two sizes" : "Historical · original size";
+  const protocol = llgoBranch === "dev" ? "Cold build (-a)" : document.sizeProtocol ? "One build · two sizes" : "Historical · original size";
   dom.envProtocol.textContent = protocol + " · run #" + runNumber;
 }
 

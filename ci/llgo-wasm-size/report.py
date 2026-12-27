@@ -231,7 +231,7 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict], track
         "metric": "total-bytes",
         "protocol": {
             **protocol,
-            "LLGoPostLink": ["LLGo NewGen and wasm-ld"] if track == "newgen" else
+            "LLGoPostLink": ["LLGo dev and wasm-ld"] if track == "newgen" else
                             ["LLGo-pinned Binaryen", "Upstream target-specific post-link processing"],
             "LLGoPostLinkByTarget": {
                 "wasip1": "WASI Preview 1 direct .wasm output",
@@ -251,7 +251,7 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict], track
                           "GOFLAGS": "-mod=readonly -p=1",
                           "buildTimeoutSeconds": float(os.environ.get("LLGO_BUILD_TIMEOUT_SECONDS", "1200"))},
             "sizeScope": "Final .wasm only; any JS host glue is excluded from size",
-            "cachePolicy": "LLGo NewGen package cache with explicit LTO mode" if track == "newgen" else
+            "cachePolicy": "LLGo dev package cache with explicit LTO mode" if track == "newgen" else
                            "LLGo -a rebuilds all packages so ambient flag changes cannot reuse stale archives",
         },
         "toolHashes": {} if track == "newgen" else {"LLGo wasm-opt": os.environ.get("LLGO_WASM_OPT_SHA256", "")},
@@ -287,7 +287,7 @@ def check_failures(document: dict, output_dir: Path) -> int:
                     and build["status"] == "failed" and app["id"].removesuffix("-js") in CALLER_BLOCKED_APPS):
                 log = output_dir / build["log"]
                 if log.is_file() and CALLER_DIAGNOSTIC.fullmatch(log.read_text(errors="replace")):
-                    build["knownIssue"] = "NewGen runtime.Caller unavailable"
+                    build["knownIssue"] = "runtime.Caller unavailable"
                     print(f"::warning::{cell} failed: {build['knownIssue']} (see {build['log']})", file=sys.stderr)
                     continue
             required += 1
@@ -302,7 +302,7 @@ def write_summary(document: dict, path: Path) -> None:
     for config in configs:
         environment = " ".join(f"{key}={value!r}" for key, value in document["protocol"]["environment"][config].items() if value)
         lines.append(f"- {LABELS[config]}: `{environment + ' ' if environment else ''}{shlex.join(document['protocol'][config])}`")
-    lines += ["", "LLGo NewGen emits .wasm directly via wasm-ld." if document["run"].get("llgoTrack") == "newgen"
+    lines += ["", "LLGo dev emits .wasm directly via wasm-ld." if document["run"].get("llgoTrack") == "newgen"
               else "LLGo uses target-specific upstream Emscripten/Binaryen processing; see the recorded protocol.",
               "TinyGo uses its separately pinned Binaryen release.",
               "Failed builds are shown as — and excluded from comparisons; logs are included in the CI artifact.", ""]
