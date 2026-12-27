@@ -116,6 +116,9 @@ jobs:
         run: ci/llgo-compatibility/publish-release.sh compatibility
 
   deploy-pages:
+    concurrency:
+      group: llgo-binary-size-pages
+      cancel-in-progress: false
     if: github.event_name == 'repository_dispatch'
     needs: compatibility
     runs-on: ubuntu-24.04

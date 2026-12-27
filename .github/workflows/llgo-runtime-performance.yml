@@ -114,6 +114,9 @@ jobs:
         run: ci/llgo-compatibility/publish-release.sh performance
 
   deploy-pages:
+    concurrency:
+      group: llgo-binary-size-pages
+      cancel-in-progress: false
     needs: benchmark
     runs-on: ubuntu-24.04
     permissions:
