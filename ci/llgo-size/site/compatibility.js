@@ -1,3 +1,4 @@
+const dataRoot = document.body.dataset.dataRoot || "data/";
 const compatibilityState = {
   index: null,
   document: null,
@@ -61,7 +62,7 @@ function compatibilityReleaseLink(run) {
 
 function compatibilityRunUrl(meta, path) {
   const version = [meta.id || meta.key, meta.attempt || 1, meta.createdAt || ""].join("-");
-  return "data/" + path + "?v=" + encodeURIComponent(version);
+  return dataRoot + path + "?v=" + encodeURIComponent(version);
 }
 
 async function compatibilityLoadRun(meta) {
@@ -194,18 +195,15 @@ async function compatibilityRender(meta) {
 
 async function compatibilityStart() {
   try {
-    const response = await fetch("data/compatibility/index.json", { cache: "no-store" });
-    if (response.status === 404) {
+    const response = await fetch(dataRoot + "compatibility/index.json", { cache: "no-store" });
+    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+    compatibilityState.index = response.status === 404 ? { runs: [] } : await response.json();
+    const runs = compatibilityState.index.runs || [];
+    if (!runs.length) {
+      document.body.dataset.pending = "true";
       compatibilityDom.status.textContent = "No published results yet";
-      compatibilityDom.run.innerHTML = '<option value="">Waiting for the next LLGo release</option>';
-      compatibilityDom.run.disabled = true;
-      compatibilityDom.table.innerHTML = '<tbody><tr><td class="empty-state">The table will appear after the first compatibility run.</td></tr></tbody>';
       return;
     }
-    if (!response.ok) throw new Error("Cannot load compatibility history");
-    compatibilityState.index = await response.json();
-    const runs = compatibilityState.index.runs || [];
-    if (!runs.length) throw new Error("Compatibility history is empty");
     compatibilityDom.run.innerHTML = runs.map(function (run) {
       const label = (run.llgoTag || run.key) + " · " + compatibilityDate(run.createdAt);
       return '<option value="' + compatibilityEscape(run.key) + '">' + compatibilityEscape(label) + "</option>";

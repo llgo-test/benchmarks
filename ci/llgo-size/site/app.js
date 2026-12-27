@@ -1,3 +1,4 @@
+const dataRoot = document.body.dataset.dataRoot || "data/";
 const sizeMeasure = document.body.dataset.linuxMeasure === "withDwarf" ? "withDwarf" : "withoutDwarf";
 const sizeTitle = "Binary size · " + (sizeMeasure === "withDwarf" ? "with DWARF" : "without DWARF");
 
@@ -15,7 +16,8 @@ const state = {
   selectedKeys: [],
 };
 
-const configs = [
+const llgoBranch = document.body.dataset.track || "main";
+const configs = llgoBranch === "dev" ? ["Go", "LLGoNoLTO", "LLGoFullLTO"] : [
   "Go",
   "LLGoNoLTO",
   "LLGoDeadcodeDrop",
@@ -27,6 +29,7 @@ const configs = [
 const configLabels = {
   Go: "Go",
   LLGoNoLTO: "LLGo · no LTO",
+  LLGoFullLTO: "LLGo · full LTO",
   LLGoDeadcodeDrop: "LLGo · deadcode drop",
   LLGoFullLTONoGlobalDCE: "LLGo · full LTO",
   LLGoFullLTOGlobalDCE: "LLGo · LTO + GlobalDCE",
@@ -36,6 +39,7 @@ const configLabels = {
 const compactConfigLabels = {
   Go: "Go",
   LLGoNoLTO: "No LTO",
+  LLGoFullLTO: "Full LTO",
   LLGoDeadcodeDrop: "Deadcode drop",
   LLGoFullLTONoGlobalDCE: "Full LTO",
   LLGoFullLTOGlobalDCE: "LTO + DCE",
@@ -206,7 +210,7 @@ function parseBuildTimes(text) {
 function runAssetUrl(meta, path) {
   const version = [meta.id || meta.key, meta.attempt || 1, meta.createdAt || ""]
     .map(String).join("-");
-  return "data/" + path + "?v=" + encodeURIComponent(version);
+  return dataRoot + path + "?v=" + encodeURIComponent(version);
 }
 
 async function loadLegacyBuildTimes(meta, document) {
@@ -245,7 +249,7 @@ async function loadTrends() {
   if (!state.trends) {
     state.trends = (async function () {
       const version = encodeURIComponent(state.index.generatedAt || "latest");
-      const response = await fetch("data/trends.json?v=" + version);
+      const response = await fetch(dataRoot + "trends.json?v=" + version);
       if (!response.ok) return null;
       const document = await response.json();
       return new Map((document.runs || []).map(function (run) { return [run.key, run]; }));
@@ -289,7 +293,7 @@ function filteredRuns() {
   const query = state.query.trim().toLowerCase();
   if (!query) return state.index.runs;
   return state.index.runs.filter(function (run) {
-    return [commitLabel(run), run.llgoCommit, run.sourceCommit, run.ref, run.llgoCommittedAt, run.createdAt, run.key]
+    return [commitLabel(run), run.llgoCommit, run.sourceCommit, llgoBranch, run.llgoCommittedAt, run.createdAt, run.key]
       .some(function (value) { return String(value || "").toLowerCase().includes(query); });
   });
 }
@@ -464,9 +468,10 @@ async function renderEnvironment() {
   const run = document.run || {};
   dom.envRunner.textContent = normalizeRunner(run);
   dom.envToolchain.textContent = goVersionLabel(run.goVersion || meta.goVersion) + " · LLVM " + (run.llvmVersion || meta.llvmVersion || "—");
-  dom.envLlgo.textContent = commitLabel(meta) + " · " + (run.ref || meta.ref || "main");
+  dom.envLlgo.textContent = commitLabel(meta) + " · " + llgoBranch;
   const runNumber = run.number || meta.number || meta.key;
-  dom.envProtocol.textContent = (document.sizeProtocol ? "One build · two sizes" : "Historical · original size") + " · run #" + runNumber;
+  const protocol = llgoBranch === "dev" ? "Cold build (-a)" : document.sizeProtocol ? "One build · two sizes" : "Historical · original size";
+  dom.envProtocol.textContent = protocol + " · run #" + runNumber;
 }
 
 async function renderTables() {
@@ -648,10 +653,15 @@ function attachEvents() {
 
 async function main() {
   try {
-    const response = await fetch("data/index.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Cannot load the run index");
-    state.index = await response.json();
-    if (!state.index.runs || !state.index.runs.length) throw new Error("No benchmark runs are available");
+    const response = await fetch(dataRoot + "index.json", { cache: "no-store" });
+    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+    state.index = response.status === 404 ? { runs: [] } : await response.json();
+    const runs = state.index.runs || [];
+    if (!runs.length) {
+      document.body.dataset.pending = "true";
+      dom.status.textContent = "No published results yet";
+      return;
+    }
     state.benchmarkNames = sortedBenchmarkNames(state.index.benchmarkNames);
     if (!state.benchmarkNames.length) {
       state.benchmarkNames = benchmarkNamesFromDocuments([await loadRun(latestRun())]);

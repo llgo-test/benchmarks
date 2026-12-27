@@ -170,7 +170,7 @@ var copyConfigs = []string{
 	"benchmarks-all.toml", "benchmarks-100.toml", "benchmarks-gc.toml", "benchmarks-gcplus.toml", "benchmarks-trial.toml",
 	"configurations-sample.toml", "configurations-gollvm.toml", "configurations-cronjob.toml", "configurations-cmpjob.toml",
 	"configurations-pgo.toml", "configurations-random.toml", "suites.toml",
-	"configurations-llgo-size.toml", "benchmarks-llgo-size.toml",
+	"configurations-llgo-size.toml", "configurations-llgo-newgen.toml", "benchmarks-llgo-size.toml",
 	"configurations-llgo-performance.toml", "benchmarks-llgo-performance.toml",
 	"configurations-llgo-compatibility.toml", "benchmarks-llgo-compatibility.toml",
 }

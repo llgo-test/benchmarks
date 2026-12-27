@@ -1,5 +1,42 @@
 # LLGo binary-size CI
 
+## Compiler history
+
+The dashboard defaults to **main**. Select **dev** or
+[open the dev WASI view](https://llgo-test.github.io/benchmarks/?track=dev).
+Navigation, search and chart data follow the selected LLGo branch.
+Old links with `?track=newgen` still select `dev`. The archive identifiers
+are stable across label changes.
+
+| LLGo branch | Report field `llgoTrack` | Pages directory |
+| --- | --- | --- |
+| `main` | `legacy` | `data/` |
+| `dev` | `newgen` | `newgen/data/` |
+
+The `llgoMainIndex` field gives the first-parent position within the selected
+branch. The `ref` field identifies the benchmarks workflow checkout.
+
+- `llgo-main-updated` runs the dispatched SHA and updates the `main` pin.
+  `llgo-dev-updated` runs the dispatched SHA without changing that pin.
+  Only first-parent commits on LLGo `dev` are accepted for the dev history.
+- To replay a revision, run **LLGo binary size** on benchmarks `main` with
+  `track=dev` and an optional full `llgo_commit`. An empty SHA selects
+  the current dev tip once for both runners. Native backfills need
+  [LLGo #3542](https://github.com/xgo-dev/llgo/pull/3542) or later for `-a`. The existing `suite` and
+  `wasm_only` options still apply. The test job for a dev configuration
+  change runs the standard suite on the PR without publishing.
+- Both branches measure the same nine native cases and verify DWARF pairs.
+  The dev branch uses Go 1.27.0, LLVM 23 and explicit `-lto=off` and `-lto=full`.
+  It has no legacy pass plugin. Bent requests a full rebuild (`-a`) for
+  all three compilers because the dev compiler does not
+  produce a standard-library cache seed. Compare timings within one branch.
+  The [WASM protocol](../llgo-wasm-size/README.md) keeps per-app Go toolchains.
+- Configure the receiving workflows before enabling the LLGo sender.
+  Keep the generation identifier and data path stable if the upstream branch
+  is renamed. Changing the branch selector is a separate migration.
+
+## Measurements on main
+
 The workflow builds a small Bent subset in six configurations:
 
 1. native Go;

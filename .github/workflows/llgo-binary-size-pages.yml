@@ -18,11 +18,9 @@ on:
 permissions:
   contents: write
 
+# A pending site refresh must not be superseded by a result-only deployment.
 concurrency:
-  # This must not share a group with the benchmark workflow: GitHub keeps only
-  # one pending run per group, so a page-only update could otherwise cancel a
-  # waiting binary-size build.
-  group: llgo-binary-size-pages
+  group: llgo-binary-size-site-refresh
   cancel-in-progress: false
 
 jobs:
@@ -53,16 +51,23 @@ jobs:
             rev-list --first-parent --reverse origin/main \
             > "$GITHUB_WORKSPACE/.ci/llgo-main-history.txt"
 
-          pages_dir="$GITHUB_WORKSPACE/.ci/pages"
-          bash ci/llgo-size/prepare-pages-branch.sh \
-            "$pages_dir" \
-            "https://x-access-token:${PAGES_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          ci/llgo-size/publish-site.sh \
-            "$pages_dir" \
-            ci/llgo-size/site \
-            "$GITHUB_WORKSPACE/.ci/llgo-main-history.txt"
+          for attempt in 1 2 3 4; do
+            pages_dir="$GITHUB_WORKSPACE/.ci/pages-$attempt"
+            bash ci/llgo-size/prepare-pages-branch.sh \
+              "$pages_dir" \
+              "https://x-access-token:${PAGES_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            if ci/llgo-size/publish-site.sh "$pages_dir" ci/llgo-size/site \
+                "$GITHUB_WORKSPACE/.ci/llgo-main-history.txt"; then
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          exit 1
 
   deploy-pages:
+    concurrency:
+      group: llgo-binary-size-pages
+      cancel-in-progress: false
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: publish-site
     runs-on: ubuntu-24.04

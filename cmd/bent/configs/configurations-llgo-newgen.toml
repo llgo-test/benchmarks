@@ -1,0 +1,30 @@
+# Cold builds for NewGen. Bent supplies -a for each configuration. NewGen's
+# install command inspects libraries and cannot seed the legacy package cache.
+# Keep the ELF and stripped-copy measurements identical across compilers.
+
+[[Configurations]]
+  Name = "Go"
+  Root = "$GOROOT"
+  LdFlags = "-s=false -w=false"
+  GcEnv = ["BENT_SIZE_DWARF_PAIRS=1"]
+  AfterBuild = ["benchsize"]
+
+[[Configurations]]
+  Name = "LLGoNoLTO"
+  Compiler = "$LLGO_BIN"
+  Root = "$GOROOT"
+  OmitVetFlag = true
+  BuildFlags = ["-lto=off"]
+  LdFlags = "-s=false -w=false"
+  GcEnv = ["BENT_SIZE_DWARF_PAIRS=1"]
+  AfterBuild = ["benchsize"]
+
+[[Configurations]]
+  Name = "LLGoFullLTO"
+  Compiler = "$LLGO_BIN"
+  Root = "$GOROOT"
+  OmitVetFlag = true
+  BuildFlags = ["-lto=full"]
+  LdFlags = "-s=false -w=false"
+  GcEnv = ["BENT_SIZE_DWARF_PAIRS=1"]
+  AfterBuild = ["benchsize"]

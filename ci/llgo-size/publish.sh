@@ -12,15 +12,38 @@ if [[ -z "$pages_dir" || -z "$site_dir" || ( -z "$results_dir" && -z "$wasm_resu
   exit 2
 fi
 
+# Validate both reports before touching either history. Old documents
+# predate llgoTrack and belong to the legacy generation.
+python3 - "${LLGO_TRACK:-legacy}" "$results_dir" "$wasm_results_dir" <<'PYTRACK'
+import json
+from pathlib import Path
+import sys
+
+track, *sources = sys.argv[1:]
+if track not in {"legacy", "newgen"}:
+    raise SystemExit("unknown LLGo track")
+for source in filter(None, sources):
+    report = json.loads((Path(source) / "results.json").read_text())
+    if report["run"].get("llgoTrack", "legacy") != track:
+        raise SystemExit("LLGo report belongs to a different track")
+PYTRACK
+
 mkdir -p "$pages_dir"
 # Result jobs can finish after a newer site revision has been published. Seed
 # new Pages branches without rolling existing static assets back.
-for file in index.html wasm-tinygo.html js-wasm.html js-wasm-tinygo.html linux.html linux-dwarf.html app.js wasm.js performance.html performance.js compatibility.html compatibility.js style.css _config.yml; do
+for file in index.html wasm-tinygo.html js-wasm.html js-wasm-tinygo.html linux.html linux-dwarf.html track.js app.js wasm.js performance.html performance.js compatibility.html compatibility.js style.css _config.yml; do
   if [[ ! -e "$pages_dir/$file" ]]; then
     cp "$site_dir/$file" "$pages_dir/$file"
   fi
 done
 rm -f "$pages_dir/.nojekyll"
+
+# Keep the site at the Pages root. Each compiler generation owns an
+# independent data tree, including indexes, compact trends and reruns.
+data_root="$pages_dir"
+if [[ "${LLGO_TRACK:-legacy}" == newgen ]]; then
+  data_root="$pages_dir/newgen"
+fi
 
 publish_native() {
   result_json="$results_dir/results.json"
@@ -29,11 +52,11 @@ publish_native() {
     exit 1
   fi
 
-  mkdir -p "$pages_dir/data/runs"
-  for legacy in "$pages_dir"/data/runs/*.json; do
+  mkdir -p "$data_root/data/runs"
+  for legacy in "$data_root"/data/runs/*.json; do
     [[ -f "$legacy" ]] || continue
     legacy_key="$(basename "$legacy" .json)"
-    legacy_dir="$pages_dir/data/runs/$legacy_key"
+    legacy_dir="$data_root/data/runs/$legacy_key"
     mkdir -p "$legacy_dir"
     mv "$legacy" "$legacy_dir/results.json"
   done
@@ -41,7 +64,7 @@ publish_native() {
   # Consolidate historical runs under the LLGo commit that produced them. This
   # keeps reruns of the same commit as one comparable history entry instead of
   # creating a new entry for every Actions run number.
-  python3 - "$pages_dir/data/runs" <<'PY'
+  python3 - "$data_root/data/runs" <<'PY'
 import json
 import os
 import re
@@ -91,7 +114,7 @@ print(key)
 PY
   )
 
-  run_dir="$pages_dir/data/runs/$run_key"
+  run_dir="$data_root/data/runs/$run_key"
   rm -rf "$run_dir/raw"
   mkdir -p "$run_dir/raw"
   cp "$result_json" "$run_dir/results.json"
@@ -117,7 +140,7 @@ PY
     cp "$results_dir/raw/"*.build "$run_dir/raw/"
   fi
 
-  python3 - "$pages_dir/data" <<'PY'
+  python3 - "$data_root/data" <<'PY'
 import glob
 import json
 import os
@@ -152,6 +175,7 @@ for path in glob.glob(os.path.join(data_dir, "runs", "*", "results.json")):
         "ref": run.get("ref", ""),
         "llgoRepository": run.get("llgoRepository", ""),
         "llgoCommit": run.get("llgoCommit", ""),
+        "llgoTrack": run.get("llgoTrack", "legacy"),
         "llgoMainIndex": run.get("llgoMainIndex"),
         "llgoCommittedAt": run.get("llgoCommittedAt", ""),
         "goVersion": run.get("goVersion", ""),
@@ -180,7 +204,7 @@ with open(runs_index_path, "w", encoding="utf-8") as f:
     json.dump(index, f, indent=2)
     f.write("\n")
 PY
-  enrich_args=("$pages_dir/data/index.json")
+  enrich_args=("$data_root/data/index.json")
   if [[ -n "$main_history" && -s "$main_history" ]]; then
     enrich_args+=(--main-history "$main_history")
   fi
@@ -194,7 +218,7 @@ fi
 
 wasm_run_key=""
 if [[ -n "$wasm_results_dir" ]]; then
-  wasm_run_key="$(python3 "$script_dir/../llgo-wasm-size/archive.py" "$wasm_results_dir" "$pages_dir")"
+  wasm_run_key="$(python3 "$script_dir/../llgo-wasm-size/archive.py" "$wasm_results_dir" "$data_root")"
 fi
 
 git -C "$pages_dir" config user.name "github-actions[bot]"

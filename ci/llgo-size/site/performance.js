@@ -1,3 +1,4 @@
+const dataRoot = document.body.dataset.dataRoot || "data/";
 const performanceState = {
   index: null,
   runs: new Map(),
@@ -81,7 +82,7 @@ function performanceReleaseLink(run) {
 
 function performanceRunUrl(meta, path) {
   const version = [meta.id || meta.key, meta.attempt || 1, meta.createdAt || ""].join("-");
-  return "data/" + path + "?v=" + encodeURIComponent(version);
+  return dataRoot + path + "?v=" + encodeURIComponent(version);
 }
 
 async function performanceLoadRun(meta) {
@@ -167,18 +168,15 @@ async function performanceRender(meta) {
 
 async function performanceStart() {
   try {
-    const response = await fetch("data/performance/index.json", { cache: "no-store" });
-    if (response.status === 404) {
+    const response = await fetch(dataRoot + "performance/index.json", { cache: "no-store" });
+    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+    performanceState.index = response.status === 404 ? { runs: [] } : await response.json();
+    const runs = performanceState.index.runs || [];
+    if (!runs.length) {
+      document.body.dataset.pending = "true";
       performanceDom.status.textContent = "No published results yet";
-      performanceDom.run.innerHTML = '<option value="">Waiting for the first LLGo release</option>';
-      performanceDom.run.disabled = true;
-      performanceDom.table.innerHTML = '<tbody><tr><td class="empty-state">The table will appear after the next tagged LLGo performance run.</td></tr></tbody>';
       return;
     }
-    if (!response.ok) throw new Error("Cannot load performance history");
-    performanceState.index = await response.json();
-    const runs = performanceState.index.runs || [];
-    if (!runs.length) throw new Error("Performance history is empty");
     performanceDom.run.innerHTML = runs.map(function (run) {
       const label = (run.llgoTag || run.key) + " · " + performanceDate(run.createdAt);
       return '<option value="' + performanceEscape(run.key) + '">' + performanceEscape(label) + "</option>";
