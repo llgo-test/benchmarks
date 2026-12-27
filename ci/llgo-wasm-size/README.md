@@ -121,6 +121,16 @@ same applications, source revisions, entries, and compiler configurations,
 plus `tsgo`. Each page filters tables, trends, and geometric means by target;
 historical rows without target metadata remain WASI-only.
 
+The trend chart above the table defaults to **All** applications and the
+latest 200 revisions. For each revision and compiler mode, it divides each
+application's size by its Go or TinyGo size on the same revision, then takes
+the arithmetic mean of those ratios. Each application has equal weight.
+For example, ratios of 50% and 200% plot at 125%. The baseline is 100% in
+both the All and single-application views. Point tooltips show the number
+of valid pairs (`n`). Missing sizes are excluded, and a revision with no
+valid pairs leaves a gap for that mode. The table retains its signed
+percentage differences and the latest revision's geometric mean.
+
 `tsgo` downloads microsoft/TypeScript at
 `c975de5011fb7dfb32a491cf3fcf02d4f811f50e` and builds the original
 `tsc/cmd/tsc` entry in its unchanged nested module with Go 1.27.0.
