@@ -164,6 +164,7 @@ def run_metadata():
         "llgoRepository": env("LLGO_REPOSITORY"),
         "llgoCommit": env("LLGO_COMMIT"),
         "llgoTag": env("LLGO_TAG"),
+        "llgoTrack": env("LLGO_TRACK") or "legacy",
         "goVersion": env("GO_VERSION"),
         "llvmVersion": env("LLVM_VERSION"),
         "event": env("LLGO_COMPATIBILITY_EVENT", "GITHUB_EVENT_NAME"),

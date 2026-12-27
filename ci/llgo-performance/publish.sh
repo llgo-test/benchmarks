@@ -17,7 +17,7 @@ for file in "$result_json" "$run_dir/benchstat.txt" "$run_dir/benchstat.csv"; do
   fi
 done
 
-run_key=$(python3 - "$result_json" <<'PY'
+read -r track run_key < <(python3 - "$result_json" <<'PY'
 import json
 import re
 import sys
@@ -25,13 +25,20 @@ import sys
 with open(sys.argv[1], encoding="utf-8") as source:
     run = json.load(source)["run"]
 key = str(run.get("llgoTag") or run.get("llgoCommit") or run.get("id") or "manual")
-if not re.fullmatch(r"[A-Za-z0-9._-]+", key):
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", key) or ".." in key:
     raise SystemExit("invalid performance run key: " + repr(key))
-print(key)
+track = run.get("llgoTrack", "legacy")
+if track not in ("legacy", "newgen"):
+    raise SystemExit("invalid LLGo release track")
+print(track, key)
 PY
 )
 
-performance_dir="$pages_dir/data/performance"
+data_root="$pages_dir"
+if [[ "$track" == newgen ]]; then
+  data_root="$pages_dir/newgen"
+fi
+performance_dir="$data_root/data/performance"
 published_run_dir="$performance_dir/runs/$run_key"
 mkdir -p "$published_run_dir"
 cp "$result_json" "$published_run_dir/results.json"
@@ -68,6 +75,7 @@ for path in glob.glob(os.path.join(data_dir, "runs", "*", "results.json")):
         "llgoRepository": run.get("llgoRepository", ""),
         "llgoCommit": run.get("llgoCommit", ""),
         "llgoTag": run.get("llgoTag", ""),
+        "llgoTrack": run.get("llgoTrack", "legacy"),
         "goVersion": run.get("goVersion", ""),
         "llvmVersion": run.get("llvmVersion", ""),
         "workflowUrl": run.get("workflowUrl", ""),
@@ -89,11 +97,14 @@ PY
 # Result jobs can finish long after a newer site revision has been published.
 # Seed a brand-new Pages branch, but leave existing static assets to the
 # dedicated Pages workflow so an old result job cannot roll the UI back.
-for file in index.html linux.html linux-dwarf.html app.js wasm.js performance.html performance.js compatibility.html compatibility.js style.css _config.yml; do
+for file in index.html wasm-tinygo.html js-wasm.html js-wasm-tinygo.html linux.html linux-dwarf.html app.js wasm.js performance.html performance.js compatibility.html compatibility.js style.css _config.yml; do
   if [[ ! -e "$pages_dir/$file" ]]; then
     cp "$site_dir/$file" "$pages_dir/$file"
   fi
 done
+if [[ -f "$site_dir/track.js" && ! -e "$pages_dir/track.js" ]]; then
+  cp "$site_dir/track.js" "$pages_dir/track.js"
+fi
 rm -f "$pages_dir/.nojekyll"
 
 git -C "$pages_dir" config user.name "github-actions[bot]"

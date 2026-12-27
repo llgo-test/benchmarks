@@ -2,9 +2,9 @@ name: LLGo open-source compatibility
 
 on:
   repository_dispatch:
-    # The second event is for targeted retries after compatibility-only fixes;
+    # The final event is for targeted retries after compatibility-only fixes;
     # it avoids rerunning the independent runtime-performance workflow.
-    types: [llgo-tag-released, llgo-compatibility-rerun]
+    types: [llgo-newgen-released, llgo-tag-released, llgo-compatibility-rerun]
   pull_request:
     paths:
       - .github/workflows/llgo-open-source-compatibility.yml
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: llgo-open-source-compatibility-${{ github.event_name }}-${{ github.event.pull_request.number || 'release' }}
+  group: llgo-open-source-compatibility-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.client_payload.llgo_tag || github.event.client_payload.llgo_commit }}
   # A lost hosted runner must not block the next release or targeted rerun.
   cancel-in-progress: true
 
@@ -30,48 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate the LLGo release notification
+      - name: Validate and check out the LLGo release
         env:
+          DISPATCH_EVENT: ${{ github.event.action }}
           DISPATCH_SOURCE_REPOSITORY: ${{ github.event.client_payload.source_repository }}
           DISPATCH_LLGO_REPOSITORY: ${{ github.event.client_payload.llgo_repository }}
           DISPATCH_LLGO_COMMIT: ${{ github.event.client_payload.llgo_commit }}
           DISPATCH_LLGO_TAG: ${{ github.event.client_payload.llgo_tag }}
         run: |
           set -euo pipefail
-          set -a
-          source ci/llgo-size/llgo-version.env
-          set +a
-
-          if [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
-            if [[ "$DISPATCH_SOURCE_REPOSITORY" != "xgo-dev/llgo" || \
-                  "$DISPATCH_LLGO_REPOSITORY" != "xgo-dev/llgo" ]]; then
-              echo "refusing LLGo release notification from ${DISPATCH_SOURCE_REPOSITORY:-unknown}" >&2
-              exit 1
-            fi
-            LLGO_REPOSITORY="$DISPATCH_LLGO_REPOSITORY"
-            LLGO_COMMIT="$DISPATCH_LLGO_COMMIT"
-            LLGO_TAG="$DISPATCH_LLGO_TAG"
-          else
-            LLGO_REPOSITORY="xgo-dev/llgo"
-            LLGO_TAG=""
-          fi
-          if [[ ! "$LLGO_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "invalid LLGo commit: ${LLGO_COMMIT:-missing}" >&2
-            exit 1
-          fi
-          if [[ -n "$LLGO_TAG" ]] && ! git check-ref-format "refs/tags/$LLGO_TAG"; then
-            echo "invalid LLGo tag: $LLGO_TAG" >&2
-            exit 1
-          fi
-
-          printf 'LLGO_REPOSITORY=%s\n' "$LLGO_REPOSITORY" >> "$GITHUB_ENV"
-          printf 'LLGO_COMMIT=%s\n' "$LLGO_COMMIT" >> "$GITHUB_ENV"
-          printf 'LLGO_TAG=%s\n' "$LLGO_TAG" >> "$GITHUB_ENV"
-          printf 'GO_VERSION=%s\n' "$GO_VERSION" >> "$GITHUB_ENV"
-          printf 'LLVM_VERSION=%s\n' "$LLVM_VERSION" >> "$GITHUB_ENV"
+          ci/llgo-compatibility/checkout-release.sh
           printf 'LLGO_COMPATIBILITY_CPU=%s\n' "$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -1)" >> "$GITHUB_ENV"
-          mkdir -p .ci
-          printf '%s\n' "$GO_VERSION" > .ci/go-version
 
       - uses: actions/setup-go@v5
         with:
@@ -101,31 +70,16 @@ jobs:
           )
           ci/llgo-size/setup-llvm-apt.sh
           sudo timeout --kill-after=30s 5m apt-get "${apt_options[@]}" update
-          sudo timeout --kill-after=30s 15m apt-get "${apt_options[@]}" install -y \
-            "clang-${LLVM_VERSION}" "lld-${LLVM_VERSION}" "llvm-${LLVM_VERSION}-dev" \
-            libuv1-dev libgc-dev libffi-dev
+          packages=("clang-${LLVM_VERSION}" "lld-${LLVM_VERSION}")
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            packages+=("libclang-rt-${LLVM_VERSION}-dev")
+          else
+            packages+=("llvm-${LLVM_VERSION}-dev" libuv1-dev libgc-dev libffi-dev)
+          fi
+          sudo timeout --kill-after=30s 15m apt-get "${apt_options[@]}" install -y "${packages[@]}"
 
       - name: Build the selected LLGo compiler
-        run: |
-          set -euo pipefail
-          git clone --filter=blob:none --no-checkout "https://github.com/${LLGO_REPOSITORY}.git" .ci/llgo
-          if [[ -n "$LLGO_TAG" ]]; then
-            git -C .ci/llgo fetch --no-tags --depth=1 origin \
-              "refs/tags/$LLGO_TAG:refs/tags/$LLGO_TAG"
-            tag_commit=$(git -C .ci/llgo rev-parse "refs/tags/$LLGO_TAG^{commit}")
-            if [[ "$tag_commit" != "$LLGO_COMMIT" ]]; then
-              echo "LLGo tag $LLGO_TAG points to $tag_commit, not dispatched $LLGO_COMMIT" >&2
-              exit 1
-            fi
-          else
-            git -C .ci/llgo fetch --no-tags --depth=1 origin "$LLGO_COMMIT"
-          fi
-          git -C .ci/llgo checkout --detach "$LLGO_COMMIT"
-          export GOROOT="$(go env GOROOT)"
-          export GOWORK=off
-          export PATH="$GOROOT/bin:/usr/lib/llvm-${LLVM_VERSION}/bin:$PATH"
-          export LLGO_ROOT="$GITHUB_WORKSPACE/.ci/llgo"
-          (cd "$LLGO_ROOT" && go build -tags=dev -o "$LLGO_ROOT/llgo" ./cmd/llgo)
+        run: ci/llgo-compatibility/build-release.sh
 
       - name: Run pinned open-source tests
         env:
@@ -133,7 +87,8 @@ jobs:
           LLGO_ROOT: ${{ github.workspace }}/.ci/llgo
         run: |
           set -euo pipefail
-          export GOROOT="$(go env GOROOT)"
+          GOROOT="$(go env GOROOT)"
+          export GOROOT
           export PATH="$GOROOT/bin:/usr/lib/llvm-${LLVM_VERSION}/bin:$PATH"
           go build -o .ci/bent ./cmd/bent
           ci/llgo-compatibility/run.sh \
@@ -158,18 +113,12 @@ jobs:
         if: github.event_name == 'repository_dispatch'
         env:
           PAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          pages_dir="$GITHUB_WORKSPACE/.ci/pages"
-          bash ci/llgo-size/prepare-pages-branch.sh \
-            "$pages_dir" \
-            "https://x-access-token:${PAGES_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          ci/llgo-compatibility/publish.sh \
-            .ci/bent-compatibility \
-            "$pages_dir" \
-            ci/llgo-size/site
+        run: ci/llgo-compatibility/publish-release.sh compatibility
 
   deploy-pages:
+    concurrency:
+      group: llgo-binary-size-pages
+      cancel-in-progress: false
     if: github.event_name == 'repository_dispatch'
     needs: compatibility
     runs-on: ubuntu-24.04

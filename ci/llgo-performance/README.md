@@ -12,16 +12,21 @@ dispatches the exact tag and commit. Ordinary pushes and pull requests do not
 start a performance run.
 
 The selected set contains 68 cases screened on Ubuntu/amd64 from
-`benchmarks-100.toml`. Every case compiled and ran with Go, LLGo, and LLGo full
-LTO; both LLGo execution-time ratios were within 20x of the Go baseline. The
-workflow checks sample completeness but does not fail on a performance
-percentage because hosted-runner measurements are not a reliable hard
-regression gate.
+`benchmarks-100.toml`. The original screening compiled and ran every case
+with Go, legacy LLGo and legacy LLGo full LTO. Both legacy execution-time
+ratios were within 20x of the Go baseline. The workflow checks sample
+completeness. Hosted-runner measurements are too variable to enforce a
+performance threshold.
 
-Each successful release run is stored under `data/performance/runs/<tag>/` on
-the `pages` branch. The lightweight `performance.html` view follows benchstat's
-layout: Go is the baseline, with LLGo and LLGo full-LTO values, confidence
-ranges, deltas, and p-values shown side by side. The Pages root now shows the
+The `pages` branch keeps legacy runs under `data/performance/runs/<tag>/` and
+NewGen runs under `newgen/data/performance/runs/<tag>/`. Both use the same
+cases, repetition count and full LTO flag. The
+[shared release checks](../llgo-compatibility/README.md#release-tracks) cover
+prereleases and verify tags before building the compiler.
+
+The `performance.html` view follows benchstat's layout. It uses Go as the
+baseline and shows LLGo and LLGo full-LTO values, confidence ranges,
+deltas and p-values side by side. The Pages root now shows the
 WASM size comparison, while `linux.html` retains the Linux binary-size and
 build-time history.
 
