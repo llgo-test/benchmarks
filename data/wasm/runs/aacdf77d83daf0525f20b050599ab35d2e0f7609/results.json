@@ -3,14 +3,13 @@
   "schemaVersion": 2,
   "format": "wasm-file-size",
   "run": {
-    "id": "52132265750",
+    "id": "52132198144",
     "attempt": 1,
-    "number": 770,
-    "createdAt": "2026-12-27T16:51:57.646062Z",
+    "number": 768,
+    "createdAt": "2026-12-27T16:53:37.456688Z",
     "repository": "llgo-test/benchmarks",
-    "sourceCommit": "d62ca6566a8b759f4844d24584734b5956e60abf",
+    "sourceCommit": "d470befc50c37d1419ef614c2da7ab68569e4e5b",
     "ref": "main",
-    "llgoTrack": "legacy",
     "llgoRepository": "xgo-dev/llgo",
     "llgoCommit": "aacdf77d83daf0525f20b050599ab35d2e0f7609",
     "llgoMainIndex": 2074,
@@ -21,7 +20,7 @@
     "tinygoVersion": "0.41.1",
     "binaryenVersion": "132",
     "event": "push",
-    "workflowUrl": "https://github.com/llgo-test/benchmarks/actions/runs/52132265750",
+    "workflowUrl": "https://github.com/llgo-test/benchmarks/actions/runs/52132198144",
     "runnerOS": "Linux",
     "runnerArch": "X64",
     "runnerImage": "ubuntu24"
@@ -85,44 +84,6 @@
     }
   },
   "comparisonsByTarget": {
-    "js": {
-      "Go": {
-        "LLGoNoLTO": {
-          "ratio": 0.8548165349217595,
-          "samples": 11
-        },
-        "LLGoDeadcodeDrop": {
-          "ratio": 0.5302722744106801,
-          "samples": 11
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "ratio": 0.7358302055811551,
-          "samples": 11
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "ratio": 0.5133005617964979,
-          "samples": 11
-        }
-      },
-      "TinyGo": {
-        "LLGoNoLTO": {
-          "ratio": 10.663045263820212,
-          "samples": 10
-        },
-        "LLGoDeadcodeDrop": {
-          "ratio": 6.40921722534543,
-          "samples": 10
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "ratio": 9.142665006977206,
-          "samples": 10
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "ratio": 6.221445416735142,
-          "samples": 10
-        }
-      }
-    },
     "wasip1": {
       "Go": {
         "LLGoNoLTO": {
@@ -157,6 +118,44 @@
         },
         "LLGoFullLTOGlobalDCE": {
           "ratio": 4.709708434392971,
+          "samples": 10
+        }
+      }
+    },
+    "js": {
+      "Go": {
+        "LLGoNoLTO": {
+          "ratio": 0.8548165349217595,
+          "samples": 11
+        },
+        "LLGoDeadcodeDrop": {
+          "ratio": 0.5302722744106801,
+          "samples": 11
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "ratio": 0.7358302055811551,
+          "samples": 11
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "ratio": 0.5133005617964979,
+          "samples": 11
+        }
+      },
+      "TinyGo": {
+        "LLGoNoLTO": {
+          "ratio": 10.663045263820212,
+          "samples": 10
+        },
+        "LLGoDeadcodeDrop": {
+          "ratio": 6.40921722534543,
+          "samples": 10
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "ratio": 9.142665006977206,
+          "samples": 10
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "ratio": 6.221445416735142,
           "samples": 10
         }
       }
@@ -250,7 +249,7 @@
       "GOFLAGS": "-mod=readonly -p=1",
       "buildTimeoutSeconds": 1200.0
     },
-    "sizeScope": "Final .wasm only; any JS host glue is excluded from size",
+    "sizeScope": "Final .wasm only; JS host glue is retained in the CI artifact and excluded from size",
     "cachePolicy": "LLGo -a rebuilds all packages so ambient flag changes cannot reuse stale archives"
   },
   "toolHashes": {
@@ -317,506 +316,6 @@
       }
     },
     {
-      "id": "checksum",
-      "command": "checksum",
-      "source": "checksum",
-      "provenance": "llgo-test/benchmarks",
-      "kind": "streaming checksum",
-      "description": "Calculate CRC-32 and FNV-1a digests from standard input",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "-",
-      "revision": "-",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2264417,
-        "TinyGo": 92685,
-        "LLGoNoLTO": 474866,
-        "LLGoDeadcodeDrop": 474866,
-        "LLGoFullLTONoGlobalDCE": 708745,
-        "LLGoFullLTOGlobalDCE": 494929
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/checksum.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/checksum.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/checksum.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/checksum.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/checksum.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/checksum.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "convolution",
-      "command": "conv-wasi",
-      "source": "go/cmd/conv-wasi",
-      "provenance": "universonic/go-rust-wasm-bench",
-      "kind": "image processing",
-      "description": "Apply a Gaussian convolution kernel to RGBA input",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
-      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2608089,
-        "TinyGo": 201149,
-        "LLGoNoLTO": 795219,
-        "LLGoDeadcodeDrop": 795219,
-        "LLGoFullLTONoGlobalDCE": 1375009,
-        "LLGoFullLTOGlobalDCE": 887482
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/convolution.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/convolution.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/convolution.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/convolution.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/convolution.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/convolution.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "fibonacci",
-      "command": "fibonacci",
-      "source": "main.go",
-      "provenance": "mattn/wasi-benchmark",
-      "kind": "recursive computation",
-      "description": "Parse an integer argument and calculate Fibonacci recursively",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "https://github.com/mattn/wasi-benchmark.git",
-      "revision": "c7d73b7b1e03b352791f91ed207c6b9c79559453",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2230899,
-        "TinyGo": 62386,
-        "LLGoNoLTO": 410603,
-        "LLGoDeadcodeDrop": 410603,
-        "LLGoFullLTONoGlobalDCE": 419347,
-        "LLGoFullLTOGlobalDCE": 379138
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/fibonacci.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/fibonacci.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/fibonacci.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/fibonacci.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/fibonacci.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/fibonacci.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "grep",
-      "command": "grep",
-      "source": "grep",
-      "provenance": "llgo-test/benchmarks",
-      "kind": "text search",
-      "description": "Filter input lines with a regular expression",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "-",
-      "revision": "-",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2848917,
-        "TinyGo": 303772,
-        "LLGoNoLTO": 797309,
-        "LLGoDeadcodeDrop": 797309,
-        "LLGoFullLTONoGlobalDCE": 1121656,
-        "LLGoFullLTOGlobalDCE": 822071
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/grep.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/grep.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/grep.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/grep.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/grep.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/grep.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "glob",
-      "command": "glob",
-      "source": "glob",
-      "provenance": "llgo-test/benchmarks",
-      "kind": "text search",
-      "description": "Filter input lines with a wildcard pattern",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "-",
-      "revision": "-",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2257634,
-        "TinyGo": 93153,
-        "LLGoNoLTO": 462869,
-        "LLGoDeadcodeDrop": 462869,
-        "LLGoFullLTONoGlobalDCE": 817794,
-        "LLGoFullLTOGlobalDCE": 577559
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/glob.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/glob.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/glob.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/glob.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/glob.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/glob.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "json-roundtrip",
-      "command": "json-wasi",
-      "source": "go/cmd/json-wasi",
-      "provenance": "universonic/go-rust-wasm-bench",
-      "kind": "structured data",
-      "description": "Decode, filter, sort, and encode JSON records",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
-      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 3314587,
-        "TinyGo": 493590,
-        "LLGoNoLTO": 1314439,
-        "LLGoDeadcodeDrop": 1314439,
-        "LLGoFullLTONoGlobalDCE": 2213672,
-        "LLGoFullLTOGlobalDCE": 1504178
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/json-roundtrip.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/json-roundtrip.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/json-roundtrip.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/json-roundtrip.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/json-roundtrip.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/json-roundtrip.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "llimport",
-      "command": "llimport",
-      "source": "cmd/llimport",
-      "provenance": "goplus/llcppg",
-      "kind": "Go package importer",
-      "description": "Load Go export data and print exported declarations",
-      "tinygo": "optional",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "https://github.com/goplus/llcppg.git",
-      "revision": "d62a300b00d567ce2737ab085cef18c06d43f7d7",
-      "goVersion": "1.27.0",
-      "values": {
-        "Go": 8423078,
-        "TinyGo": null,
-        "LLGoNoLTO": 5987024,
-        "LLGoDeadcodeDrop": 5987024,
-        "LLGoFullLTONoGlobalDCE": 6016475,
-        "LLGoFullLTOGlobalDCE": 5763969
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/llimport.Go.log"
-        },
-        "TinyGo": {
-          "status": "failed",
-          "log": "logs/llimport.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/llimport.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/llimport.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/llimport.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/llimport.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "path-report",
-      "command": "path-report",
-      "source": "path-report",
-      "provenance": "llgo-test/benchmarks",
-      "kind": "report generator",
-      "description": "Normalize input paths and render an escaped HTML report",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "-",
-      "revision": "-",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2381190,
-        "TinyGo": 116889,
-        "LLGoNoLTO": 568888,
-        "LLGoDeadcodeDrop": 568888,
-        "LLGoFullLTONoGlobalDCE": 917117,
-        "LLGoFullLTOGlobalDCE": 676870
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/path-report.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/path-report.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/path-report.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/path-report.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/path-report.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/path-report.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "sha256",
-      "command": "sha-wasi",
-      "source": "go/cmd/sha-wasi",
-      "provenance": "universonic/go-rust-wasm-bench",
-      "kind": "cryptographic hash",
-      "description": "Calculate and format a SHA-256 digest",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
-      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2780972,
-        "TinyGo": 287449,
-        "LLGoNoLTO": 953650,
-        "LLGoDeadcodeDrop": 953650,
-        "LLGoFullLTONoGlobalDCE": 1558894,
-        "LLGoFullLTOGlobalDCE": 1054940
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/sha256.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/sha256.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/sha256.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/sha256.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/sha256.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/sha256.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
-      "id": "word-count",
-      "command": "word-count",
-      "source": "word-count",
-      "provenance": "llgo-test/benchmarks",
-      "kind": "text analysis",
-      "description": "Count bytes, lines, words, and UTF-8 runes from standard input",
-      "tinygo": "required",
-      "target": {
-        "goos": "wasip1",
-        "goarch": "wasm"
-      },
-      "repository": "-",
-      "revision": "-",
-      "goVersion": "1.26.2",
-      "values": {
-        "Go": 2253620,
-        "TinyGo": 86834,
-        "LLGoNoLTO": 460614,
-        "LLGoDeadcodeDrop": 460614,
-        "LLGoFullLTONoGlobalDCE": 791015,
-        "LLGoFullLTOGlobalDCE": 567264
-      },
-      "builds": {
-        "Go": {
-          "status": "success",
-          "log": "logs/word-count.Go.log"
-        },
-        "TinyGo": {
-          "status": "success",
-          "log": "logs/word-count.TinyGo.log"
-        },
-        "LLGoNoLTO": {
-          "status": "success",
-          "log": "logs/word-count.LLGoNoLTO.log"
-        },
-        "LLGoDeadcodeDrop": {
-          "status": "success",
-          "log": "logs/word-count.LLGoDeadcodeDrop.log"
-        },
-        "LLGoFullLTONoGlobalDCE": {
-          "status": "success",
-          "log": "logs/word-count.LLGoFullLTONoGlobalDCE.log"
-        },
-        "LLGoFullLTOGlobalDCE": {
-          "status": "success",
-          "log": "logs/word-count.LLGoFullLTOGlobalDCE.log"
-        }
-      }
-    },
-    {
       "id": "base64-js",
       "command": "base64",
       "source": "base64",
@@ -863,6 +362,56 @@
         "LLGoFullLTOGlobalDCE": {
           "status": "success",
           "log": "logs/base64-js.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "checksum",
+      "command": "checksum",
+      "source": "checksum",
+      "provenance": "llgo-test/benchmarks",
+      "kind": "streaming checksum",
+      "description": "Calculate CRC-32 and FNV-1a digests from standard input",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "-",
+      "revision": "-",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2264417,
+        "TinyGo": 92685,
+        "LLGoNoLTO": 474866,
+        "LLGoDeadcodeDrop": 474866,
+        "LLGoFullLTONoGlobalDCE": 708745,
+        "LLGoFullLTOGlobalDCE": 494929
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/checksum.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/checksum.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/checksum.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/checksum.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/checksum.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/checksum.LLGoFullLTOGlobalDCE.log"
         }
       }
     },
@@ -917,6 +466,56 @@
       }
     },
     {
+      "id": "convolution",
+      "command": "conv-wasi",
+      "source": "go/cmd/conv-wasi",
+      "provenance": "universonic/go-rust-wasm-bench",
+      "kind": "image processing",
+      "description": "Apply a Gaussian convolution kernel to RGBA input",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
+      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2608089,
+        "TinyGo": 201149,
+        "LLGoNoLTO": 795219,
+        "LLGoDeadcodeDrop": 795219,
+        "LLGoFullLTONoGlobalDCE": 1375009,
+        "LLGoFullLTOGlobalDCE": 887482
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/convolution.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/convolution.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/convolution.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/convolution.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/convolution.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/convolution.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
       "id": "convolution-js",
       "command": "conv-wasi",
       "source": "go/cmd/conv-wasi",
@@ -963,6 +562,56 @@
         "LLGoFullLTOGlobalDCE": {
           "status": "success",
           "log": "logs/convolution-js.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "fibonacci",
+      "command": "fibonacci",
+      "source": "main.go",
+      "provenance": "mattn/wasi-benchmark",
+      "kind": "recursive computation",
+      "description": "Parse an integer argument and calculate Fibonacci recursively",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/mattn/wasi-benchmark.git",
+      "revision": "c7d73b7b1e03b352791f91ed207c6b9c79559453",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2230899,
+        "TinyGo": 62386,
+        "LLGoNoLTO": 410603,
+        "LLGoDeadcodeDrop": 410603,
+        "LLGoFullLTONoGlobalDCE": 419347,
+        "LLGoFullLTOGlobalDCE": 379138
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/fibonacci.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/fibonacci.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/fibonacci.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/fibonacci.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/fibonacci.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/fibonacci.LLGoFullLTOGlobalDCE.log"
         }
       }
     },
@@ -1017,52 +666,52 @@
       }
     },
     {
-      "id": "grep-js",
-      "command": "grep",
-      "source": "grep",
+      "id": "glob",
+      "command": "glob",
+      "source": "glob",
       "provenance": "llgo-test/benchmarks",
       "kind": "text search",
-      "description": "Filter input lines with a regular expression",
+      "description": "Filter input lines with a wildcard pattern",
       "tinygo": "required",
       "target": {
-        "goos": "js",
+        "goos": "wasip1",
         "goarch": "wasm"
       },
       "repository": "-",
       "revision": "-",
       "goVersion": "1.26.2",
       "values": {
-        "Go": 2871426,
-        "TinyGo": 155984,
-        "LLGoNoLTO": 2408722,
-        "LLGoDeadcodeDrop": 1509170,
-        "LLGoFullLTONoGlobalDCE": 2008252,
-        "LLGoFullLTOGlobalDCE": 1411496
+        "Go": 2257634,
+        "TinyGo": 93153,
+        "LLGoNoLTO": 462869,
+        "LLGoDeadcodeDrop": 462869,
+        "LLGoFullLTONoGlobalDCE": 817794,
+        "LLGoFullLTOGlobalDCE": 577559
       },
       "builds": {
         "Go": {
           "status": "success",
-          "log": "logs/grep-js.Go.log"
+          "log": "logs/glob.Go.log"
         },
         "TinyGo": {
           "status": "success",
-          "log": "logs/grep-js.TinyGo.log"
+          "log": "logs/glob.TinyGo.log"
         },
         "LLGoNoLTO": {
           "status": "success",
-          "log": "logs/grep-js.LLGoNoLTO.log"
+          "log": "logs/glob.LLGoNoLTO.log"
         },
         "LLGoDeadcodeDrop": {
           "status": "success",
-          "log": "logs/grep-js.LLGoDeadcodeDrop.log"
+          "log": "logs/glob.LLGoDeadcodeDrop.log"
         },
         "LLGoFullLTONoGlobalDCE": {
           "status": "success",
-          "log": "logs/grep-js.LLGoFullLTONoGlobalDCE.log"
+          "log": "logs/glob.LLGoFullLTONoGlobalDCE.log"
         },
         "LLGoFullLTOGlobalDCE": {
           "status": "success",
-          "log": "logs/grep-js.LLGoFullLTOGlobalDCE.log"
+          "log": "logs/glob.LLGoFullLTOGlobalDCE.log"
         }
       }
     },
@@ -1117,6 +766,156 @@
       }
     },
     {
+      "id": "grep",
+      "command": "grep",
+      "source": "grep",
+      "provenance": "llgo-test/benchmarks",
+      "kind": "text search",
+      "description": "Filter input lines with a regular expression",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "-",
+      "revision": "-",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2848917,
+        "TinyGo": 303772,
+        "LLGoNoLTO": 797309,
+        "LLGoDeadcodeDrop": 797309,
+        "LLGoFullLTONoGlobalDCE": 1121656,
+        "LLGoFullLTOGlobalDCE": 822071
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/grep.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/grep.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/grep.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/grep.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/grep.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/grep.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "grep-js",
+      "command": "grep",
+      "source": "grep",
+      "provenance": "llgo-test/benchmarks",
+      "kind": "text search",
+      "description": "Filter input lines with a regular expression",
+      "tinygo": "required",
+      "target": {
+        "goos": "js",
+        "goarch": "wasm"
+      },
+      "repository": "-",
+      "revision": "-",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2871426,
+        "TinyGo": 155984,
+        "LLGoNoLTO": 2408722,
+        "LLGoDeadcodeDrop": 1509170,
+        "LLGoFullLTONoGlobalDCE": 2008252,
+        "LLGoFullLTOGlobalDCE": 1411496
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/grep-js.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/grep-js.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/grep-js.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/grep-js.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/grep-js.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/grep-js.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "json-roundtrip",
+      "command": "json-wasi",
+      "source": "go/cmd/json-wasi",
+      "provenance": "universonic/go-rust-wasm-bench",
+      "kind": "structured data",
+      "description": "Decode, filter, sort, and encode JSON records",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
+      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 3314587,
+        "TinyGo": 493590,
+        "LLGoNoLTO": 1314439,
+        "LLGoDeadcodeDrop": 1314439,
+        "LLGoFullLTONoGlobalDCE": 2213672,
+        "LLGoFullLTOGlobalDCE": 1504178
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/json-roundtrip.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/json-roundtrip.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/json-roundtrip.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/json-roundtrip.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/json-roundtrip.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/json-roundtrip.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
       "id": "json-roundtrip-js",
       "command": "json-wasi",
       "source": "go/cmd/json-wasi",
@@ -1163,6 +962,56 @@
         "LLGoFullLTOGlobalDCE": {
           "status": "success",
           "log": "logs/json-roundtrip-js.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "llimport",
+      "command": "llimport",
+      "source": "cmd/llimport",
+      "provenance": "goplus/llcppg",
+      "kind": "Go package importer",
+      "description": "Load Go export data and print exported declarations",
+      "tinygo": "optional",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/goplus/llcppg.git",
+      "revision": "d62a300b00d567ce2737ab085cef18c06d43f7d7",
+      "goVersion": "1.27.0",
+      "values": {
+        "Go": 8423078,
+        "TinyGo": null,
+        "LLGoNoLTO": 5987024,
+        "LLGoDeadcodeDrop": 5987024,
+        "LLGoFullLTONoGlobalDCE": 6016475,
+        "LLGoFullLTOGlobalDCE": 5763969
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/llimport.Go.log"
+        },
+        "TinyGo": {
+          "status": "failed",
+          "log": "logs/llimport.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/llimport.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/llimport.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/llimport.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/llimport.LLGoFullLTOGlobalDCE.log"
         }
       }
     },
@@ -1217,6 +1066,56 @@
       }
     },
     {
+      "id": "path-report",
+      "command": "path-report",
+      "source": "path-report",
+      "provenance": "llgo-test/benchmarks",
+      "kind": "report generator",
+      "description": "Normalize input paths and render an escaped HTML report",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "-",
+      "revision": "-",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2381190,
+        "TinyGo": 116889,
+        "LLGoNoLTO": 568888,
+        "LLGoDeadcodeDrop": 568888,
+        "LLGoFullLTONoGlobalDCE": 917117,
+        "LLGoFullLTOGlobalDCE": 676870
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/path-report.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/path-report.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/path-report.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/path-report.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/path-report.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/path-report.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
       "id": "path-report-js",
       "command": "path-report",
       "source": "path-report",
@@ -1267,6 +1166,56 @@
       }
     },
     {
+      "id": "sha256",
+      "command": "sha-wasi",
+      "source": "go/cmd/sha-wasi",
+      "provenance": "universonic/go-rust-wasm-bench",
+      "kind": "cryptographic hash",
+      "description": "Calculate and format a SHA-256 digest",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/universonic/go-rust-wasm-bench.git",
+      "revision": "6d1b98c971d6206c313a6d1233d9f2687c50febe",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2780972,
+        "TinyGo": 287449,
+        "LLGoNoLTO": 953650,
+        "LLGoDeadcodeDrop": 953650,
+        "LLGoFullLTONoGlobalDCE": 1558894,
+        "LLGoFullLTOGlobalDCE": 1054940
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/sha256.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/sha256.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/sha256.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/sha256.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/sha256.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/sha256.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
       "id": "sha256-js",
       "command": "sha-wasi",
       "source": "go/cmd/sha-wasi",
@@ -1313,6 +1262,56 @@
         "LLGoFullLTOGlobalDCE": {
           "status": "success",
           "log": "logs/sha256-js.LLGoFullLTOGlobalDCE.log"
+        }
+      }
+    },
+    {
+      "id": "word-count",
+      "command": "word-count",
+      "source": "word-count",
+      "provenance": "llgo-test/benchmarks",
+      "kind": "text analysis",
+      "description": "Count bytes, lines, words, and UTF-8 runes from standard input",
+      "tinygo": "required",
+      "target": {
+        "goos": "wasip1",
+        "goarch": "wasm"
+      },
+      "repository": "-",
+      "revision": "-",
+      "goVersion": "1.26.2",
+      "values": {
+        "Go": 2253620,
+        "TinyGo": 86834,
+        "LLGoNoLTO": 460614,
+        "LLGoDeadcodeDrop": 460614,
+        "LLGoFullLTONoGlobalDCE": 791015,
+        "LLGoFullLTOGlobalDCE": 567264
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/word-count.Go.log"
+        },
+        "TinyGo": {
+          "status": "success",
+          "log": "logs/word-count.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/word-count.LLGoNoLTO.log"
+        },
+        "LLGoDeadcodeDrop": {
+          "status": "success",
+          "log": "logs/word-count.LLGoDeadcodeDrop.log"
+        },
+        "LLGoFullLTONoGlobalDCE": {
+          "status": "success",
+          "log": "logs/word-count.LLGoFullLTONoGlobalDCE.log"
+        },
+        "LLGoFullLTOGlobalDCE": {
+          "status": "success",
+          "log": "logs/word-count.LLGoFullLTOGlobalDCE.log"
         }
       }
     },
