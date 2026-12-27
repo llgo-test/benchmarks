@@ -127,10 +127,11 @@ jobs:
               "llvm-${LLVM_VERSION}-dev" ninja-build \
               libuv1-dev libgc-dev libffi-dev
 
-      - name: Install pinned Emscripten for LLGo WASM post-link processing
+      # emcc also compiles the LLVM IR emitted by LLGo for js/wasm.
+      - name: Install pinned Emscripten for LLGo JS/WASM builds
         uses: emscripten-core/setup-emsdk@667eb33f24e84e7f362c16d8d7fff0629a73e15e # v15
         with:
-          version: "4.0.21"
+          version: "6.0.8"
 
       - name: Install pinned TinyGo
         run: |

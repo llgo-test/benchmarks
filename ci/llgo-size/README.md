@@ -124,7 +124,7 @@ Pages deployment depends on successful publication, so a failed benchmark cell
 does not prevent the other results from becoming visible. Setup and result
 validation errors remain errors; failures are never converted to zero-byte data.
 See that directory's README for the per-application shared-toolchain protocol
-and the explicit LLVM 22 compatibility flag. Full WASM binaries remain in the workflow artifacts; Pages stores compact
+and the matching LLVM 23 compiler and linker. Full WASM binaries remain in the workflow artifacts; Pages stores compact
 JSON, TSV, and Markdown results together with diagnostic logs.
 
 ### First-time repository setup
