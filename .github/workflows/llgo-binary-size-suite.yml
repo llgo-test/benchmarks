@@ -6,6 +6,9 @@ on:
       suite:
         required: true
         type: string
+      track:
+        type: string
+        default: legacy
       llgo_commit:
         required: false
         type: string
@@ -28,7 +31,7 @@ jobs:
       # Different LLGo revisions never share a pending slot. Duplicate
       # notifications for the same revision may be coalesced safely because
       # published history is keyed by the full LLGo commit.
-      group: llgo-binary-size-${{ inputs.suite }}-${{ github.event.client_payload.llgo_commit || inputs.llgo_commit || github.sha }}
+      group: llgo-binary-size-${{ github.event.pull_request.number || github.event_name }}-${{ inputs.track }}-${{ inputs.suite }}-${{ github.event.client_payload.llgo_commit || inputs.llgo_commit || github.sha }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -38,12 +41,26 @@ jobs:
           DISPATCH_SOURCE_REPOSITORY: ${{ github.event.client_payload.source_repository }}
           DISPATCH_LLGO_REPOSITORY: ${{ github.event.client_payload.llgo_repository }}
           DISPATCH_LLGO_COMMIT: ${{ github.event.client_payload.llgo_commit }}
+          LLGO_TRACK: ${{ inputs.track }}
           MANUAL_LLGO_COMMIT: ${{ inputs.llgo_commit }}
         run: |
           set -euo pipefail
           set -a
           source ci/llgo-size/llgo-version.env
           set +a
+
+          WASM_GO_VERSION="$GO_VERSION"
+          LLGO_BRANCH=main
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            LLGO_BRANCH=dev
+            GO_VERSION=1.27.0
+            LLGO_BUILD_GO_VERSION="$GO_VERSION"
+            LLVM_VERSION=23
+            LLGO_COMMIT=""
+          elif [[ "$LLGO_TRACK" != legacy ]]; then
+            echo "Unknown compiler generation" >&2
+            exit 1
+          fi
 
           if [[ "$GITHUB_EVENT_NAME" == "repository_dispatch" ]]; then
             if [[ "$DISPATCH_SOURCE_REPOSITORY" != "xgo-dev/llgo" || \
@@ -66,7 +83,14 @@ jobs:
             LLGO_COMMIT="$MANUAL_LLGO_COMMIT"
           fi
 
+          if [[ -z "$LLGO_COMMIT" ]]; then
+            echo "Missing NewGen revision" >&2
+            exit 1
+          fi
           {
+            printf 'LLGO_TRACK=%s\n' "$LLGO_TRACK"
+            printf 'LLGO_BRANCH=%s\n' "$LLGO_BRANCH"
+            printf 'WASM_GO_VERSION=%s\n' "$WASM_GO_VERSION"
             printf 'LLGO_REPOSITORY=%s\n' "$LLGO_REPOSITORY"
             printf 'LLGO_COMMIT=%s\n' "$LLGO_COMMIT"
             printf 'LLGO_BUILD_GO_VERSION=%s\n' "$LLGO_BUILD_GO_VERSION"
@@ -90,6 +114,7 @@ jobs:
       - name: Validate the WASM pipeline and site
         run: |
           set -euo pipefail
+          unset LLGO_TRACK  # The tests exercise both protocols explicitly.
           python3 -m unittest discover -s ci/llgo-wasm-size -p 'test_*.py' -v
           python3 -m unittest discover -s ci/llgo-size -p 'test_*.py' -v
           go test ./cmd/bent
@@ -121,13 +146,18 @@ jobs:
           ci/llgo-size/setup-llvm-apt.sh
           time_command "APT package index update" \
             sudo timeout --kill-after=30s 5m apt-get "${apt_options[@]}" update
+          extra_packages=()
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            extra_packages+=("libclang-rt-${LLVM_VERSION}-dev")
+          fi
           time_command "APT package installation" \
             sudo timeout --kill-after=30s 15m apt-get "${apt_options[@]}" install -y \
               cmake "clang-${LLVM_VERSION}" "lld-${LLVM_VERSION}" \
               "llvm-${LLVM_VERSION}-dev" ninja-build \
-              libuv1-dev libgc-dev libffi-dev
+              libuv1-dev libgc-dev libffi-dev "${extra_packages[@]}"
 
       - name: Install pinned Emscripten for LLGo WASM post-link processing
+        if: inputs.track == 'legacy'
         uses: emscripten-core/setup-emsdk@667eb33f24e84e7f362c16d8d7fff0629a73e15e # v15
         with:
           version: "4.0.21"
@@ -157,19 +187,25 @@ jobs:
         run: |
           set -euo pipefail
           source ci/llgo-size/timing.sh
+          # Preserve the full first-parent chain of the selected generation.
           time_command "Clone pinned LLGo repository" \
-            git clone --progress --filter=blob:none --no-checkout "https://github.com/${LLGO_REPOSITORY}.git" .ci/llgo
-          time_command "Fetch pinned LLGo commit" \
-            git -C .ci/llgo fetch --progress --no-tags --depth=1 origin "$LLGO_COMMIT"
+            git clone --filter=blob:none --no-checkout --single-branch --branch "$LLGO_BRANCH" \
+              "https://github.com/${LLGO_REPOSITORY}.git" .ci/llgo
+          git -C .ci/llgo rev-list --first-parent --reverse "origin/$LLGO_BRANCH" > .ci/llgo-history.txt
+          llgo_main_index="$(awk -v commit="$LLGO_COMMIT" '$0 == commit { print NR; exit }' .ci/llgo-history.txt)"
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            if [[ -z "$llgo_main_index" ]] ||
+               ! git -C .ci/llgo cat-file -e "$LLGO_COMMIT:cmd/llgo/flags.go" ||
+               git -C .ci/llgo cat-file -e "$LLGO_COMMIT:ltoplugin" 2>/dev/null; then
+              echo "Expected a NewGen first-parent revision on $LLGO_BRANCH" >&2
+              exit 1
+            fi
+          elif [[ -z "$llgo_main_index" ]]; then
+            # Preserve the legacy manual backfill path for off-branch commits.
+            git -C .ci/llgo fetch --no-tags origin "$LLGO_COMMIT"
+          fi
           time_command "Check out pinned LLGo commit" \
             git -C .ci/llgo checkout --detach "$LLGO_COMMIT"
-          # The commit-specific depth-1 fetch above makes this repository
-          # shallow. Unshallow it before assigning first-parent positions;
-          # otherwise every run appears to be main index 1.
-          git -C .ci/llgo fetch --no-tags --unshallow origin main
-          git -C .ci/llgo rev-list --first-parent --reverse origin/main > .ci/llgo-main-history.txt
-          llgo_main_index="$(awk -v commit="$LLGO_COMMIT" '$0 == commit { print NR; exit }' \
-            .ci/llgo-main-history.txt)"
           llgo_committed_at="$(git -C .ci/llgo show -s --format=%cI "$LLGO_COMMIT")"
           printf 'LLGO_MAIN_INDEX=%s\n' "$llgo_main_index" >> "$GITHUB_ENV"
           printf 'LLGO_COMMITTED_AT=%s\n' "$llgo_committed_at" >> "$GITHUB_ENV"
@@ -177,16 +213,18 @@ jobs:
       # Use the compiler revision's own release tag and archive checksums.
       # TinyGo retains its independent upstream Binaryen installation.
       - name: Install LLGo's pinned Binaryen
+        if: inputs.track == 'legacy'
         uses: ./.ci/llgo/.github/actions/setup-binaryen
 
       - name: Select LLGo Binaryen for WASM builds
+        if: inputs.track == 'legacy'
         run: |
           set -euo pipefail
           [[ -x "$WASMOPT" && -x "$EM_BINARYEN_ROOT/bin/wasm-emscripten-finalize" ]]
           [[ "$("$WASMOPT" --version)" == 'wasm-opt version 132' ]]
           printf 'LLGO_WASMOPT=%s\n' "$WASMOPT" >> "$GITHUB_ENV"
 
-      - name: Build LLGo and the LTO plugin
+      - name: Build LLGo and the legacy LTO plugin
         run: |
           set -euo pipefail
           source ci/llgo-size/timing.sh
@@ -198,9 +236,16 @@ jobs:
             time_command "Download LLGo Go modules" \
               env GOTOOLCHAIN="$llgo_build_toolchain" \
               bash "$GITHUB_WORKSPACE/ci/llgo-size/download-go-modules.sh"
+            flags=(-tags=dev)
+            if [[ "$LLGO_TRACK" == newgen ]]; then
+              flags=(-trimpath -buildvcs=false)
+            fi
             time_command "Build LLGo command" \
-              env GOTOOLCHAIN="$llgo_build_toolchain" go build -tags=dev -o "$LLGO_ROOT/llgo" ./cmd/llgo
+              env GOTOOLCHAIN="$llgo_build_toolchain" go build "${flags[@]}" -o "$LLGO_ROOT/llgo" ./cmd/llgo
           )
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            exit 0
+          fi
           time_command "Configure LLGo LTO plugin" \
             cmake -S "$LLGO_ROOT/ltoplugin" -B "$LLGO_ROOT/ltoplugin/build" \
               -DLLVM_DIR="/usr/lib/llvm-${LLVM_VERSION}/lib/cmake/llvm" \
@@ -220,6 +265,7 @@ jobs:
           LLGO_ROOT: ${{ github.workspace }}/.ci/llgo
         run: |
           set -euo pipefail
+          export GO_VERSION="$WASM_GO_VERSION"
           go_toolchain="go${GO_VERSION#go}"
           GOROOT="$(GOTOOLCHAIN="$go_toolchain" go env GOROOT)"
           export GOROOT
@@ -278,11 +324,11 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: go-tinygo-llgo-wasm-size-${{ inputs.suite }}
+          name: go-tinygo-llgo-wasm-size-${{ inputs.suite }}${{ inputs.track == 'newgen' && '-newgen' || '' }}
           path: .ci/wasm-run
           if-no-files-found: error
 
-      - name: Build six binary-size configurations with Bent
+      - name: Build native binary-size configurations with Bent
         id: bent
         if: inputs.suite == 'standard' && inputs.native
         continue-on-error: true
@@ -320,14 +366,18 @@ jobs:
             fi
           }
           trap print_download_log EXIT
+          config=configurations-llgo-size.toml
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            config=configurations-llgo-newgen.toml
+          fi
           (
             cd .ci/bent-run
             time_command "Bent initialize run directory" \
               "$GITHUB_WORKSPACE/.ci/bent" -I
-            time_command "Bent dependency acquisition and six-configuration build" \
+            time_command "Bent dependency acquisition and native builds" \
               "$GITHUB_WORKSPACE/.ci/bent" -v -report-build-time -build-only \
                 -B=benchmarks-llgo-size.toml \
-                -C=configurations-llgo-size.toml
+                -C="$config"
           ) 2>&1 | tee .ci/bent-run/build.log
 
       - name: Generate binary-size report
@@ -345,7 +395,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: llgo-binary-size
+          name: llgo-binary-size${{ inputs.track == 'newgen' && '-newgen' || '' }}
           path: |
             .ci/bent-run/results
             .ci/bent-run/bench
@@ -385,7 +435,7 @@ jobs:
                 "$native_results" \
                 "$pages_dir" \
                 ci/llgo-size/site \
-                .ci/llgo-main-history.txt \
+                .ci/llgo-history.txt \
                 "$wasm_results"; then
               published=true
               break

@@ -15,6 +15,9 @@ configs=(
   LLGoFullLTOGlobalDCE
   LLGoFullLTOGlobalDCEPlugin
 )
+if [[ "${LLGO_TRACK:-legacy}" == newgen ]]; then
+  configs=(Go LLGoNoLTO LLGoFullLTO)
+fi
 
 summary="$result_dir/summary.md"
 tsv="$result_dir/total-bytes.tsv"
@@ -104,7 +107,7 @@ if [[ -f "$run_dir/build.log" ]]; then
   cp "$run_dir/build.log" "$result_dir/build.log"
 fi
 
-python3 "$script_dir/timing-report.py" "$bench_dir" "$build_tsv" "$timing_summary"
+python3 "$script_dir/timing-report.py" "$bench_dir" "$build_tsv" "$timing_summary" "${configs[@]}"
 
 export LLGO_SIZE_TSV="$tsv"
 export LLGO_BUILD_TIMES_TSV="$build_tsv"
@@ -118,15 +121,6 @@ from datetime import datetime, timezone
 tsv = os.environ["LLGO_SIZE_TSV"]
 build_times_tsv = os.environ["LLGO_BUILD_TIMES_TSV"]
 output = os.environ["LLGO_SIZE_JSON"]
-configs = [
-    "Go",
-    "LLGoNoLTO",
-    "LLGoDeadcodeDrop",
-    "LLGoFullLTONoGlobalDCE",
-    "LLGoFullLTOGlobalDCE",
-    "LLGoFullLTOGlobalDCEPlugin",
-]
-
 build_times = {}
 with open(build_times_tsv, newline="", encoding="utf-8") as f:
     for row in csv.DictReader(f, delimiter="\t"):
@@ -141,7 +135,9 @@ with open(build_times_tsv, newline="", encoding="utf-8") as f:
 
 benchmarks = []
 with open(tsv, newline="", encoding="utf-8") as f:
-    for row in csv.DictReader(f, delimiter="\t"):
+    reader = csv.DictReader(f, delimiter="\t")
+    configs = reader.fieldnames[1:]
+    for row in reader:
         benchmarks.append({
             "name": row["benchmark"],
             "values": {name: None if row[name] == "null" else int(row[name]) for name in configs},
@@ -175,6 +171,7 @@ run = {
     "ref": env("LLGO_SIZE_REF", "GITHUB_REF_NAME"),
     "llgoRepository": os.environ.get("LLGO_REPOSITORY", ""),
     "llgoCommit": os.environ.get("LLGO_COMMIT", ""),
+    "llgoTrack": os.environ.get("LLGO_TRACK", "legacy"),
     "llgoMainIndex": number("LLGO_MAIN_INDEX", ""),
     "llgoCommittedAt": os.environ.get("LLGO_COMMITTED_AT", ""),
     "goVersion": os.environ.get("GO_VERSION", ""),

@@ -1,5 +1,5 @@
 name: LLGo binary size
-run-name: LLGo binary size / ${{ inputs.suite || 'all' }} / ${{ inputs.llgo_commit || github.event.client_payload.llgo_commit || github.sha }}
+run-name: LLGo binary size / ${{ github.event.action == 'llgo-dev-updated' && 'newgen' || inputs.track || 'legacy' }} / ${{ inputs.suite || 'all' }} / ${{ inputs.llgo_commit || github.event.client_payload.llgo_commit || github.sha }}
 
 on:
   push:
@@ -41,9 +41,14 @@ on:
   # repository's default branch. Merge this workflow there before enabling
   # the sender in xgo-dev/llgo.
   repository_dispatch:
-    types: [llgo-main-updated]
+    types: [llgo-main-updated, llgo-dev-updated]
   workflow_dispatch:
     inputs:
+      track:
+        description: LLGo generation (defaults to the legacy pin or the current NewGen dev tip)
+        type: choice
+        default: legacy
+        options: [legacy, newgen]
       llgo_commit:
         description: Optional full xgo-dev/llgo commit SHA to benchmark
         required: false
@@ -63,8 +68,23 @@ permissions:
   actions: read
 
 jobs:
+  # Resolve once so the independent standard and tsgo jobs cannot pick
+  # different revisions if another merge lands during a manual run.
+  dev-tip:
+    if: github.event_name == 'workflow_dispatch' && inputs.track == 'newgen' && !inputs.llgo_commit
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.tip.outputs.commit }}
+    steps:
+      - id: tip
+        run: |
+          set -euo pipefail
+          commit="$(git ls-remote --exit-code https://github.com/xgo-dev/llgo.git refs/heads/dev | awk 'NR == 1 {print $1}')"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
   update-pin:
-    if: github.event_name == 'repository_dispatch'
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'llgo-main-updated'
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -162,6 +182,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       full_matrix: ${{ steps.changed.outputs.full_matrix }}
+      newgen_commit: ${{ steps.changed.outputs.newgen_commit }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,6 +195,14 @@ jobs:
           PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          if ! git diff --quiet "$BASE_SHA" "$PR_SHA" -- \
+              cmd/bent/configs/configurations-llgo-newgen.toml \
+              ci/llgo-wasm-size/apps-newgen.tsv \
+              .github/workflows/llgo-binary-size-suite.yml; then
+            commit="$(git ls-remote --exit-code https://github.com/xgo-dev/llgo.git refs/heads/dev | awk 'NR == 1 {print $1}')"
+            [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+            echo "newgen_commit=$commit" >> "$GITHUB_OUTPUT"
+          fi
           if git diff --quiet "$BASE_SHA" "$PR_SHA" -- \
               .github/workflows/llgo-binary-size-suite.yml \
               ci/llgo-size/llgo-version.env \
@@ -198,10 +227,50 @@ jobs:
   binary-size:
     if: >-
       always() &&
+      needs.dev-tip.result != 'failure' && needs.dev-tip.result != 'cancelled' &&
       inputs.suite != 'tsgo' &&
       (github.event_name != 'pull_request' || needs.pr-scope.outputs.full_matrix == 'true') &&
       !(github.event_name == 'push' && github.actor == 'github-actions[bot]' &&
         startsWith(github.event.head_commit.message, 'ci: pin LLGo '))
+    needs: [pr-scope, dev-tip]
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/llgo-binary-size-suite.yml
+    with:
+      suite: standard
+      track: ${{ github.event.action == 'llgo-dev-updated' && 'newgen' || inputs.track || 'legacy' }}
+      llgo_commit: ${{ inputs.llgo_commit || needs.dev-tip.outputs.commit || '' }}
+      native: ${{ inputs.wasm_only != true }}
+    secrets: inherit
+
+  tsgo-size:
+    if: >-
+      always() &&
+      needs.dev-tip.result != 'failure' && needs.dev-tip.result != 'cancelled' &&
+      inputs.suite != 'standard' &&
+      (github.event_name != 'pull_request' || needs.pr-scope.outputs.full_matrix == 'true') &&
+      !(github.event_name == 'push' && github.actor == 'github-actions[bot]' &&
+        startsWith(github.event.head_commit.message, 'ci: pin LLGo '))
+    needs: [pr-scope, dev-tip]
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/llgo-binary-size-suite.yml
+    with:
+      suite: tsgo
+      track: ${{ github.event.action == 'llgo-dev-updated' && 'newgen' || inputs.track || 'legacy' }}
+      llgo_commit: ${{ inputs.llgo_commit || needs.dev-tip.outputs.commit || '' }}
+    secrets: inherit
+
+  # Exercise the new compiler on changes to its configuration. This job
+  # never publishes results or shares a pending slot with a dev dispatch.
+  pr-newgen:
+    if: github.event_name == 'pull_request' && needs.pr-scope.outputs.newgen_commit != ''
     needs: pr-scope
     permissions:
       contents: write
@@ -211,28 +280,8 @@ jobs:
     uses: ./.github/workflows/llgo-binary-size-suite.yml
     with:
       suite: standard
-      llgo_commit: ${{ inputs.llgo_commit || '' }}
-      native: ${{ inputs.wasm_only != true }}
-    secrets: inherit
-
-  tsgo-size:
-    if: >-
-      always() &&
-      inputs.suite != 'standard' &&
-      (github.event_name != 'pull_request' || needs.pr-scope.outputs.full_matrix == 'true') &&
-      !(github.event_name == 'push' && github.actor == 'github-actions[bot]' &&
-        startsWith(github.event.head_commit.message, 'ci: pin LLGo '))
-    needs: pr-scope
-    permissions:
-      contents: write
-      actions: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/llgo-binary-size-suite.yml
-    with:
-      suite: tsgo
-      llgo_commit: ${{ inputs.llgo_commit || '' }}
-    secrets: inherit
+      track: newgen
+      llgo_commit: ${{ needs.pr-scope.outputs.newgen_commit }}
 
   pr-validation:
     if: >-

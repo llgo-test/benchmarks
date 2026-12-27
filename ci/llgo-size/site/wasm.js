@@ -1,18 +1,24 @@
+const dataRoot = document.body.dataset.dataRoot || "data/";
 const wasmTarget = document.body.dataset.wasmTarget === "js" ? "js" : "wasip1";
 function wasmTargetRows(data) {
   return ((data && data.benchmarks) || []).filter(row => ((row.target || {}).goos || "wasip1") === wasmTarget);
 }
 const wasmBaseline = document.body.dataset.wasmBaseline === "TinyGo" ? "TinyGo" : "Go";
-const wasmModes = ["LLGoNoLTO", "LLGoDeadcodeDrop", "LLGoFullLTONoGlobalDCE", "LLGoFullLTOGlobalDCE"];
+const wasmNewGen = document.body.dataset.track === "newgen";
+const wasmModes = wasmNewGen
+  ? ["LLGoNoLTO", "LLGoFullLTO"]
+  : ["LLGoNoLTO", "LLGoDeadcodeDrop", "LLGoFullLTONoGlobalDCE", "LLGoFullLTOGlobalDCE"];
 const wasmCompilers = [wasmBaseline, ...wasmModes];
 const wasmLabels = {
   Go: "Go", TinyGo: "TinyGo", LLGoNoLTO: "LLGo · no LTO",
+  LLGoFullLTO: "LLGo · full LTO",
   LLGoDeadcodeDrop: "LLGo · deadcode drop",
   LLGoFullLTONoGlobalDCE: "LLGo · full LTO (GlobalDCE off)",
   LLGoFullLTOGlobalDCE: "LLGo · full LTO + GlobalDCE",
 };
 const wasmState = {
   index: null,
+  latest: null,
   runs: new Map(),
   applications: [],
   activeApplication: "",
@@ -65,7 +71,14 @@ function wasmFormatBytes(value) {
 
 function wasmPercent(value) {
   if (!Number.isFinite(value)) return "—";
-  return (value > 0 ? "+" : "") + value.toFixed(1) + "%";
+  // Keep two significant digits of the remaining size near a 100% reduction.
+  const digits = value > -100 && value < -99.9 ? 1 - Math.floor(Math.log10(100 + value)) : 1;
+  return (value > 0 ? "+" : "") + value.toFixed(digits) + "%";
+}
+
+function wasmRatioLabel(ratio) {
+  if (!Number.isFinite(ratio)) return "—";
+  return (ratio < 0.001 ? ratio.toPrecision(3) : ratio.toFixed(3)) + "x";
 }
 
 function wasmPercentDelta(value, baseline) {
@@ -116,7 +129,7 @@ function wasmCommitLabel(run) {
 
 function wasmRunAsset(run) {
   const version = [run.id || run.key, run.attempt || 1, run.createdAt || ""].map(String).join("-");
-  return "data/" + run.path + "?v=" + encodeURIComponent(version);
+  return dataRoot + run.path + "?v=" + encodeURIComponent(version);
 }
 
 async function wasmLoadRun(run) {
@@ -137,11 +150,40 @@ function wasmBenchmarkMap(documentData) {
   }));
 }
 
+// Standard and tsgo results publish independently. A revision can contain
+// only JS rows, and its application list may be incomplete on either target.
+async function wasmLatestForTarget(runs) {
+  for (const run of runs) {
+    if (wasmTargetRows(await wasmLoadRun(run)).length) return run;
+  }
+  return null;
+}
+
+function wasmMergeApplications(documents) {
+  const known = new Set(wasmState.applications.map(row => row.id || row.command));
+  const added = [];
+  for (const data of documents) {
+    for (const row of wasmTargetRows(data)) {
+      const id = row.id || row.command;
+      if (!id || known.has(id)) continue;
+      known.add(id);
+      wasmState.applications.push(row);
+      const label = [row.command || id, row.kind].filter(Boolean).join(" · ");
+      added.push('<option value="' + wasmEscape(id) + '">' + wasmEscape(label) + "</option>");
+    }
+  }
+  if (!added.length) return false;
+  wasmDom.applicationSelect.innerHTML += added.join("");
+  wasmDom.applicationSelect.value = wasmState.activeApplication;
+  wasmRenderStatus();
+  return true;
+}
+
 function wasmValue(benchmark, compiler) {
   if (!benchmark || !benchmark.values) return NaN;
   const values = benchmark.values;
   // Schema v1 stored only LLGo -Oz. Do not invent historical LTO results.
-  const value = compiler === "LLGoNoLTO" && !Object.hasOwn(values, compiler) ? values.LLGo : values[compiler];
+  const value = !wasmNewGen && compiler === "LLGoNoLTO" && !Object.hasOwn(values, compiler) ? values.LLGo : values[compiler];
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : NaN;
 }
 
@@ -215,7 +257,9 @@ function wasmCellHtml(benchmark, compiler) {
   if (!Number.isFinite(value)) {
     const build = benchmark && benchmark.builds && benchmark.builds[compiler];
     const failure = build && ["failed", "timeout"].includes(build.status) ? '<span class="secondary-value">' + (build.status === "timeout" ? "Build timed out" : "Build failed") + "</span>" : "";
-    return '<td class="matrix-cell missing">—' + failure + toolchain + '</td>';
+    const issue = build && build.knownIssue ? wasmEscape(build.knownIssue) : "";
+    const reason = issue ? '<span class="secondary-value" style="white-space: normal; overflow-wrap: anywhere">' + issue + "</span>" : "";
+    return '<td class="matrix-cell missing"' + (issue ? ' title="' + issue + '"' : "") + '>—' + failure + reason + toolchain + '</td>';
   }
   const rank = wasmRank(benchmark, compiler);
   const baselineValue = wasmValue(benchmark, wasmBaseline);
@@ -230,6 +274,7 @@ async function wasmRenderTable() {
   wasmRenderPagination();
   const runs = wasmCurrentPageRuns();
   const documents = await Promise.all(runs.map(wasmLoadRun));
+  wasmMergeApplications(documents);
   const maps = documents.map(wasmBenchmarkMap);
   const head = '<thead><tr><th class="matrix-label-cell">Application / compiler</th>' + runs.map(wasmHeaderHtml).join("") + "</tr></thead>";
   const rows = [];
@@ -239,7 +284,7 @@ async function wasmRenderTable() {
       const source = compilerIndex === 0 ? '<span class="wasm-source-name">' + wasmEscape((application.provenance || application.kind || "") + " · " + ((application.target || {}).goos || "wasip1") + "/wasm") + "</span>" : "";
       const configClass = compilerIndex === 0 ? "config-name" : "config-name config-continuation";
       const label = '<th class="matrix-label-cell" aria-label="' + wasmEscape(application.command + " · " + wasmLabels[compiler]) + '">' + name + '<span class="' + configClass + '">' + wasmEscape(wasmLabels[compiler]) + "</span>" + source + "</th>";
-      const cells = maps.map(function (map) { return wasmCellHtml(map.get(application.id), compiler); }).join("");
+      const cells = maps.map(function (map) { return wasmCellHtml(map.get(application.id || application.command), compiler); }).join("");
       rows.push('<tr class="' + (compilerIndex === 0 ? "benchmark-group-start" : "") + '">' + label + cells + "</tr>");
     });
   });
@@ -311,6 +356,8 @@ function wasmChartHtml(documents, runs, applicationId) {
 async function wasmRenderTrend() {
   const runs = wasmChartRuns();
   const documents = await Promise.all(runs.map(wasmLoadRun));
+  // Trends run oldest first. Prefer newer metadata for newly discovered rows.
+  if (wasmMergeApplications(documents.slice().reverse())) await wasmRenderTable();
   const legend = wasmCompilers.filter(function (compiler) { return wasmState.activeCompilers.has(compiler); }).map(function (compiler) {
     const color = wasmCompilerColors[wasmCompilers.indexOf(compiler)];
     return '<span class="history-legend-item"><i style="--series:' + color + '"></i>' + wasmEscape(wasmLabels[compiler]) + "</span>";
@@ -332,7 +379,7 @@ function wasmNormalizeRunner(run) {
 }
 
 async function wasmRenderEnvironment() {
-  const latest = wasmState.index.runs[0];
+  const latest = wasmState.latest;
   const documentData = await wasmLoadRun(latest);
   const run = documentData.run || {};
   wasmDom.geomean.innerHTML = '<span>Latest revision · geometric mean vs ' + wasmBaseline + '</span>' + wasmModes.map(function (mode) {
@@ -340,13 +387,13 @@ async function wasmRenderEnvironment() {
       return wasmValue(row, mode) / wasmValue(row, wasmBaseline);
     }).filter(function (value) { return Number.isFinite(value) && value > 0; });
     const ratio = ratios.length ? Math.exp(ratios.reduce(function (sum, value) { return sum + Math.log(value); }, 0) / ratios.length) : NaN;
-    return '<span>' + wasmEscape(wasmLabels[mode]) + ': <strong>' + (Number.isFinite(ratio) ? ratio.toFixed(3) + 'x' : '—') + '</strong> (n=' + ratios.length + ')</span>';
+    return '<span>' + wasmEscape(wasmLabels[mode]) + ': <strong>' + wasmRatioLabel(ratio) + '</strong> (n=' + ratios.length + ')</span>';
   }).join('');
   wasmDom.runner.textContent = wasmNormalizeRunner(run);
   wasmDom.toolchains.textContent = "Go default " + (run.goVersion || latest.goVersion || "—") + " · TinyGo " + (run.tinygoVersion || latest.tinygoVersion || "—") + " · LLVM " + (run.llvmVersion || latest.llvmVersion || "—");
   wasmDom.llgo.textContent = wasmCommitLabel(latest) + " · " + (run.llgoRepository || latest.llgoRepository || "unknown");
   wasmDom.protocol.textContent = wasmTarget + "/wasm · final .wasm bytes" + (wasmTarget === "js" ? " (JS glue excluded)" : "");
-  const rawPath = "data/" + latest.path;
+  const rawPath = dataRoot + latest.path;
   wasmSetLink(wasmDom.workflow, wasmSafeUrl(run.workflowUrl || latest.workflowUrl));
   wasmSetLink(wasmDom.raw, rawPath);
   wasmSetLink(wasmDom.tsv, rawPath.replace(/results\.json$/, "sizes.tsv"));
@@ -354,6 +401,10 @@ async function wasmRenderEnvironment() {
 
 async function wasmRefresh() {
   await Promise.all([wasmRenderTable(), wasmRenderTrend(), wasmRenderEnvironment()]);
+  wasmRenderStatus();
+}
+
+function wasmRenderStatus() {
   wasmDom.status.classList.remove("error");
   wasmDom.status.textContent = wasmState.index.runs.length + " revisions · " + wasmState.applications.length + " applications";
 }
@@ -367,18 +418,16 @@ function wasmRenderEmpty(message) {
 
 async function wasmInitialize() {
   try {
-    const response = await fetch("data/wasm/index.json", { cache: "no-store" });
-    if (response.status === 404) {
-      wasmRenderEmpty("The WASM benchmark has not published its first run yet.");
+    const response = await fetch(dataRoot + "wasm/index.json", { cache: "no-store" });
+    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+    wasmState.index = response.status === 404 ? { runs: [] } : await response.json();
+    wasmState.latest = await wasmLatestForTarget(wasmState.index.runs || []);
+    if (!wasmState.latest) {
+      document.body.dataset.pending = "true";
+      wasmDom.status.textContent = "No published results yet";
       return;
     }
-    if (!response.ok) throw new Error("Could not load the WASM run index (HTTP " + response.status + ")");
-    wasmState.index = await response.json();
-    if (!(wasmState.index.runs || []).length) {
-      wasmRenderEmpty("The WASM benchmark has not published its first run yet.");
-      return;
-    }
-    const latest = await wasmLoadRun(wasmState.index.runs[0]);
+    const latest = await wasmLoadRun(wasmState.latest);
     wasmState.applications = wasmTargetRows(latest);
     wasmState.activeApplication = wasmState.applications.length ? wasmState.applications[0].id : "";
     wasmDom.applicationSelect.innerHTML = wasmState.applications.map(function (application) {

@@ -27,7 +27,14 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 .shell { max-width: 1640px; margin: 0 auto; padding: 24px 22px 52px; }
 
-.site-nav { display: flex; gap: 5px; margin-bottom: 11px; padding: 4px; border: 1px solid #d9e3f1; border-radius: 10px; background: #e9eef6; width: fit-content; }
+.track-switch { display: flex; align-items: center; gap: 3px; margin-bottom: 10px; }
+.track-switch .label { margin-right: 7px; color: var(--muted); }
+.track-switch a { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 750; text-decoration: none; }
+.track-switch a:hover { background: #dce6fc; }
+.track-switch a[aria-current] { color: white; background: var(--accent); }
+body[data-pending] .shell > section, body[data-pending] footer > :not(:first-child) { display: none; }
+
+.site-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 11px; padding: 4px; border: 1px solid #d9e3f1; border-radius: 10px; background: #e9eef6; width: fit-content; }
 .site-nav a { padding: 7px 12px; border-radius: 7px; color: #4a5f7e; font-size: 11px; font-weight: 800; text-decoration: none; }
 .site-nav a:hover { background: rgba(255, 255, 255, .65); color: #24469f; }
 .site-nav a.active { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(19, 42, 79, .09); }

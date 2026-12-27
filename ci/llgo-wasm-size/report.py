@@ -23,6 +23,12 @@ PROTOCOL = {
     "LLGoFullLTONoGlobalDCE": ["build", "-a", "-Oz", "-lto=full", "-globaldce=false"],
     "LLGoFullLTOGlobalDCE": ["build", "-a", "-Oz", "-lto=full", "-globaldce=true"],
 }
+NEWGEN_PROTOCOL = {
+    "Go": PROTOCOL["Go"],
+    "TinyGo": PROTOCOL["TinyGo"],
+    "LLGoNoLTO": ["build", "-Oz", "-lto=off"],
+    "LLGoFullLTO": ["build", "-Oz", "-lto=full"],
+}
 # LLGo main's WASI external-clang path needs explicit LTO flags. Keep them
 # visible in the published protocol. -a prevents reuse of archives created
 # with different ambient CCFLAGS (not yet part of LLGo's cache fingerprint).
@@ -35,8 +41,24 @@ ENVIRONMENT = {
 }
 CONFIGS = list(PROTOCOL)
 LLGO_CONFIGS = CONFIGS[2:]
-LABELS = dict(zip(CONFIGS, ["Go", "TinyGo", "LLGo · no LTO", "LLGo · deadcode drop",
-                          "LLGo · full LTO (GlobalDCE off)", "LLGo · full LTO + GlobalDCE"]))
+LABELS = {
+    "Go": "Go", "TinyGo": "TinyGo", "LLGoNoLTO": "LLGo · no LTO",
+    "LLGoDeadcodeDrop": "LLGo · deadcode drop",
+    "LLGoFullLTONoGlobalDCE": "LLGo · full LTO (GlobalDCE off)",
+    "LLGoFullLTOGlobalDCE": "LLGo · full LTO + GlobalDCE",
+    "LLGoFullLTO": "LLGo · full LTO",
+}
+
+# The freestanding NewGen runtime currently lacks runtime.Caller. Keep the
+# exception narrow. New applications and unexpected errors are always required.
+CALLER_BLOCKED_APPS = {
+    "base64", "checksum", "convolution", "fibonacci", "grep", "glob",
+    "json-roundtrip", "llimport", "path-report", "sha256", "word-count", "tsgo",
+}
+CALLER_DIAGNOSTIC = re.compile(
+    r"llgo build: dag: typecheck internal/reflectlite: .*/src/internal/reflectlite/value\.go:\d+:\d+: "
+    r"error\[LLGO0200\]: undefined: runtime\.Caller\nCompiler exit status: 1\n",
+)
 
 APP_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 
@@ -72,7 +94,7 @@ def read_manifest(path: Path) -> list[dict[str, str]]:
     return rows
 
 
-def read_sizes(path: Path) -> dict[str, dict]:
+def read_sizes(path: Path, protocol: dict = PROTOCOL) -> dict[str, dict]:
     with path.open(newline="", encoding="utf-8") as source:
         rows = list(csv.DictReader(source, delimiter="\t"))
     expected = {"app", "config", "bytes", "status"}
@@ -82,7 +104,7 @@ def read_sizes(path: Path) -> dict[str, dict]:
     for row in rows:
         app_id, config, status = row["app"], row["config"], row["status"]
         results = sizes.setdefault(app_id, {})
-        if config not in CONFIGS or config in results:
+        if config not in protocol or config in results:
             raise ValueError(f"{path}: unknown or duplicate config {config!r} for {app_id!r}")
         value = None if row["bytes"] == "null" else int(row["bytes"])
         if status not in {"success", "failed", "timeout"} or (status == "success") != (value is not None):
@@ -93,11 +115,11 @@ def read_sizes(path: Path) -> dict[str, dict]:
     return sizes
 
 
-def comparisons(benchmarks: list[dict]) -> dict:
+def comparisons(benchmarks: list[dict], configs: list[str]) -> dict:
     result = {}
     for baseline in ("Go", "TinyGo"):
         result[baseline] = {}
-        for config in LLGO_CONFIGS:
+        for config in configs[2:]:
             ratios = [row["values"][config] / row["values"][baseline] for row in benchmarks
                       if row["values"][config] and row["values"][baseline]]
             result[baseline][config] = {
@@ -123,7 +145,17 @@ def workflow_url(repository: str, run_id: str) -> str:
     return ""
 
 
-def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> dict:
+def protocol_for(track: str) -> dict:
+    if track == "newgen":
+        return NEWGEN_PROTOCOL
+    if track == "legacy":
+        return PROTOCOL
+    raise ValueError(f"unknown LLGo track: {track!r}")
+
+
+def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict], track: str = "legacy") -> dict:
+    protocol = protocol_for(track)
+    configs = list(protocol)
     manifest_ids = {row["id"] for row in manifest}
     if set(sizes) != manifest_ids:
         missing = sorted(manifest_ids - set(sizes))
@@ -133,7 +165,7 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
     benchmarks = []
     for app in manifest:
         results = sizes[app["id"]]
-        if set(results) != set(CONFIGS):
+        if set(results) != set(configs):
             raise ValueError(f"incomplete configuration set for {app['id']!r}")
         for config, result in results.items():
             value, status = result["bytes"], result["status"]
@@ -154,9 +186,9 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
             "repository": app.get("repository", "-"),
             "revision": app.get("revision", "-"),
             "goVersion": os.environ.get("GO_VERSION", "") if app.get("go_version", "default") == "default" else app["go_version"],
-            "values": {config: results[config]["bytes"] for config in CONFIGS},
+            "values": {config: results[config]["bytes"] for config in configs},
             "builds": {config: {"status": results[config]["status"],
-                                "log": f"logs/{app['id']}.{config}.log"} for config in CONFIGS},
+                                "log": f"logs/{app['id']}.{config}.log"} for config in configs},
         })
 
     repository = os.environ.get("GITHUB_REPOSITORY", "")
@@ -169,6 +201,7 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
         "repository": repository,
         "sourceCommit": os.environ.get("GITHUB_SHA", ""),
         "ref": os.environ.get("GITHUB_REF_NAME", ""),
+        "llgoTrack": track,
         "llgoRepository": os.environ.get("LLGO_REPOSITORY", ""),
         "llgoCommit": os.environ.get("LLGO_COMMIT", ""),
         "llgoMainIndex": env_number("LLGO_MAIN_INDEX"),
@@ -190,16 +223,20 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
         "format": "wasm-file-size",
         "run": run,
         "target": {"goos": "wasip1" if all(app.get("goos", "wasip1") == "wasip1" for app in manifest) else "per-application", "goarch": "wasm"},
-        "configs": CONFIGS,
-        "configLabels": LABELS,
-        "comparisons": comparisons(benchmarks),
-        "comparisonsByTarget": {target: comparisons([row for row in benchmarks if row["target"]["goos"] == target])
+        "configs": configs,
+        "configLabels": {config: LABELS[config] for config in configs},
+        "comparisons": comparisons(benchmarks, configs),
+        "comparisonsByTarget": {target: comparisons([row for row in benchmarks if row["target"]["goos"] == target], configs)
                                 for target in sorted({row["target"]["goos"] for row in benchmarks})},
         "metric": "total-bytes",
         "protocol": {
-            **PROTOCOL,
-            "LLGoPostLink": ["LLGo-pinned Binaryen", "Upstream target-specific post-link processing"],
+            **protocol,
+            "LLGoPostLink": ["LLGo NewGen and wasm-ld"] if track == "newgen" else
+                            ["LLGo-pinned Binaryen", "Upstream target-specific post-link processing"],
             "LLGoPostLinkByTarget": {
+                "wasip1": "WASI Preview 1 direct .wasm output",
+                "js": "GoJS direct .wasm output",
+            } if track == "newgen" else {
                 "wasip1": "LLGo pre-Asyncify optimization, Asyncify and standardized exception translation",
                 "js": "Upstream Emscripten driver; its Binaryen optimization level is not overridden by this benchmark",
             },
@@ -208,15 +245,16 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
             "modulePolicy": "GOFLAGS=-mod=readonly -p=1, GO111MODULE=on, GOWORK=off; no module rewrites",
             "sourcePolicy": "Download pinned upstream commits and build original entries with unchanged modules",
             "environment": {config: {"CCFLAGS": "", "LDFLAGS": "", "CFLAGS": "", **ENVIRONMENT.get(config, {})}
-                            for config in CONFIGS},
+                            for config in configs},
             "resources": {"parallelBuilds": 1, "GOMAXPROCS": os.environ.get("GOMAXPROCS", "2"),
                           "BINARYEN_CORES": os.environ.get("BINARYEN_CORES", "2"),
                           "GOFLAGS": "-mod=readonly -p=1",
                           "buildTimeoutSeconds": float(os.environ.get("LLGO_BUILD_TIMEOUT_SECONDS", "1200"))},
-            "sizeScope": "Final .wasm only; JS host glue is retained in the CI artifact and excluded from size",
-            "cachePolicy": "LLGo -a rebuilds all packages so ambient flag changes cannot reuse stale archives",
+            "sizeScope": "Final .wasm only; any JS host glue is excluded from size",
+            "cachePolicy": "LLGo NewGen package cache with explicit LTO mode" if track == "newgen" else
+                           "LLGo -a rebuilds all packages so ambient flag changes cannot reuse stale archives",
         },
-        "toolHashes": {"LLGo wasm-opt": os.environ.get("LLGO_WASM_OPT_SHA256", "")},
+        "toolHashes": {} if track == "newgen" else {"LLGo wasm-opt": os.environ.get("LLGO_WASM_OPT_SHA256", "")},
         "toolVersions": {
             "Go": os.environ.get("GO_ACTUAL_VERSION", ""),
             "TinyGo": os.environ.get("TINYGO_ACTUAL_VERSION", ""),
@@ -224,7 +262,7 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
             "Clang": os.environ.get("CLANG_ACTUAL_VERSION", ""),
             "Wasm linker": os.environ.get("WASM_LD_ACTUAL_VERSION", ""),
             "TinyGo wasm-opt": os.environ.get("TINYGO_WASM_OPT_ACTUAL_VERSION", ""),
-            "LLGo wasm-opt": os.environ.get("LLGO_WASM_OPT_ACTUAL_VERSION", ""),
+            **({} if track == "newgen" else {"LLGo wasm-opt": os.environ.get("LLGO_WASM_OPT_ACTUAL_VERSION", "")}),
         },
         "benchmarks": benchmarks,
         "native": {
@@ -235,22 +273,47 @@ def build_document(manifest: list[dict[str, str]], sizes: dict[str, dict]) -> di
     }
 
 
+def check_failures(document: dict, output_dir: Path) -> int:
+    required = 0
+    for app in document["benchmarks"]:
+        for config, build in app["builds"].items():
+            if build["status"] == "success":
+                continue
+            cell = f"{app['id']}/{config}"
+            if config == "TinyGo" and app["tinygo"] == "optional":
+                print(f"[wasm-size] optional build failed: {cell}", file=sys.stderr)
+                continue
+            if (document["run"]["llgoTrack"] == "newgen" and config.startswith("LLGo")
+                    and build["status"] == "failed" and app["id"].removesuffix("-js") in CALLER_BLOCKED_APPS):
+                log = output_dir / build["log"]
+                if log.is_file() and CALLER_DIAGNOSTIC.fullmatch(log.read_text(errors="replace")):
+                    build["knownIssue"] = "NewGen runtime.Caller unavailable"
+                    print(f"::warning::{cell} failed: {build['knownIssue']} (see {build['log']})", file=sys.stderr)
+                    continue
+            required += 1
+            print(f"[wasm-size] required build failed: {cell} (see {build['log']})", file=sys.stderr)
+    return required
+
+
 def write_summary(document: dict, path: Path) -> None:
     lines = ["# WASM binary size", "", "Per-application WASM host (wasip1 or js); smaller is better. JS glue is excluded.",
              "Each application uses the same pinned Go toolchain across compilers; per-application versions are recorded below.", ""]
-    for config in CONFIGS:
-        environment = " ".join(f"{key}={value!r}" for key, value in ENVIRONMENT.get(config, {}).items())
-        lines.append(f"- {LABELS[config]}: `{environment + ' ' if environment else ''}{shlex.join(PROTOCOL[config])}`")
-    lines += ["", "LLGo uses target-specific upstream Emscripten/Binaryen processing; see the recorded protocol.",
+    configs = document["configs"]
+    for config in configs:
+        environment = " ".join(f"{key}={value!r}" for key, value in document["protocol"]["environment"][config].items() if value)
+        lines.append(f"- {LABELS[config]}: `{environment + ' ' if environment else ''}{shlex.join(document['protocol'][config])}`")
+    lines += ["", "LLGo NewGen emits .wasm directly via wasm-ld." if document["run"].get("llgoTrack") == "newgen"
+              else "LLGo uses target-specific upstream Emscripten/Binaryen processing; see the recorded protocol.",
               "TinyGo uses its separately pinned Binaryen release.",
               "Failed builds are shown as — and excluded from comparisons; logs are included in the CI artifact.", ""]
-    failures = [(app, config) for app in document["benchmarks"] for config in CONFIGS
+    failures = [(app, config) for app in document["benchmarks"] for config in configs
                 if app["builds"][config]["status"] != "success"]
     if failures:
         lines += ["## Failed builds", "", "| Application | Configuration | Policy | Status | Log |",
                   "| --- | --- | --- | --- | --- |"]
         for app, config in failures:
             policy = "optional" if config == "TinyGo" and app["tinygo"] == "optional" else "required"
+            policy = app["builds"][config].get("knownIssue", policy)
             log = app["builds"][config]["log"]
             lines.append(f"| {app['id']} | {config} | {policy} | {app['builds'][config]['status']} | [{log}]({log}) |")
         lines.append("")
@@ -265,7 +328,10 @@ def write_summary(document: dict, path: Path) -> None:
                       "| LLGo mode | Geometric mean / baseline | Valid samples |",
                       "| --- | ---: | ---: |"]
             for config, result in target_comparisons[baseline].items():
-                ratio = f"{result['ratio']:.3f}x" if result["ratio"] is not None else "—"
+                value = result["ratio"]
+                ratio = "—"
+                if value is not None:
+                    ratio = f"{value:.3g}x" if value < 0.001 else f"{value:.3f}x"
                 lines.append(f"| {LABELS[config]} | {ratio} | {result['samples']} |")
             lines += ["", f"| Application | {baseline} bytes | LLGo mode | LLGo bytes | vs. {baseline} |",
                       "| --- | ---: | --- | ---: | ---: |"]
@@ -273,19 +339,24 @@ def write_summary(document: dict, path: Path) -> None:
                 if row["target"]["goos"] != target:
                     continue
                 reference = row["values"][baseline]
-                for config in LLGO_CONFIGS:
+                for config in configs[2:]:
                     value = row["values"][config]
-                    delta = f"{(value / reference - 1) * 100:+.1f}%" if value and reference else "—"
+                    delta = "—"
+                    if value and reference:
+                        precision = 3 if value / reference < 0.001 else 1
+                        delta = f"{(value / reference - 1) * 100:+.{precision}f}%"
                     lines.append(f"| `{row['command']}` | {reference or '—'} | {LABELS[config]} | {value or '—'} | {delta} |")
             lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
 def main(argv: list[str]) -> int:
+    track = os.environ.get("LLGO_TRACK", "legacy")
+    protocol = protocol_for(track)
     if len(argv) == 3 and argv[1] == "--configs":
         # Validate policy and identifiers before run.sh starts any compiler.
         read_manifest(Path(argv[2]))
-        for config, flags in PROTOCOL.items():
+        for config, flags in protocol.items():
             environment = ENVIRONMENT.get(config, {})
             print("\t".join([config, "CCFLAGS=" + environment.get("CCFLAGS", ""),
                              "LDFLAGS=" + environment.get("LDFLAGS", ""), *flags]))
@@ -296,14 +367,18 @@ def main(argv: list[str]) -> int:
     manifest_path, sizes_path, output_dir = map(Path, argv[1:])
     output_dir.mkdir(parents=True, exist_ok=True)
     try:
-        document = build_document(read_manifest(manifest_path), read_sizes(sizes_path))
+        document = build_document(read_manifest(manifest_path), read_sizes(sizes_path, protocol), track)
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
+    failures = check_failures(document, output_dir)
     with (output_dir / "results.json").open("w", encoding="utf-8") as destination:
         json.dump(document, destination, indent=2)
         destination.write("\n")
     write_summary(document, output_dir / "summary.md")
+    if failures:
+        print(f"[wasm-size] {failures} required builds failed; all results and logs were retained", file=sys.stderr)
+        return 1
     return 0
 
 

@@ -90,3 +90,144 @@ for (const measure of ['withoutDwarf', 'withDwarf']) {
     assert.equal((trend.match(/class="chart-band"/g) || []).length, 2);
   });
 }
+
+const readSite = file => fs.readFileSync(path.join(__dirname, 'site', file), 'utf8');
+
+async function loadView(file, search, {missing = false, history} = {}) {
+  const html = readSite(file);
+  const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(scripts[0], 'track.js');
+  const elements = new Map(), requests = [], switches = [];
+  function element(href) {
+    return {
+      href, value: '200', style: {}, classList: { add() {}, remove() {} },
+      getAttribute(key) { return this[key]; }, setAttribute(key, value) { this[key] = value; },
+      removeAttribute(key) { delete this[key]; }, addEventListener() {},
+      append(link) { switches.push(link); },
+    };
+  }
+  const links = [...html.matchAll(/href="([^"]+\.html)"/g)].map(match => element(match[1]));
+  const raw = element(html.match(/href="(data\/[^"]+)"/)[1]);
+  const nav = {
+    querySelector: () => links.find(link => link.href === file),
+    querySelectorAll: () => links, before() {},
+  };
+  const dataset = {
+    wasmBaseline: html.match(/data-wasm-baseline="([^"]+)"/)?.[1],
+    wasmTarget: html.match(/data-wasm-target="([^"]+)"/)?.[1],
+  };
+  const document = {
+    body: { dataset }, createElement: () => element(), querySelectorAll: () => [raw],
+    querySelector(selector) {
+      if (selector === '.site-nav') return nav;
+      if (!elements.has(selector)) elements.set(selector, element());
+      return elements.get(selector);
+    },
+  };
+  const values = {Go: 1000000, TinyGo: 500000, LLGoNoLTO: 200, LLGoFullLTO: 400};
+  const result = {benchmarks: [{name: 'sample', id: 'sample', target: {goos: dataset.wasmTarget}, values}]};
+  const documents = history || {abc: result};
+  const runs = Object.keys(documents).map(key => ({key, path: 'runs/' + key + '/results.json'}));
+  const context = vm.createContext({
+    document, location: {search, hash: ''}, URLSearchParams,
+    async fetch(url) {
+      requests.push(url);
+      if (missing) return {status: 404, ok: false};
+      const run = runs.find(meta => url.includes(meta.path));
+      return {ok: true, json: async () => run ? documents[run.key] : {runs}};
+    },
+  });
+  const evaluate = code => vm.runInContext(code, context);
+  for (const script of scripts) await evaluate(readSite(script));
+  return {elements, requests, switches, links, raw, dataset, evaluate};
+}
+
+const views = ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo.html',
+  'linux.html', 'linux-dwarf.html', 'performance.html', 'compatibility.html'];
+
+test('all views keep navigation, raw files, run requests and trends on the selected track', async () => {
+  for (const file of views) {
+    for (const query of ['', '?track=newgen']) {
+      const p = await loadView(file, query);
+      const root = query ? 'newgen/data/' : 'data/';
+      assert.equal(p.switches.find(link => link['aria-current']).href, file + query);
+      assert.ok(p.links.every(link => link.href.endsWith('.html' + query)));
+      assert.ok(p.raw.href.startsWith(root));
+      assert.equal(p.requests[0], p.raw.href);
+      assert.ok(p.requests.length >= 2 && p.requests.every(url => url.startsWith(root)));
+      for (const element of p.elements.values()) {
+        if (element.href) assert.ok(element.href.startsWith(root), element.href);
+      }
+      if (p.dataset.wasmBaseline) {
+        const modes = Array.from(p.evaluate('wasmCompilers'));
+        if (query) assert.deepEqual(modes, [p.dataset.wasmBaseline, 'LLGoNoLTO', 'LLGoFullLTO']);
+        else assert.equal(modes.length, 5);
+      }
+      if (file.startsWith('linux')) {
+        assert.ok(p.requests.some(url => url.startsWith(root + 'trends.json?')));
+        if (query) {
+          assert.deepEqual(Array.from(p.evaluate('configs')), ['Go', 'LLGoNoLTO', 'LLGoFullLTO']);
+          assert.match(p.elements.get('#env-protocol').textContent, /Cold build \(-a\)/);
+        } else assert.equal(p.evaluate('configs.length'), 6);
+      }
+    }
+  }
+});
+
+test('missing NewGen indexes show a pending view without reading legacy data', async () => {
+  for (const file of views) {
+    const p = await loadView(file, '?track=newgen', {missing: true});
+    assert.deepEqual(p.requests, [p.raw.href]);
+    assert.equal(p.dataset.pending, 'true');
+  }
+  const unknown = await loadView('index.html', '?track=unrecognized');
+  assert.equal(unknown.requests[0], 'data/wasm/index.json');
+});
+
+test('a JS-only tsgo revision leaves standard WASM results and target-specific links available', async () => {
+  const row = (id, goos) => ({id, command: id, kind: 'test', target: {goos}, values: {Go: 100, LLGoNoLTO: 75}});
+  const history = {
+    latest: {benchmarks: [row('tsgo', 'js')]},
+    standard: {benchmarks: [row('gcd', 'wasip1'), row('gcd-js', 'js')]},
+  };
+  for (let i = 0; i < 6; i++) history['older' + i] = history.standard;
+  history.oldest = {benchmarks: [row('other', 'wasip1'), row('other-js', 'js')]};
+  const wasi = await loadView('index.html', '?track=newgen', {history});
+  const js = await loadView('js-wasm.html', '?track=newgen', {history});
+  for (const [view, latest, ids] of [[wasi, 'standard', ['gcd', 'other']], [js, 'latest', ['tsgo', 'gcd-js', 'other-js']]]) {
+    assert.deepEqual(Array.from(view.evaluate('wasmState.applications.map(row => row.id)')), ids);
+    assert.equal(view.elements.get('#wasm-raw').href, 'newgen/data/runs/' + latest + '/results.json');
+    assert.equal(view.elements.get('#wasm-tsv').href, 'newgen/data/runs/' + latest + '/sizes.tsv');
+    assert.ok(view.elements.get('#wasm-llgo').textContent.startsWith(latest));
+    assert.match(view.elements.get('#wasm-geomean').innerHTML, /0\.750x/);
+    assert.equal(view.requests.length, 1 + Object.keys(history).length);
+    for (const id of ids) {
+      assert.ok(view.elements.get('#wasm-size-grid').innerHTML.includes('>' + id + '</span>'));
+      assert.ok(view.elements.get('#wasm-application-select').innerHTML.includes('value="' + id + '"'));
+    }
+  }
+  const awaiting = await loadView('index.html', '?track=newgen', {history: {latest: history.latest}});
+  assert.equal(awaiting.dataset.pending, 'true');
+});
+
+test('small WASM measurements retain nonzero ratios and distinct signed deltas', async () => {
+  const p = await loadView('index.html', '?track=newgen');
+  const table = p.elements.get('#wasm-size-grid').innerHTML;
+  assert.match(table, /-99\.980% vs Go/);
+  assert.match(table, /-99\.960% vs Go/);
+  assert.match(p.elements.get('#wasm-geomean').innerHTML, /0\.000200x/);
+  assert.equal(p.evaluate('wasmRatioLabel(0.25)'), '0.250x');
+  assert.equal(p.evaluate('wasmRatioLabel(NaN)'), '—');
+  assert.ok(Number.isNaN(p.evaluate('wasmValue({values:{LLGo:123}}, "LLGoNoLTO")')));
+});
+
+test('WASM build failures expose an escaped known issue without a size or rank', async () => {
+  const p = await loadView('index.html', '?track=newgen');
+  const cell = p.evaluate(`wasmCellHtml({
+    values: {Go: 100, LLGoNoLTO: null},
+    builds: {LLGoNoLTO: {status: 'failed', knownIssue: 'NewGen runtime.Caller unavailable "test" <tag>'}}
+  }, 'LLGoNoLTO')`);
+  assert.match(cell, /title="NewGen runtime\.Caller unavailable &quot;test&quot; &lt;tag&gt;"/);
+  assert.match(cell, /Build failed.*>NewGen runtime\.Caller unavailable/);
+  assert.doesNotMatch(cell, /<tag>|rank-number|0 B/);
+});

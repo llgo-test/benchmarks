@@ -1,4 +1,5 @@
 import importlib.util
+import io
 import json
 import os
 import csv
@@ -122,6 +123,7 @@ class WasmSizeTest(unittest.TestCase):
             "linux-dwarf.html",
             "app.js",
             "wasm.js",
+            "track.js",
             "performance.html",
             "performance.js",
             "compatibility.html",
@@ -219,7 +221,7 @@ class NullableResultsTest(unittest.TestCase):
 
 
 class RunnerTest(unittest.TestCase):
-    def run_fixture(self, root, policy="required", failure="", invalid=False, binaryen="132", two_apps=False, js=False, timeout=False, suite="", llgo_binaryen="132"):
+    def run_fixture(self, root, policy="required", failure="", invalid=False, binaryen="132", two_apps=False, js=False, timeout=False, suite="", llgo_binaryen="132", track="legacy"):
         script = root / "script"
         script.mkdir()
         for name in ("run.sh", "report.py", "prepare_sources.py"):
@@ -230,7 +232,7 @@ class RunnerTest(unittest.TestCase):
         app = report.read_manifest(HERE / "apps.tsv")[0]
         app["tinygo"] = policy
         if js:
-            app.update(id="tsgo", command="tsgo", goos="js")
+            app.update(id="tsgo", command="tsgo", goos="js", go_version="1.27.0")
         (script / "apps" / app["source"]).mkdir(parents=True)
         with (script / "apps.tsv").open("w") as stream:
             writer = csv.DictWriter(stream, fieldnames=app, delimiter="\t")
@@ -240,6 +242,9 @@ class RunnerTest(unittest.TestCase):
                 second = {**app, "id": "second", "source": "second", "command": "second"}
                 (script / "apps" / "second").mkdir()
                 writer.writerow(second)
+        shutil.copy2(HERE / "apps-newgen.tsv", script)
+        for extra in report.read_manifest(HERE / "apps-newgen.tsv"):
+            (script / "apps" / extra["source"]).mkdir()
         bin_dir = root / "bin"
         bin_dir.mkdir()
         # The fake compilers exercise shell orchestration, output verification,
@@ -249,16 +254,20 @@ import json, os, sys, time
 from pathlib import Path
 name = Path(sys.argv[0]).name
 if "-o" not in sys.argv:
-    if name == "llgo-wasm-opt": print("wasm-opt version " + os.environ["RESOLVED_LLGO_BINARYEN"])
-    else: print("wasm-opt version " + os.environ["RESOLVED_BINARYEN"] if name == "wasm-opt" else name + " fixture 22.1.8")
+    if name == "go" and sys.argv[1:] == ["env", "GOROOT"]:
+        assert "GOROOT" not in os.environ
+        print("/toolchains/" + os.environ["GOTOOLCHAIN"])
+    elif name == "llgo-wasm-opt": print("wasm-opt version " + os.environ["RESOLVED_LLGO_BINARYEN"])
+    else: print("wasm-opt version " + os.environ["RESOLVED_BINARYEN"] if name == "wasm-opt" else name + " fixture " + os.environ["LLVM_VERSION"] + ".1.8")
     raise SystemExit(0)
 config = {"go": "Go", "tinygo": "TinyGo"}.get(name, "LLGoNoLTO")
 if name == "llgo":
     if "-deadcodedrop" in sys.argv: config = "LLGoDeadcodeDrop"
     if "-lto=full" in sys.argv:
         config = "LLGoFullLTONoGlobalDCE" if "-globaldce=false" in sys.argv else "LLGoFullLTOGlobalDCE"
+        if os.environ["LLGO_TRACK"] == "newgen": config = "LLGoFullLTO"
 with open(os.environ["CALLS"], "a") as f:
-    f.write(json.dumps({"config": config, "args": sys.argv[1:], "wasmopt": os.environ.get("WASMOPT"), "gowork": os.environ.get("GOWORK"), "ccflags": os.environ.get("CCFLAGS"), "ldflags": os.environ.get("LDFLAGS"), "goos": os.environ.get("GOOS"), "goflags": os.environ.get("GOFLAGS")}) + "\\n")
+    f.write(json.dumps({"config": config, "args": sys.argv[1:], "wasmopt": os.environ.get("WASMOPT"), "gowork": os.environ.get("GOWORK"), "ccflags": os.environ.get("CCFLAGS"), "ldflags": os.environ.get("LDFLAGS"), "goos": os.environ.get("GOOS"), "goroot": os.environ.get("GOROOT"), "goflags": os.environ.get("GOFLAGS")}) + "\\n")
 output = Path(sys.argv[sys.argv.index("-o")+1])
 if config == os.environ["FAIL_CONFIG"] and Path.cwd().name == "base64":
     if os.environ.get("TIMEOUT_BUILD") == "1": time.sleep(10)
@@ -276,7 +285,8 @@ output.write_bytes(b"\\0asm" + b"x" * 20)
             path.chmod(0o755)
         env = {**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"],
                "LLGO_BIN": str(bin_dir / "llgo"), "GO_VERSION": "1.26.2",
-               "TINYGO_VERSION": "0.41.1", "BINARYEN_VERSION": "132", "LLVM_VERSION": "22",
+               "TINYGO_VERSION": "0.41.1", "BINARYEN_VERSION": "132", "LLVM_VERSION": "23" if track == "newgen" else "22",
+               "LLGO_TRACK": track,
                "LLGO_WASMOPT": str(bin_dir / "llgo-wasm-opt"), "LLGO_ROOT": str(root),
                "TIMEOUT_BUILD": "1" if timeout else "0", "WASM_SUITE": suite,
                "LLGO_BUILD_TIMEOUT_SECONDS": "0.3" if timeout else "20",
@@ -293,6 +303,94 @@ output.write_bytes(b"\\0asm" + b"x" * 20)
         completed = subprocess.run(["bash", str(script / "run.sh"), str(output)], env=env,
                                    capture_output=True, text=True)
         return completed, output
+
+    def test_newgen_inputs_are_additive_and_have_unique_sources(self):
+        apps = report.read_manifest(HERE / "apps.tsv")
+        extra = report.read_manifest(HERE / "apps-newgen.tsv")
+        self.assertTrue({row["id"] for row in apps}.isdisjoint(row["id"] for row in extra))
+        self.assertEqual({row["id"] for row in extra if row["goos"] == "wasip1"}, {"println", "fmtprintf"})
+        self.assertEqual({row["id"] for row in extra if row["goos"] == "js"}, {"gcd-js", "prime-count-js"})
+        for app in extra:
+            self.assertTrue((HERE / "apps" / app["source"]).is_dir())
+            self.assertEqual(app["tinygo"], "required")
+
+    def test_newgen_caller_exception_is_narrow_and_reported(self):
+        diagnostic = ("llgo build: dag: typecheck internal/reflectlite: /go/src/internal/reflectlite/value.go:182:25: "
+                      "error[LLGO0200]: undefined: runtime.Caller\nCompiler exit status: 1\n")
+        for track, app_id, mode, status, message, known in (
+            ("newgen", "base64", "LLGoNoLTO", "failed", diagnostic, True),
+            ("newgen", "base64-js", "LLGoFullLTO", "failed", diagnostic, True),
+            ("legacy", "base64", "LLGoNoLTO", "failed", diagnostic, False),
+            ("newgen", "base64", "LLGoNoLTO", "timeout", diagnostic, False),
+            ("newgen", "println", "LLGoNoLTO", "failed", diagnostic, False),
+            ("newgen", "base64", "Go", "failed", diagnostic, False),
+            ("newgen", "base64", "TinyGo", "failed", diagnostic, False),
+            ("newgen", "base64", "LLGoNoLTO", "failed", diagnostic.replace("Caller", "Other"), False),
+            ("newgen", "base64", "LLGoNoLTO", "failed", diagnostic + "panic: compiler crash\n", False),
+            ("newgen", "base64", "LLGoNoLTO", "failed", "error: other failure\n" + diagnostic, False),
+        ):
+            with self.subTest(track=track, app=app_id, mode=mode, status=status), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                app = {**report.read_manifest(HERE / "apps.tsv")[0], "id": app_id}
+                values = {config: {"status": "success", "bytes": 42} for config in report.protocol_for(track)}
+                values[mode] = {"status": status, "bytes": None}
+                document = report.build_document([app], {app_id: values}, track)
+                build = document["benchmarks"][0]["builds"][mode]
+                log = root / build["log"]
+                log.parent.mkdir()
+                log.write_text(message)
+                with mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    self.assertEqual(report.check_failures(document, root), 0 if known else 1)
+                    self.assertEqual("::warning::" in stderr.getvalue(), known)
+                self.assertEqual("knownIssue" in build, known)
+                self.assertEqual(build["status"], status)
+                self.assertIsNone(document["benchmarks"][0]["values"][mode])
+                report.write_summary(document, root / "summary.md")
+                self.assertEqual("runtime.Caller unavailable" in (root / "summary.md").read_text(), known)
+
+    def test_newgen_direct_outputs_and_archived_split_suites(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pages = root / "pages" / "newgen"
+            for suite in ("tsgo", "standard"):
+                work = root / suite
+                work.mkdir()
+                is_js = suite == "tsgo"
+                # A NewGen run uses no LLGo wasm-opt. A broken legacy installation
+                # must have no effect on a direct wasm-ld build.
+                completed, output = self.run_fixture(work, js=is_js, suite=suite, track="newgen",
+                                                     llgo_binaryen="invalid", failure="LLGoNoLTO" if is_js else "")
+                self.assertEqual(completed.returncode, 1 if is_js else 0, completed.stderr)
+                document = json.loads((output / "results.json").read_text())
+                self.assertEqual(document["run"]["llgoTrack"], "newgen")
+                self.assertEqual(document["configs"], ["Go", "TinyGo", "LLGoNoLTO", "LLGoFullLTO"])
+                self.assertNotIn("LLGo wasm-opt", document["toolVersions"])
+                self.assertEqual(document["protocol"]["LLGoNoLTO"], ["build", "-Oz", "-lto=off"])
+                self.assertEqual(document["protocol"]["LLGoFullLTO"], ["build", "-Oz", "-lto=full"])
+                calls = [json.loads(line) for line in (work / "calls.jsonl").read_text().splitlines()]
+                self.assertEqual([call["config"] for call in calls], document["configs"] * (1 if is_js else 5))
+                for call in calls:
+                    self.assertEqual(call["args"][:-3], document["protocol"][call["config"]])
+                    self.assertTrue(call["args"][-2].endswith(".wasm"))
+                    self.assertEqual(call["goroot"], "/toolchains/go1.27.0" if is_js else "/toolchains/go1.26.2")
+                    if call["config"].startswith("LLGo"):
+                        self.assertEqual((call["ccflags"], call["ldflags"], call["wasmopt"]), ("", "", ""))
+                archive.archive(output, pages)
+            data = pages / "data" / "wasm"
+            index = json.loads((data / "index.json").read_text())
+            self.assertEqual(index["runs"][0]["llgoTrack"], "newgen")
+            published = data / "runs" / index["runs"][0]["key"]
+            merged = json.loads((published / "results.json").read_text())
+            self.assertEqual(merged["comparisons"]["Go"]["LLGoFullLTO"]["samples"], 6)
+            self.assertEqual(merged["comparisonsByTarget"]["js"]["Go"]["LLGoNoLTO"]["samples"], 2)
+            self.assertEqual(len((published / "sizes.tsv").read_text().splitlines()), 25)
+            self.assertIn("LLGo · full LTO", (published / "summary.md").read_text())
+            self.assertNotIn("GlobalDCE", (published / "summary.md").read_text())
+            self.assertIn("compiler failure evidence", (published / "logs/tsgo.LLGoNoLTO.log").read_text())
+            document["run"]["llgoTrack"] = "legacy"
+            (output / "results.json").write_text(json.dumps(document))
+            with self.assertRaisesRegex(ValueError, "different LLGo tracks"):
+                archive.archive(output, pages)
 
     def test_old_llgo_binaryen_is_rejected_before_building(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -493,6 +591,32 @@ class ArchiveCompatibilityTest(unittest.TestCase):
             index = json.loads((data / "index.json").read_text())
             self.assertEqual([run["schemaVersion"] for run in index["runs"]], [2, 1])
             self.assertEqual(index["runs"][0]["configs"], report.CONFIGS)
+
+    def test_standard_backfill_replaces_all_schema_v1_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            run, pages = root / "run", root / "pages"
+            run.mkdir()
+            (run / "summary.md").write_text("v1 summary")
+            (run / "sizes.tsv").write_text("fixture")
+            legacy = {"schemaVersion": 1, "format": "wasm-file-size", "run": {"llgoCommit": "a" * 40},
+                      "configs": ["Go", "TinyGo", "LLGo"], "benchmarks": [{"id": "base64"}]}
+            (run / "results.json").write_text(json.dumps(legacy))
+            archive.archive(run, pages)
+            app = report.read_manifest(HERE / "apps.tsv")[0]
+            current = report.build_document([app], {app["id"]: results(100, 50, 20)})
+            current["run"]["llgoCommit"] = legacy["run"]["llgoCommit"]
+            current["suite"] = "tsgo"
+            (run / "results.json").write_text(json.dumps(current))
+            with self.assertRaisesRegex(ValueError, "different configurations"):
+                archive.archive(run, pages)
+            current["suite"] = "standard"
+            (run / "results.json").write_text(json.dumps(current))
+            key = archive.archive(run, pages)
+            archived = json.loads((pages / "data/wasm/runs" / key / "results.json").read_text())
+            self.assertEqual(archived["schemaVersion"], 2)
+            self.assertEqual(archived["configs"], report.CONFIGS)
+            self.assertEqual(archived["benchmarks"], current["benchmarks"])
 
     def test_page_only_publisher_includes_both_views(self):
         with tempfile.TemporaryDirectory() as temp:

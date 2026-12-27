@@ -25,30 +25,43 @@ go_bin="$(command -v go)"
 clang_bin="$(command -v clang++)"
 wasm_ld_bin="$(command -v wasm-ld)"
 wasm_opt_bin="$(command -v wasm-opt)"
-llgo_wasm_opt_bin="${LLGO_WASMOPT:-$wasm_opt_bin}"
-if [[ ! -x "$llgo_wasm_opt_bin" ]]; then
-  echo "LLGO_WASMOPT is not executable: $llgo_wasm_opt_bin" >&2
-  exit 1
+track="${LLGO_TRACK:-legacy}"
+llgo_wasm_opt_bin=""
+if [[ "$track" == legacy ]]; then
+  llgo_wasm_opt_bin="${LLGO_WASMOPT:-$wasm_opt_bin}"
+  if [[ ! -x "$llgo_wasm_opt_bin" ]]; then
+    echo "LLGO_WASMOPT is not executable: $llgo_wasm_opt_bin" >&2
+    exit 1
+  fi
 fi
 go_toolchain="go${GO_VERSION#go}"
 apps_dir="$script_dir/apps"
 manifest="$script_dir/apps.tsv"
-# Filter only the execution manifest; keep one shared source of application metadata.
-if [[ -n "${WASM_SUITE:-}" ]]; then
-  python3 - "$manifest" "$output_dir/apps.tsv" "$WASM_SUITE" <<'PYFILTER'
+# Keep the original application set unchanged on the legacy track.
+if [[ "$track" == newgen || -n "${WASM_SUITE:-}" ]]; then
+  python3 - "$manifest" "$output_dir/apps.tsv" "${WASM_SUITE:-all}" "$track" <<'PYFILTER'
 import csv
+from pathlib import Path
 import sys
-source, destination, suite = sys.argv[1:]
-if suite not in {"standard", "tsgo"}:
+source, destination, suite, track = sys.argv[1:]
+if suite not in {"all", "standard", "tsgo"}:
     raise SystemExit(f"unknown WASM suite: {suite}")
-with open(source) as stream:
-    reader = csv.DictReader(stream, delimiter="\t")
-    rows = [row for row in reader if (row["id"] == "tsgo") == (suite == "tsgo")]
-    fields = reader.fieldnames
+sources = [Path(source)]
+if track == "newgen":
+    sources.append(Path(source).with_name("apps-newgen.tsv"))
 with open(destination, "w") as stream:
-    writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
+    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+    header = None
+    for path in sources:
+        with path.open() as manifest:
+            rows = csv.reader(manifest, delimiter="\t")
+            fields = next(rows)
+            if header is None:
+                header = fields
+                writer.writerow(header)
+            elif fields != header:
+                raise SystemExit(f"inconsistent WASM manifest columns: {path}")
+            writer.writerows(row for row in rows if suite == "all" or (row[0] == "tsgo") == (suite == "tsgo"))
 PYFILTER
   manifest="$output_dir/apps.tsv"
 fi
@@ -66,7 +79,10 @@ LLGO_ACTUAL_VERSION="$($LLGO_BIN version)"
 CLANG_ACTUAL_VERSION="$($clang_bin --version | head -n 1)"
 WASM_LD_ACTUAL_VERSION="$($wasm_ld_bin --version | head -n 1)"
 TINYGO_WASM_OPT_ACTUAL_VERSION="$($wasm_opt_bin --version | head -n 1)"
-LLGO_WASM_OPT_ACTUAL_VERSION="$($llgo_wasm_opt_bin --version | head -n 1)"
+LLGO_WASM_OPT_ACTUAL_VERSION=""
+if [[ "$track" == legacy ]]; then
+  LLGO_WASM_OPT_ACTUAL_VERSION="$("$llgo_wasm_opt_bin" --version | head -n 1)"
+fi
 export GO_ACTUAL_VERSION TINYGO_ACTUAL_VERSION LLGO_ACTUAL_VERSION CLANG_ACTUAL_VERSION
 export TINYGO_WASM_OPT_ACTUAL_VERSION LLGO_WASM_OPT_ACTUAL_VERSION
 export WASM_LD_ACTUAL_VERSION
@@ -89,17 +105,19 @@ if not match or match[1] != sys.argv[5]:
     raise SystemExit(f"expected TinyGo Binaryen {sys.argv[5]}, got: {sys.argv[4]} ({sys.argv[6]})")
 # LLGo's patched release has the exact upstream version string. CI verifies
 # its archive checksum using the pinned compiler's setup-binaryen action.
-if sys.argv[7] != "wasm-opt version 132":
+if sys.argv[8] and sys.argv[7] != "wasm-opt version 132":
     raise SystemExit(f"expected LLGo Binaryen 132 from LLGo's pinned release, got: {sys.argv[7]} ({sys.argv[8]})")
 PY
-LLGO_WASM_OPT_SHA256="$(python3 - "$llgo_wasm_opt_bin" <<'PY'
+if [[ "$track" == legacy ]]; then
+  LLGO_WASM_OPT_SHA256="$(python3 - "$llgo_wasm_opt_bin" <<'PY'
 import hashlib
 import sys
 with open(sys.argv[1], "rb") as stream:
     print(hashlib.file_digest(stream, "sha256").hexdigest())
 PY
 )"
-export LLGO_WASM_OPT_SHA256
+  export LLGO_WASM_OPT_SHA256
+fi
 
 verify_wasm() {
   python3 - "$1" <<'PY'
@@ -115,8 +133,13 @@ PY
 python3 "$script_dir/prepare_sources.py" "$manifest" "$apps_dir" \
   "$output_dir/../wasm-sources" "$output_dir/sources.tsv"
 
-required_failures=0
-while IFS=$'\t' read -r app_id command source_dir target tinygo_policy app_toolchain source_revision app_goos; do
+while IFS=$'\t' read -r app_id command source_dir target _tinygo_policy app_toolchain source_revision app_goos; do
+  # NewGen reads GOROOT directly. Match it to the manifest even for apps
+  # whose go.mod requires a newer release than the default toolchain.
+  if [[ "$track" == newgen ]]; then
+    app_goroot="$(env -u GOROOT GOTOOLCHAIN="$app_toolchain" "$go_bin" env GOROOT)"
+    export GOROOT="$app_goroot"
+  fi
   while IFS=$'\t' read -r -a config_fields; do
     config="${config_fields[0]}"
     config_env=("${config_fields[@]:1:2}")
@@ -131,7 +154,7 @@ while IFS=$'\t' read -r app_id command source_dir target tinygo_policy app_toolc
     binary="$raw_dir/$config/$app_id.wasm"
     log="$output_dir/logs/$app_id.$config.log"
     build_output="$binary"
-    if [[ "$app_goos" == js && "$config" == LLGo* ]]; then
+    if [[ "$track" == legacy && "$app_goos" == js && "$config" == LLGo* ]]; then
       build_output="${binary%.wasm}.mjs"
     fi
     # A retry must never measure an artifact left by an earlier successful run.
@@ -162,20 +185,14 @@ while IFS=$'\t' read -r app_id command source_dir target tinygo_policy app_toolc
       fi
     fi
     printf '%s\t%s\t%s\t%s\n' "$app_id" "$config" "$bytes" "$build_status" >> "$sizes"
-    if [[ "$build_status" != success ]]; then
-      if [[ "$config" == TinyGo && "$tinygo_policy" == optional ]]; then
-        echo "[wasm-size] optional TinyGo build failed: $app_id (see $log)" >&2
-      else
-        required_failures=$((required_failures + 1))
-        echo "[wasm-size] required build failed: $app_id/$config (continuing; see $log)" >&2
-      fi
-    fi
   done < "$output_dir/configs.tsv"
 done < "$output_dir/sources.tsv"
 
-python3 "$script_dir/report.py" "$manifest" "$sizes" "$output_dir"
-cat "$output_dir/summary.md"
-if ((required_failures > 0)); then
-  echo "[wasm-size] $required_failures required builds failed; all results and logs were retained" >&2
-  exit 1
+# The report classifies failures after every cell has run and writes the
+# partial result before returning nonzero for unexpected failures.
+result=0
+python3 "$script_dir/report.py" "$manifest" "$sizes" "$output_dir" || result=$?
+if [[ -f "$output_dir/summary.md" ]]; then
+  cat "$output_dir/summary.md"
 fi
+exit "$result"

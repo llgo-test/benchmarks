@@ -6,19 +6,9 @@ import sys
 from collections import defaultdict
 
 
-CONFIGS = [
-    "Go",
-    "LLGoNoLTO",
-    "LLGoDeadcodeDrop",
-    "LLGoFullLTONoGlobalDCE",
-    "LLGoFullLTOGlobalDCE",
-    "LLGoFullLTOGlobalDCEPlugin",
-]
-
-
-def read_rows(bench_dir):
+def read_rows(bench_dir, configs):
     rows = []
-    for config in CONFIGS:
+    for config in configs:
         paths = sorted(glob.glob(os.path.join(bench_dir, "*." + config + ".build")))
         for path in paths:
             current_config = config
@@ -101,9 +91,9 @@ def write_markdown(path, rows):
 
 
 def main():
-    if len(sys.argv) != 4:
-        raise SystemExit("usage: timing-report.py BENCH_DIR BUILD_TSV MARKDOWN")
-    rows = read_rows(sys.argv[1])
+    if len(sys.argv) < 5:
+        raise SystemExit("usage: timing-report.py BENCH_DIR BUILD_TSV MARKDOWN CONFIG...")
+    rows = read_rows(sys.argv[1], sys.argv[4:])
     write_tsv(sys.argv[2], rows)
     write_markdown(sys.argv[3], rows)
 

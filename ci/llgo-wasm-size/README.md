@@ -1,12 +1,48 @@
 # Go, TinyGo, and LLGo WASM application-size CI
 
-This benchmark builds twelve command-line applications for `wasip1/wasm` or `js/wasm` with
+The legacy benchmark builds twelve command-line applications for `wasip1/wasm` or `js/wasm` with
 the native Go compiler, TinyGo, and LLGo, then compares the final `.wasm` file
 sizes. These are application workloads rather than single-package probes. The
 suite covers image convolution, JSON processing, SHA-256, a streaming Base64
 codec, multi-hash checksums, recursive computation, regular-expression and
 wildcard filters, an HTML path report, Unicode-aware text statistics, and Go
 package import/type metadata processing, and the TypeScript Go compiler.
+
+## NewGen measurements
+
+`LLGO_TRACK=newgen` selects LLVM 23 and two LLGo modes, `-Oz -lto=off`
+and `-Oz -lto=full`. Both WASI and GoJS emit the final `.wasm` directly
+through `wasm-ld`. Only TinyGo uses Binaryen on this track. Go, TinyGo and
+LLGo share each application's pinned Go toolchain. The runner sets
+`GOROOT` to match `GOTOOLCHAIN` for NewGen, including the Go 1.27 apps.
+
+NewGen keeps every application in `apps.tsv`. The standard job also runs
+four required cases from [apps-newgen.tsv](apps-newgen.tsv). Legacy
+measurements keep their original application set.
+
+- WASI uses the `println` and `fmtprintf` programs from
+  [LLGo's binary-size benchmarks](https://github.com/xgo-dev/llgo/tree/dd575e350633012826b2b2dcd9cd0ffd9042a557/benchmark/binary_size).
+  Both print `Hello, world`.
+- JS uses host imports `bench.sample() → i32` and `bench.publish(i32)`
+  to keep the inputs dynamic and the results observable. `gcd-js` consumes
+  two unsigned inputs. For 210 and 84 it publishes 42. `prime-count-js`
+  counts primes through the low 16 bits of one input. For 100 it publishes 25.
+
+The NewGen freestanding runtime currently lacks `runtime.Caller` for
+`internal/reflectlite`. The runner still builds all original applications.
+For those LLGo builds only, the specific `LLGO0200` diagnostic for this
+missing function produces a CI warning. Affected cells retain `failed`,
+a null size, the compiler log and a `knownIssue` annotation. New cases,
+required baselines, timeouts and other LLGo failures still fail the run.
+Remove the exception from `report.py` when the runtime supports this API.
+
+**All** reflects the valid application pairs at each revision. Check the
+sample count before comparing revisions. When only the two new cases for a
+host build, that host's LLGo trend represents those two cases. It does not
+measure the full application set. NewGen publishes under
+`newgen/data/wasm/` to keep these histories separate.
+
+## Legacy measurements and shared inputs
 
 External applications are **not stored in this repository**. `apps.tsv` records
 an HTTPS repository URL, a full commit SHA, and the upstream command directory
@@ -37,7 +73,7 @@ not a claim of complete package-import functionality under WASI.
 
 The newer toolchain needed to build LLGo itself is pinned separately as
 `LLGO_BUILD_GO_VERSION`. Go uses `-trimpath -ldflags='-s -w'`, TinyGo uses
-`-opt=z -no-debug`, and LLGo uses `-Oz` with the pinned LLVM 22 toolchain.
+`-opt=z -no-debug`, and LLGo uses `-Oz` with the pinned LLVM 23 toolchain.
 TinyGo's upstream Binaryen 132 is pinned independently of LLGo's patched
 Binaryen. CI installs LLGo's release using the selected compiler revision's
 `setup-binaryen` action and checksums (currently `llgo-v132.3`), then passes its
@@ -73,7 +109,7 @@ The explicit clang flags are necessary for the pinned LLGo WASI external-clang
 path: `-lto=full` alone does not cause that path to emit bitcode. All LLGo builds
 also use `-a`, because ambient clang flags are not part of LLGo's package cache
 fingerprint. This deliberately rebuilds packages instead of measuring potentially
-stale archives. Compilation and linking must both use LLVM 22 (including
+stale archives. Compilation and linking must both use LLVM 23 (including
 `wasm-ld`). `--lto-O2` matches LLGo's size-optimization linker setting on Linux;
 WASI requests `-Oz` for LLVM and Binaryen. JS keeps the LLGo `-Oz` flag but
 uses the upstream Emscripten driver for post-link processing. At LLGo

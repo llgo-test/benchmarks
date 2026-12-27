@@ -1,5 +1,37 @@
 # LLGo binary-size CI
 
+## Compiler history
+
+The dashboard opens the existing Legacy history by default. Select **NewGen**
+or [open the NewGen WASI view](https://llgo-test.github.io/benchmarks/?track=newgen).
+Each view reads one independent set of runs, indexes and trends. Existing URLs
+continue to use `data/`. NewGen uses `newgen/data/` in the same Pages branch.
+The `llgoTrack` field identifies the generation. The existing `llgoMainIndex`
+field is the first-parent position within the selected branch. The `ref`
+field identifies the benchmarks workflow checkout, not the compiler branch.
+
+- `llgo-main-updated` continues to run the dispatched Legacy SHA and update
+  the Legacy pin. `llgo-dev-updated` runs the dispatched NewGen SHA without
+  editing that pin. The two events use the same source, repository and
+  commit fields. Only first-parent NewGen commits on LLGo `dev` are accepted.
+- To replay a revision, run **LLGo binary size** on benchmarks `main` with
+  `track=newgen` and an optional full `llgo_commit`. An empty SHA selects
+  the current dev tip once for both runners. Native backfills need
+  [LLGo #3542](https://github.com/xgo-dev/llgo/pull/3542) or later for `-a`. The existing `suite` and
+  `wasm_only` options still apply. The test job for a NewGen configuration
+  change runs the standard suite on the PR without publishing.
+- Both generations measure the same nine native cases and verify DWARF pairs.
+  NewGen uses Go 1.27.0, LLVM 23 and explicit `-lto=off` and `-lto=full`.
+  It has no legacy pass plugin. Bent requests a full rebuild (`-a`) for
+  all three compilers because NewGen's library install command does not
+  produce a standard-library cache seed. Compare timings within one generation.
+  The [WASM protocol](../llgo-wasm-size/README.md) keeps per-app Go toolchains.
+- Configure the receiving workflows before enabling the LLGo sender.
+  Keep the generation identifier and data path stable if the upstream branch
+  is renamed. Changing the branch selector is a separate migration.
+
+## Legacy measurements
+
 The workflow builds a small Bent subset in six configurations:
 
 1. native Go;
@@ -124,7 +156,7 @@ Pages deployment depends on successful publication, so a failed benchmark cell
 does not prevent the other results from becoming visible. Setup and result
 validation errors remain errors; failures are never converted to zero-byte data.
 See that directory's README for the per-application shared-toolchain protocol
-and the explicit LLVM 22 compatibility flag. Full WASM binaries remain in the workflow artifacts; Pages stores compact
+and the matching LLVM 23 compiler and linker. Full WASM binaries remain in the workflow artifacts; Pages stores compact
 JSON, TSV, and Markdown results together with diagnostic logs.
 
 ### First-time repository setup

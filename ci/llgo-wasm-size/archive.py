@@ -43,16 +43,22 @@ def archive(run_dir: Path, pages_dir: Path) -> str:
     previous = published_dir / "results.json"
     if suite in {"standard", "tsgo"} and previous.exists():
         stored = json.loads(previous.read_text())
+        if stored["run"].get("llgoTrack", "legacy") != document["run"].get("llgoTrack", "legacy"):
+            raise ValueError("cannot combine WASM suites from different LLGo tracks")
         # Each independent runner replaces only its own rows, in either order.
         retained = [row for row in stored["benchmarks"]
                     if (row["id"] == "tsgo") != (suite == "tsgo")]
+        # A standard backfill replaces every row of a v1 run, which predates
+        # the tsgo suite and has only three columns.
+        if retained and stored.get("configs") != document["configs"]:
+            raise ValueError("cannot combine WASM suites with different configurations")
         document["benchmarks"] = sorted(retained + document["benchmarks"], key=lambda row: row["id"])
         from report import comparisons, write_summary
         rows = document["benchmarks"]
         document["protocol"]["sameGoToolchain"] = len({row["goVersion"] for row in rows}) == 1
-        document["comparisons"] = comparisons(rows)
+        document["comparisons"] = comparisons(rows, document["configs"])
         document["comparisonsByTarget"] = {
-            target: comparisons([row for row in rows if row.get("target", {}).get("goos", "wasip1") == target])
+            target: comparisons([row for row in rows if row.get("target", {}).get("goos", "wasip1") == target], document["configs"])
             for target in {row.get("target", {}).get("goos", "wasip1") for row in rows}
         }
         document["target"] = {"goos": "per-application", "goarch": "wasm"}
@@ -92,6 +98,7 @@ def archive(run_dir: Path, pages_dir: Path) -> str:
             "createdAt": run.get("createdAt", ""),
             "sourceCommit": run.get("sourceCommit", ""),
             "ref": run.get("ref", ""),
+            "llgoTrack": run.get("llgoTrack", "legacy"),
             "llgoRepository": run.get("llgoRepository", ""),
             "llgoCommit": run.get("llgoCommit", ""),
             "llgoMainIndex": run.get("llgoMainIndex"),
