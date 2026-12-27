@@ -15,7 +15,7 @@ const wasmState = {
   index: null,
   runs: new Map(),
   applications: [],
-  activeApplication: "",
+  activeApplication: "all",
   activeCompilers: new Set(wasmCompilers),
   page: 1,
   pageSize: 8,
@@ -253,23 +253,39 @@ function wasmChartRuns() {
   return newest.reverse();
 }
 
+function wasmSizeRatios(rows, compiler) {
+  return rows.map(function (row) {
+    return wasmValue(row, compiler) / wasmValue(row, wasmBaseline);
+  }).filter(function (ratio) { return Number.isFinite(ratio) && ratio > 0; });
+}
+
+function wasmTrendPoint(rows, compiler) {
+  const ratios = wasmSizeRatios(rows, compiler);
+  if (!ratios.length) return null;
+  const mean = ratios.reduce(function (sum, ratio) { return sum + ratio; }, 0) / ratios.length;
+  return { percent: mean * 100, count: ratios.length };
+}
+
 function wasmChartHtml(documents, runs, applicationId) {
   const width = 1120;
   const height = 265;
   const margin = { top: 17, right: 18, bottom: 32, left: 80 };
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const maps = documents.map(wasmBenchmarkMap);
+  const rowsByRun = documents.map(function (data) {
+    const rows = wasmTargetRows(data);
+    return applicationId === "all" ? rows : rows.filter(row => (row.id || row.command) === applicationId);
+  });
   const selected = wasmCompilers.filter(function (compiler) { return wasmState.activeCompilers.has(compiler); });
   const series = selected.map(function (compiler) {
-    return { compiler: compiler, values: maps.map(function (map) { const row = map.get(applicationId); return wasmPercentDelta(wasmValue(row, compiler), wasmValue(row, wasmBaseline)); }) };
+    return { compiler: compiler, points: rowsByRun.map(rows => wasmTrendPoint(rows, compiler)) };
   });
-  const finite = series.flatMap(function (item) { return item.values.filter(Number.isFinite); });
+  const finite = series.flatMap(item => item.points.filter(Boolean).map(point => point.percent));
   if (!finite.length) return '<div class="chart-band"><div class="empty-state">No binary-size history for this application and compiler selection.</div></div>';
   let minimum = Math.min.apply(null, finite);
   let maximum = Math.max.apply(null, finite);
   const padding = (maximum - minimum || Math.abs(maximum) * .1 || 1) * .09;
-  minimum -= padding;
+  minimum = Math.max(0, minimum - padding);
   maximum += padding;
   const x = function (index) { return margin.left + (runs.length <= 1 ? plotWidth / 2 : index * plotWidth / (runs.length - 1)); };
   const y = function (value) { return margin.top + (maximum - value) * plotHeight / (maximum - minimum); };
@@ -278,7 +294,7 @@ function wasmChartHtml(documents, runs, applicationId) {
     const value = maximum - (maximum - minimum) * tick / 4;
     const py = margin.top + plotHeight * tick / 4;
     parts.push('<line class="chart-grid-line" x1="' + margin.left + '" y1="' + py + '" x2="' + (width - margin.right) + '" y2="' + py + '"></line>');
-    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + wasmEscape(wasmPercent(value)) + "</text>");
+    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + value.toFixed(1) + "%</text>");
   }
   const labelStep = Math.max(1, Math.ceil(runs.length / 8));
   runs.forEach(function (run, index) {
@@ -291,21 +307,22 @@ function wasmChartHtml(documents, runs, applicationId) {
     const color = wasmCompilerColors[wasmCompilers.indexOf(item.compiler)];
     let path = "";
     let drawing = false;
-    item.values.forEach(function (value, index) {
-      if (!Number.isFinite(value)) { drawing = false; return; }
-      path += (drawing ? " L " : " M ") + x(index).toFixed(2) + " " + y(value).toFixed(2);
+    item.points.forEach(function (point, index) {
+      if (!point) { drawing = false; return; }
+      path += (drawing ? " L " : " M ") + x(index).toFixed(2) + " " + y(point.percent).toFixed(2);
       drawing = true;
     });
     parts.push('<path class="history-series" stroke="' + color + '" d="' + path + '"></path>');
-    item.values.forEach(function (value, index) {
-      if (!Number.isFinite(value)) return;
-      const title = wasmEscape(wasmLabels[item.compiler] + " · " + wasmCommitLabel(runs[index]) + " · " + wasmPercent(value) + " vs " + wasmBaseline);
-      const point = '<circle class="history-point" fill="' + color + '" cx="' + x(index) + '" cy="' + y(value) + '" r="3"><title>' + title + "</title></circle>";
+    item.points.forEach(function (point, index) {
+      if (!point) return;
+      const title = wasmEscape(wasmLabels[item.compiler] + " · " + wasmCommitLabel(runs[index]) + " · " + point.percent.toFixed(1) + "% of " + wasmBaseline + " (n=" + point.count + ")");
+      const circle = '<circle class="history-point" fill="' + color + '" cx="' + x(index) + '" cy="' + y(point.percent) + '" r="3"><title>' + title + "</title></circle>";
       const url = wasmCommitUrl(runs[index]);
-      parts.push(url ? '<a class="history-point-link" href="' + wasmEscape(url) + '">' + point + "</a>" : point);
+      parts.push(url ? '<a class="history-point-link" href="' + wasmEscape(url) + '">' + circle + "</a>" : circle);
     });
   });
-  return '<div class="chart-band"><div class="chart-title"><span>Size relative to ' + wasmBaseline + '</span><span>% difference</span></div><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="WASM binary-size trend">' + parts.join("") + "</svg></div>";
+  const caption = applicationId === "all" ? "Arithmetic mean of application size ratios" : "Application size ratio";
+  return '<div class="chart-band"><div class="chart-title"><span>' + caption + '</span><span>' + wasmBaseline + ' = 100%</span></div><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Size relative to ' + wasmBaseline + '">' + parts.join("") + "</svg></div>";
 }
 
 async function wasmRenderTrend() {
@@ -336,9 +353,7 @@ async function wasmRenderEnvironment() {
   const documentData = await wasmLoadRun(latest);
   const run = documentData.run || {};
   wasmDom.geomean.innerHTML = '<span>Latest revision · geometric mean vs ' + wasmBaseline + '</span>' + wasmModes.map(function (mode) {
-    const ratios = wasmTargetRows(documentData).map(function (row) {
-      return wasmValue(row, mode) / wasmValue(row, wasmBaseline);
-    }).filter(function (value) { return Number.isFinite(value) && value > 0; });
+    const ratios = wasmSizeRatios(wasmTargetRows(documentData), mode);
     const ratio = ratios.length ? Math.exp(ratios.reduce(function (sum, value) { return sum + Math.log(value); }, 0) / ratios.length) : NaN;
     return '<span>' + wasmEscape(wasmLabels[mode]) + ': <strong>' + (Number.isFinite(ratio) ? ratio.toFixed(3) + 'x' : '—') + '</strong> (n=' + ratios.length + ')</span>';
   }).join('');
@@ -380,8 +395,7 @@ async function wasmInitialize() {
     }
     const latest = await wasmLoadRun(wasmState.index.runs[0]);
     wasmState.applications = wasmTargetRows(latest);
-    wasmState.activeApplication = wasmState.applications.length ? wasmState.applications[0].id : "";
-    wasmDom.applicationSelect.innerHTML = wasmState.applications.map(function (application) {
+    wasmDom.applicationSelect.innerHTML = '<option value="all" selected>All</option>' + wasmState.applications.map(function (application) {
       return '<option value="' + wasmEscape(application.id) + '">' + wasmEscape(application.command + " · " + application.kind) + "</option>";
     }).join("");
     wasmRenderCompilerFilter();

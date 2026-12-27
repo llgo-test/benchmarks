@@ -35,6 +35,18 @@
       <div><span class="label">Build protocol</span><strong id="wasm-protocol">—</strong></div>
     </section>
 
+    <section class="card" aria-labelledby="wasm-trend-heading">
+      <div class="card-heading history-heading">
+        <div><p class="eyebrow">Aligned trend view</p><h2 id="wasm-trend-heading">Size relative to Go</h2></div>
+        <label class="history-range">History range<select id="wasm-history-range"><option value="50">Latest 50</option><option value="100">Latest 100</option><option value="200" selected>Latest 200</option><option value="0">All commits</option></select></label>
+      </div>
+      <div class="history-controls">
+        <label>Application<select id="wasm-application-select"></select></label>
+        <div><span class="control-label">Compilers</span><div id="wasm-compiler-filter" class="choice-row"></div></div>
+      </div>
+      <div id="wasm-trend-chart" class="trend-chart" aria-live="polite"></div>
+    </section>
+
     <section class="commit-toolbar wasm-history-toolbar" aria-label="WASM commit navigation">
       <label class="filter-label">Find commit<input id="wasm-commit-filter" type="search" placeholder="SHA or branch"></label>
       <label class="page-size-label">Columns<select id="wasm-page-size"><option value="8" selected>8 commits</option><option value="12">12 commits</option><option value="20">20 commits</option></select></label>
@@ -57,18 +69,6 @@
       <div id="wasm-size-wrap" class="matrix-wrap" aria-label="Horizontally scrollable WASM binary-size matrix">
         <table id="wasm-size-grid" class="comparison-table" aria-live="polite"></table>
       </div>
-    </section>
-
-    <section class="card" aria-labelledby="wasm-trend-heading">
-      <div class="card-heading history-heading">
-        <div><p class="eyebrow">Aligned trend view</p><h2 id="wasm-trend-heading">Size relative to Go</h2></div>
-        <label class="history-range">History range<select id="wasm-history-range"><option value="50">Latest 50</option><option value="100">Latest 100</option><option value="200" selected>Latest 200</option><option value="0">All commits</option></select></label>
-      </div>
-      <div class="history-controls">
-        <label>Application<select id="wasm-application-select"></select></label>
-        <div><span class="control-label">Compilers</span><div id="wasm-compiler-filter" class="choice-row"></div></div>
-      </div>
-      <div id="wasm-trend-chart" class="trend-chart" aria-live="polite"></div>
     </section>
 
     <footer>
