@@ -266,6 +266,11 @@ function wasmTrendPoint(rows, compiler) {
   return { percent: mean * 100, count: ratios.length };
 }
 
+function wasmTrendPercent(value) {
+  // Very small modules can be below 0.05% of the baseline.
+  return (value > 0 && value < 1 ? value.toPrecision(3) : value.toFixed(1)) + "%";
+}
+
 function wasmChartHtml(documents, runs, applicationId) {
   const width = 1120;
   const height = 265;
@@ -294,7 +299,7 @@ function wasmChartHtml(documents, runs, applicationId) {
     const value = maximum - (maximum - minimum) * tick / 4;
     const py = margin.top + plotHeight * tick / 4;
     parts.push('<line class="chart-grid-line" x1="' + margin.left + '" y1="' + py + '" x2="' + (width - margin.right) + '" y2="' + py + '"></line>');
-    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + value.toFixed(1) + "%</text>");
+    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + wasmTrendPercent(value) + "</text>");
   }
   const labelStep = Math.max(1, Math.ceil(runs.length / 8));
   runs.forEach(function (run, index) {
@@ -315,7 +320,7 @@ function wasmChartHtml(documents, runs, applicationId) {
     parts.push('<path class="history-series" stroke="' + color + '" d="' + path + '"></path>');
     item.points.forEach(function (point, index) {
       if (!point) return;
-      const title = wasmEscape(wasmLabels[item.compiler] + " · " + wasmCommitLabel(runs[index]) + " · " + point.percent.toFixed(1) + "% of " + wasmBaseline + " (n=" + point.count + ")");
+      const title = wasmEscape(wasmLabels[item.compiler] + " · " + wasmCommitLabel(runs[index]) + " · " + wasmTrendPercent(point.percent) + " of " + wasmBaseline + " (n=" + point.count + ")");
       const circle = '<circle class="history-point" fill="' + color + '" cx="' + x(index) + '" cy="' + y(point.percent) + '" r="3"><title>' + title + "</title></circle>";
       const url = wasmCommitUrl(runs[index]);
       parts.push(url ? '<a class="history-point-link" href="' + wasmEscape(url) + '">' + circle + "</a>" : circle);

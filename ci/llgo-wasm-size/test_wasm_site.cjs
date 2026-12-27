@@ -132,6 +132,12 @@ for (const baseline of ['Go', 'TinyGo']) {
   });
 }
 
+test('small modules keep significant digits in the trend', () => {
+  const p = page('Go');
+  assert.equal(p.run("wasmTrendPercent(0.0234)"), "0.0234%");
+  assert.equal(p.run("wasmTrendPercent(100)"), "100.0%");
+});
+
 test('all four WASM views show the latest 200 revisions above table controls', () => {
   for (const file of ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo.html']) {
     const html = fs.readFileSync(path.join(site, file), 'utf8');
