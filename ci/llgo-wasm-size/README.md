@@ -78,9 +78,13 @@ TinyGo's upstream Binaryen 132 is pinned independently of LLGo's patched
 Binaryen. CI installs LLGo's release using the selected compiler revision's
 `setup-binaryen` action and checksums (currently `llgo-v132.3`), then passes its
 `wasm-opt` through `LLGO_WASMOPT`/`WASMOPT` and its directory through
-`EM_BINARYEN_ROOT`. Emscripten 4.0.21 still supplies the JS driver, but its
-bundled Binaryen 125 must not override LLGo's tools. Version validation happens
-before application builds; reports also record the LLGo wasm-opt SHA-256.
+`EM_BINARYEN_ROOT`. CI checks the tool versions before building applications
+and records the LLGo wasm-opt SHA-256 in each report.
+
+For JS/WASM, CI uses Emscripten 6.0.8 to match the pinned LLGo revision.
+Its bundled Clang must understand the LLVM 23 IR that LLGo emits, including
+`target_mem` in the `memory` attribute. Keep the SDK in sync with LLGo's
+WASM workflow when updating LLVM.
 
 `run.sh` writes `results.json`, `summary.md`, `sizes.tsv`, compiler logs, and the
 six sets of WASM binaries. CI uploads the complete directory as an artifact;
@@ -105,16 +109,13 @@ Each view shows its baseline plus four LLGo configurations at `-Oz`:
 | full LTO, GlobalDCE off | `-Oz -lto=full -globaldce=false` | `CCFLAGS=-flto=full`, `LDFLAGS=-Wl,--lto-O2` |
 | full LTO + GlobalDCE | `-Oz -lto=full -globaldce=true` | `CCFLAGS='-flto=full -fvirtual-function-elimination -fwhole-program-vtables'`, `LDFLAGS=-Wl,--lto-O2` |
 
-The explicit clang flags are necessary for the pinned LLGo WASI external-clang
-path: `-lto=full` alone does not cause that path to emit bitcode. All LLGo builds
-also use `-a`, because ambient clang flags are not part of LLGo's package cache
-fingerprint. This deliberately rebuilds packages instead of measuring potentially
-stale archives. Compilation and linking must both use LLVM 23 (including
-`wasm-ld`). `--lto-O2` matches LLGo's size-optimization linker setting on Linux;
-WASI requests `-Oz` for LLVM and Binaryen. JS keeps the LLGo `-Oz` flag but
-uses the upstream Emscripten driver for post-link processing. At LLGo
-`4dbedca26aaa`, the observed JS Binaryen invocation uses `-O2` with Asyncify;
-this benchmark does not override that driver-selected level.
+The benchmark keeps the explicit clang flags for consistency with earlier
+WASI measurements. All LLGo builds use `-a` to avoid reusing archives built
+with different clang flags. WASI requires matching LLVM 23 versions of
+Clang and `wasm-ld`. `--lto-O2` matches LLGo's size-optimization linker
+setting on Linux. For JS, Emscripten controls its own post-link processing.
+On both targets, LLGo's explicit `-Oz` also requests a final `wasm-opt -Oz`.
+
 Put the pinned Binaryen's `bin` directory before TinyGo's `bin` on `PATH`:
 the Linux TinyGo release bundles an older `wasm-opt`. The runner verifies the
 resolved Binaryen version so this cannot silently change the baseline.
