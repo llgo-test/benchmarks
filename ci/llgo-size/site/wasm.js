@@ -353,6 +353,23 @@ function wasmChartHtml(documents, runs, applicationId) {
   return '<div class="chart-band"><div class="chart-title"><span>Size relative to ' + wasmBaseline + '</span><span>% difference</span></div><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="WASM binary-size trend">' + parts.join("") + "</svg></div>";
 }
 
+// Do not imply that small, successful samples represent the entire suite.
+// Report coverage separately for each mode, including missing baseline pairs.
+function wasmCoverageNote(documents) {
+  if (wasmState.activeApplication !== "all") return "";
+  const latest = documents.findLast(data => wasmTargetRows(data).length);
+  const rows = wasmTargetRows(latest);
+  const modes = wasmModes.filter(mode => wasmState.activeCompilers.has(mode));
+  if (!rows.length || !modes.length) return "";
+  const pairs = modes.map(mode => rows.filter(row =>
+    Number.isFinite(wasmValue(row, wasmBaseline)) && Number.isFinite(wasmValue(row, mode))));
+  if (pairs.every(group => group.length === rows.length)) return "";
+  const counts = pairs.map((group, i) => wasmLabels[modes[i]] + " " + group.length + "/" + rows.length);
+  const samples = [...new Set(pairs.flat())];
+  const names = samples.length && samples.length <= 4 ? " (" + samples.map(row => row.command || row.id).join(", ") + ")" : "";
+  return '<p class="wasm-coverage">' + wasmEscape("Latest application coverage · " + counts.join(" · ") + names) + '</p>';
+}
+
 async function wasmRenderTrend() {
   const runs = wasmChartRuns();
   const documents = await Promise.all(runs.map(wasmLoadRun));
@@ -362,7 +379,7 @@ async function wasmRenderTrend() {
     const color = wasmCompilerColors[wasmCompilers.indexOf(compiler)];
     return '<span class="history-legend-item"><i style="--series:' + color + '"></i>' + wasmEscape(wasmLabels[compiler]) + "</span>";
   }).join("");
-  wasmDom.trendChart.innerHTML = wasmChartHtml(documents, runs, wasmState.activeApplication) + '<div class="history-legend">' + legend + "</div>";
+  wasmDom.trendChart.innerHTML = wasmCoverageNote(documents) + wasmChartHtml(documents, runs, wasmState.activeApplication) + '<div class="history-legend">' + legend + "</div>";
 }
 
 function wasmRenderCompilerFilter() {
@@ -406,7 +423,9 @@ async function wasmRefresh() {
 
 function wasmRenderStatus() {
   wasmDom.status.classList.remove("error");
-  wasmDom.status.textContent = wasmState.index.runs.length + " revisions · " + wasmState.applications.length + " applications";
+  const n = wasmState.index.runs.length;
+  const count = wasmState.applications.length;
+  wasmDom.status.textContent = n + (n === 1 ? " revision" : " revisions") + " · " + count + (count === 1 ? " application" : " applications");
 }
 
 function wasmRenderEmpty(message) {

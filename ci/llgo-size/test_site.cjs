@@ -231,3 +231,18 @@ test('WASM build failures expose an escaped known issue without a size or rank',
   assert.match(cell, /Build failed.*>NewGen runtime\.Caller unavailable/);
   assert.doesNotMatch(cell, /<tag>|rank-number|0 B/);
 });
+
+test('All shows partial application coverage without relying on hover', async () => {
+  const p = await loadView('index.html', '?track=newgen');
+  p.evaluate(`wasmState.activeApplication = "all";
+    historyData = [{benchmarks: [
+      {command: "small <demo>", values:{Go:100, LLGoNoLTO:10, LLGoFullLTO:5}},
+      {command: "missing", values:{Go:null, LLGoNoLTO:40}},
+      {command: "other", values:{Go:100, LLGoNoLTO:50}}
+    ]}, {benchmarks: [{target:{goos:"js"}}]}]`);
+  const note = p.evaluate('wasmCoverageNote(historyData)');
+  assert.match(note, /no LTO 2\/3.*full LTO 1\/3/);
+  assert.match(note, /small &lt;demo&gt;, other/);
+  assert.equal(p.evaluate('wasmCoverageNote([])'), '');
+  assert.equal(p.evaluate('wasmState.activeApplication = "small"; wasmCoverageNote(historyData)'), '');
+});
