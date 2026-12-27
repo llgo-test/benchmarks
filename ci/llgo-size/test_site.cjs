@@ -93,6 +93,12 @@ for (const measure of ['withoutDwarf', 'withDwarf']) {
 
 const readSite = file => fs.readFileSync(path.join(__dirname, 'site', file), 'utf8');
 
+test('Linux trends precede the commit controls and both comparison tables', () => {
+  for (const file of ['linux.html', 'linux-dwarf.html']) {
+    assert.match(readSite(file), /id="trend-chart".*id="commit-filter".*id="size-grid".*id="time-grid"/s, file);
+  }
+});
+
 async function loadView(file, search, {missing = false, history} = {}) {
   const html = readSite(file);
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
