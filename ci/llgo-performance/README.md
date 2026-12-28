@@ -21,7 +21,10 @@ performance threshold.
 
 The `pages` branch keeps `main` runs under `data/performance/runs/<tag-or-sha>/` and
 `dev` runs under `newgen/data/performance/runs/<tag-or-sha>/`. Both use the same
-cases, repetition count and full LTO flag. The
+cases and repetition count. Because LLGo `dev` defaults to `-O0` when no
+optimization flag is passed, `dev` uses
+`configurations-llgo-performance-newgen.toml` with explicit `-O2 -lto=off` and
+`-O2 -lto=full`, while `main` keeps `configurations-llgo-performance.toml`. The
 [shared release checks](../llgo-compatibility/README.md#release-tracks) cover
 prereleases and verify tags before building the compiler.
 

@@ -312,10 +312,17 @@ func TestBent(t *testing.T) {
 		}
 		Bs = Bs[:1] // truncate Bs for remaining configurations
 	}
-	cmd = bentCmd(t, "-l", "-C=configurations-llgo-compatibility.toml", "-B=benchmarks-llgo-compatibility.toml")
-	output, err = cmd.CombinedOutput()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s\n", output)
-		t.Fatal(err)
+	for _, pair := range [][2]string{
+		{"configurations-llgo-newgen.toml", "benchmarks-llgo-size.toml"},
+		{"configurations-llgo-performance.toml", "benchmarks-llgo-performance.toml"},
+		{"configurations-llgo-performance-newgen.toml", "benchmarks-llgo-performance.toml"},
+		{"configurations-llgo-compatibility.toml", "benchmarks-llgo-compatibility.toml"},
+	} {
+		cmd = bentCmd(t, "-l", "-C="+pair[0], "-B="+pair[1])
+		output, err = cmd.CombinedOutput()
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "%s\n", output)
+			t.Fatal(err)
+		}
 	}
 }

@@ -1,5 +1,7 @@
 # Cold builds for NewGen. Bent supplies -a for each configuration. NewGen's
 # install command inspects libraries and cannot seed the legacy package cache.
+# NewGen defaults to -O0 when no optimization flag is passed, so specify -Os
+# explicitly to match legacy main's default optimization level.
 # Keep the ELF and stripped-copy measurements identical across compilers.
 
 [[Configurations]]
@@ -14,7 +16,7 @@
   Compiler = "$LLGO_BIN"
   Root = "$GOROOT"
   OmitVetFlag = true
-  BuildFlags = ["-lto=off"]
+  BuildFlags = ["-Os", "-lto=off"]
   LdFlags = "-s=false -w=false"
   GcEnv = ["BENT_SIZE_DWARF_PAIRS=1"]
   AfterBuild = ["benchsize"]
@@ -24,7 +26,7 @@
   Compiler = "$LLGO_BIN"
   Root = "$GOROOT"
   OmitVetFlag = true
-  BuildFlags = ["-lto=full"]
+  BuildFlags = ["-Os", "-lto=full"]
   LdFlags = "-s=false -w=false"
   GcEnv = ["BENT_SIZE_DWARF_PAIRS=1"]
   AfterBuild = ["benchsize"]

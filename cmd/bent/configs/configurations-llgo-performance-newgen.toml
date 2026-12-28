@@ -1,0 +1,30 @@
+# Runtime comparison for NewGen (dev) used by ci/llgo-performance.
+# NewGen defaults to -O0 when no optimization flag is passed, so specify -O2
+# explicitly for both non-LTO and full-LTO runtime benchmarks.
+
+[[Configurations]]
+  Name = "Go"
+  Root = "$GOROOT"
+  UseBuildCache = true
+  RunFlags = ["-test.benchtime=500ms"]
+  RunEnv = ["GOMAXPROCS=1"]
+
+[[Configurations]]
+  Name = "LLGo"
+  Compiler = "$LLGO_BIN"
+  Root = "$GOROOT"
+  OmitVetFlag = true
+  UseBuildCache = true
+  BuildFlags = ["-O2", "-lto=off"]
+  RunFlags = ["-test.benchtime=500ms"]
+  RunEnv = ["GOMAXPROCS=1"]
+
+[[Configurations]]
+  Name = "LLGoFullLTO"
+  Compiler = "$LLGO_BIN"
+  Root = "$GOROOT"
+  OmitVetFlag = true
+  UseBuildCache = true
+  BuildFlags = ["-O2", "-lto=full"]
+  RunFlags = ["-test.benchtime=500ms"]
+  RunEnv = ["GOMAXPROCS=1"]

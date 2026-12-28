@@ -171,7 +171,7 @@ var copyConfigs = []string{
 	"configurations-sample.toml", "configurations-gollvm.toml", "configurations-cronjob.toml", "configurations-cmpjob.toml",
 	"configurations-pgo.toml", "configurations-random.toml", "suites.toml",
 	"configurations-llgo-size.toml", "configurations-llgo-newgen.toml", "benchmarks-llgo-size.toml",
-	"configurations-llgo-performance.toml", "benchmarks-llgo-performance.toml",
+	"configurations-llgo-performance.toml", "configurations-llgo-performance-newgen.toml", "benchmarks-llgo-performance.toml",
 	"configurations-llgo-compatibility.toml", "benchmarks-llgo-compatibility.toml",
 }
 
