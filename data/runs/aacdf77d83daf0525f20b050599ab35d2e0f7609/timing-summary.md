@@ -4,70 +4,70 @@ Native Bent `-report-build-time` records, sorted by CPU time (`user + sys`, slow
 
 | Benchmark | Configuration | CPU (user + sys) | User | Sys | Wall (reference) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| IXGo | LLGoFullLTOGlobalDCEPlugin | 694014.6 ms | 667676.9 ms | 26337.7 ms | 442539.0 ms |
-| IXGo | LLGoFullLTOGlobalDCE | 689806.2 ms | 663931.5 ms | 25874.7 ms | 437396.0 ms |
-| IXGo | LLGoFullLTONoGlobalDCE | 676220.2 ms | 650373.2 ms | 25847.0 ms | 432388.2 ms |
-| IXGo | LLGoDeadcodeDrop | 427094.7 ms | 401212.7 ms | 25882.0 ms | 142518.3 ms |
-| IXGo | LLGoNoLTO | 418753.7 ms | 396937.7 ms | 21816.0 ms | 130185.2 ms |
-| Etcdctl | LLGoFullLTOGlobalDCEPlugin | 357071.7 ms | 345508.3 ms | 11563.4 ms | 249712.9 ms |
-| Etcdctl | LLGoFullLTONoGlobalDCE | 353263.1 ms | 341652.9 ms | 11610.2 ms | 249809.5 ms |
-| Etcdctl | LLGoFullLTOGlobalDCE | 351780.4 ms | 340562.7 ms | 11217.7 ms | 245702.7 ms |
-| XGo | LLGoFullLTONoGlobalDCE | 261351.8 ms | 253395.7 ms | 7956.1 ms | 196980.1 ms |
-| XGo | LLGoFullLTOGlobalDCE | 235952.3 ms | 227872.9 ms | 8079.4 ms | 169530.1 ms |
-| Aws_restjson | LLGoFullLTONoGlobalDCE | 235863.7 ms | 229509.0 ms | 6354.7 ms | 159627.4 ms |
-| XGo | LLGoFullLTOGlobalDCEPlugin | 234698.2 ms | 226846.9 ms | 7851.3 ms | 169273.2 ms |
-| Etcdctl | LLGoDeadcodeDrop | 217597.6 ms | 207385.9 ms | 10211.6 ms | 73835.3 ms |
-| Aws_restjson | LLGoFullLTOGlobalDCE | 215006.5 ms | 208647.1 ms | 6359.4 ms | 137378.4 ms |
-| Etcdctl | LLGoNoLTO | 213589.8 ms | 204016.4 ms | 9573.4 ms | 71565.0 ms |
-| Aws_restjson | LLGoFullLTOGlobalDCEPlugin | 212535.2 ms | 206458.2 ms | 6077.1 ms | 135709.8 ms |
-| Uber_zap | LLGoFullLTONoGlobalDCE | 196190.1 ms | 190760.3 ms | 5429.8 ms | 137367.9 ms |
-| Aws_restjson | LLGoDeadcodeDrop | 193612.5 ms | 187716.8 ms | 5895.7 ms | 63465.9 ms |
-| Aws_restjson | LLGoNoLTO | 191492.2 ms | 185758.5 ms | 5733.6 ms | 61265.0 ms |
-| K8s_workqueue | LLGoFullLTOGlobalDCE | 189826.0 ms | 184643.3 ms | 5182.6 ms | 133041.1 ms |
-| K8s_workqueue | LLGoFullLTONoGlobalDCE | 189480.3 ms | 184305.0 ms | 5175.3 ms | 133208.8 ms |
-| Uber_zap | LLGoFullLTOGlobalDCE | 182240.7 ms | 176847.6 ms | 5393.1 ms | 122220.2 ms |
-| Uber_zap | LLGoFullLTOGlobalDCEPlugin | 178349.9 ms | 172947.9 ms | 5401.9 ms | 118317.1 ms |
-| K8s_workqueue | LLGoFullLTOGlobalDCEPlugin | 165357.4 ms | 160250.3 ms | 5107.1 ms | 108350.1 ms |
-| Uber_zap | LLGoDeadcodeDrop | 159261.9 ms | 154258.5 ms | 5003.5 ms | 53491.1 ms |
-| Uber_zap | LLGoNoLTO | 158677.8 ms | 153969.8 ms | 4708.0 ms | 51777.9 ms |
-| K8s_workqueue | LLGoDeadcodeDrop | 152580.6 ms | 147465.9 ms | 5114.7 ms | 51870.0 ms |
-| K8s_workqueue | LLGoNoLTO | 151075.6 ms | 146537.9 ms | 4537.7 ms | 49310.4 ms |
-| XGo | LLGoNoLTO | 133747.6 ms | 127228.2 ms | 6519.4 ms | 47026.3 ms |
-| XGo | LLGoDeadcodeDrop | 133384.5 ms | 126256.3 ms | 7128.3 ms | 47178.4 ms |
-| Gorm_schema | LLGoFullLTONoGlobalDCE | 115214.2 ms | 111564.6 ms | 3649.6 ms | 79462.4 ms |
-| Gorm_schema | LLGoFullLTOGlobalDCE | 114347.9 ms | 110811.1 ms | 3536.8 ms | 78064.2 ms |
-| Toml | LLGoFullLTONoGlobalDCE | 104532.8 ms | 101233.3 ms | 3299.6 ms | 71178.9 ms |
-| Gorm_schema | LLGoFullLTOGlobalDCEPlugin | 96880.0 ms | 93458.5 ms | 3421.4 ms | 60720.1 ms |
-| Toml | LLGoFullLTOGlobalDCEPlugin | 92783.0 ms | 89290.3 ms | 3492.7 ms | 58662.5 ms |
-| Toml | LLGoFullLTOGlobalDCE | 92410.8 ms | 89252.2 ms | 3158.7 ms | 58352.9 ms |
-| Gorm_schema | LLGoDeadcodeDrop | 88586.1 ms | 85276.1 ms | 3310.0 ms | 31949.9 ms |
-| Gorm_schema | LLGoNoLTO | 87110.6 ms | 84056.9 ms | 3053.7 ms | 30752.2 ms |
-| Toml | LLGoDeadcodeDrop | 81728.3 ms | 78919.0 ms | 2809.3 ms | 29084.6 ms |
-| Toml | LLGoNoLTO | 80457.1 ms | 77616.6 ms | 2840.5 ms | 28482.5 ms |
-| Dustin_humanize | LLGoFullLTONoGlobalDCE | 75064.1 ms | 72550.8 ms | 2513.3 ms | 53542.7 ms |
-| IXGo | Go | 74744.2 ms | 61636.6 ms | 13107.7 ms | 21355.6 ms |
-| Dustin_humanize | LLGoFullLTOGlobalDCE | 61310.7 ms | 58842.3 ms | 2468.4 ms | 39646.8 ms |
-| Dustin_humanize | LLGoFullLTOGlobalDCEPlugin | 61295.9 ms | 59053.6 ms | 2242.3 ms | 39446.9 ms |
-| Dustin_humanize | LLGoDeadcodeDrop | 57046.0 ms | 54997.1 ms | 2049.0 ms | 22007.5 ms |
-| Dustin_humanize | LLGoNoLTO | 56518.0 ms | 54443.3 ms | 2074.8 ms | 21605.0 ms |
-| Etcdctl | Go | 28732.0 ms | 24166.9 ms | 4565.1 ms | 8761.4 ms |
-| XGo | Go | 16322.8 ms | 13671.1 ms | 2651.7 ms | 4867.6 ms |
-| Aws_restjson | Go | 7046.0 ms | 5691.6 ms | 1354.4 ms | 3446.4 ms |
-| Gorm_schema | Go | 4978.7 ms | 4159.7 ms | 819.1 ms | 2004.7 ms |
-| Uber_zap | Go | 4568.8 ms | 3790.8 ms | 778.0 ms | 2248.5 ms |
-| K8s_workqueue | Go | 4033.2 ms | 3270.0 ms | 763.2 ms | 1488.2 ms |
-| Toml | Go | 1751.0 ms | 1387.9 ms | 363.1 ms | 859.3 ms |
-| Dustin_humanize | Go | 686.0 ms | 510.0 ms | 176.0 ms | 345.8 ms |
+| IXGo | LLGoFullLTOGlobalDCEPlugin | 902084.3 ms | 878021.0 ms | 24063.3 ms | 554392.8 ms |
+| IXGo | LLGoFullLTOGlobalDCE | 896558.5 ms | 872282.4 ms | 24276.1 ms | 550027.4 ms |
+| IXGo | LLGoFullLTONoGlobalDCE | 873594.7 ms | 850132.9 ms | 23461.9 ms | 543388.9 ms |
+| IXGo | LLGoDeadcodeDrop | 584538.6 ms | 555986.0 ms | 28552.6 ms | 214089.9 ms |
+| IXGo | LLGoNoLTO | 562195.0 ms | 542625.5 ms | 19569.4 ms | 173337.2 ms |
+| Etcdctl | LLGoFullLTOGlobalDCEPlugin | 458499.9 ms | 448157.3 ms | 10342.6 ms | 313447.0 ms |
+| Etcdctl | LLGoFullLTOGlobalDCE | 455558.7 ms | 445029.7 ms | 10529.0 ms | 310500.3 ms |
+| Etcdctl | LLGoFullLTONoGlobalDCE | 454808.7 ms | 444468.2 ms | 10340.5 ms | 312263.6 ms |
+| XGo | LLGoFullLTONoGlobalDCE | 337681.9 ms | 330199.5 ms | 7482.4 ms | 248763.5 ms |
+| XGo | LLGoFullLTOGlobalDCE | 308825.2 ms | 301417.4 ms | 7407.8 ms | 217808.5 ms |
+| Aws_restjson | LLGoFullLTONoGlobalDCE | 307025.7 ms | 301305.8 ms | 5719.9 ms | 201196.6 ms |
+| XGo | LLGoFullLTOGlobalDCEPlugin | 298001.6 ms | 290789.1 ms | 7212.5 ms | 209352.9 ms |
+| Etcdctl | LLGoDeadcodeDrop | 287983.5 ms | 278581.9 ms | 9401.6 ms | 96078.9 ms |
+| Aws_restjson | LLGoFullLTOGlobalDCE | 286772.7 ms | 281096.9 ms | 5675.8 ms | 175917.5 ms |
+| Etcdctl | LLGoNoLTO | 285489.9 ms | 276879.9 ms | 8610.0 ms | 94799.0 ms |
+| Aws_restjson | LLGoFullLTOGlobalDCEPlugin | 274740.9 ms | 269176.3 ms | 5564.7 ms | 170359.5 ms |
+| Aws_restjson | LLGoDeadcodeDrop | 263282.4 ms | 257950.6 ms | 5331.7 ms | 84046.3 ms |
+| Uber_zap | LLGoFullLTONoGlobalDCE | 256047.3 ms | 251264.8 ms | 4782.5 ms | 174434.1 ms |
+| Aws_restjson | LLGoNoLTO | 254774.3 ms | 249763.3 ms | 5011.0 ms | 80101.9 ms |
+| K8s_workqueue | LLGoFullLTOGlobalDCE | 243067.0 ms | 238314.3 ms | 4752.8 ms | 165622.7 ms |
+| K8s_workqueue | LLGoFullLTONoGlobalDCE | 242685.6 ms | 237942.0 ms | 4743.6 ms | 166067.0 ms |
+| Uber_zap | LLGoFullLTOGlobalDCE | 236995.3 ms | 232487.0 ms | 4508.3 ms | 154807.8 ms |
+| Uber_zap | LLGoFullLTOGlobalDCEPlugin | 231863.7 ms | 227141.5 ms | 4722.1 ms | 150051.6 ms |
+| Uber_zap | LLGoNoLTO | 217538.5 ms | 213169.1 ms | 4369.4 ms | 69592.8 ms |
+| K8s_workqueue | LLGoFullLTOGlobalDCEPlugin | 213857.1 ms | 209288.5 ms | 4568.5 ms | 136635.6 ms |
+| Uber_zap | LLGoDeadcodeDrop | 211075.7 ms | 206693.5 ms | 4382.3 ms | 69392.7 ms |
+| K8s_workqueue | LLGoNoLTO | 206282.1 ms | 201929.6 ms | 4352.5 ms | 66032.0 ms |
+| K8s_workqueue | LLGoDeadcodeDrop | 203688.0 ms | 199272.3 ms | 4415.7 ms | 68000.6 ms |
+| XGo | LLGoNoLTO | 177921.4 ms | 172030.3 ms | 5891.0 ms | 61019.4 ms |
+| XGo | LLGoDeadcodeDrop | 172988.9 ms | 166744.3 ms | 6244.6 ms | 59344.7 ms |
+| Gorm_schema | LLGoFullLTOGlobalDCE | 148916.5 ms | 145606.4 ms | 3310.1 ms | 99254.3 ms |
+| Gorm_schema | LLGoFullLTONoGlobalDCE | 147570.2 ms | 144206.5 ms | 3363.6 ms | 99353.5 ms |
+| Toml | LLGoFullLTONoGlobalDCE | 138603.3 ms | 135533.9 ms | 3069.5 ms | 92006.0 ms |
+| Gorm_schema | LLGoFullLTOGlobalDCEPlugin | 125957.0 ms | 122817.7 ms | 3139.3 ms | 76687.0 ms |
+| Toml | LLGoFullLTOGlobalDCEPlugin | 122699.1 ms | 119889.5 ms | 2809.6 ms | 75282.4 ms |
+| Toml | LLGoFullLTOGlobalDCE | 121161.5 ms | 118311.9 ms | 2849.5 ms | 74578.0 ms |
+| Gorm_schema | LLGoDeadcodeDrop | 115514.4 ms | 112509.6 ms | 3004.8 ms | 40589.7 ms |
+| Gorm_schema | LLGoNoLTO | 115099.7 ms | 112371.8 ms | 2727.9 ms | 39536.2 ms |
+| Toml | LLGoNoLTO | 108287.0 ms | 105806.2 ms | 2480.7 ms | 37217.2 ms |
+| Toml | LLGoDeadcodeDrop | 108112.3 ms | 105479.7 ms | 2632.6 ms | 37624.3 ms |
+| Dustin_humanize | LLGoFullLTONoGlobalDCE | 97778.8 ms | 95644.0 ms | 2134.8 ms | 68099.0 ms |
+| IXGo | Go | 94760.1 ms | 82863.7 ms | 11896.3 ms | 26177.2 ms |
+| Dustin_humanize | LLGoFullLTOGlobalDCEPlugin | 79549.9 ms | 77550.1 ms | 1999.8 ms | 49443.0 ms |
+| Dustin_humanize | LLGoFullLTOGlobalDCE | 79092.4 ms | 77114.9 ms | 1977.5 ms | 49505.7 ms |
+| Dustin_humanize | LLGoDeadcodeDrop | 75310.4 ms | 73464.0 ms | 1846.4 ms | 28286.5 ms |
+| Dustin_humanize | LLGoNoLTO | 73929.1 ms | 72177.7 ms | 1751.4 ms | 27246.0 ms |
+| Etcdctl | Go | 36691.7 ms | 32490.1 ms | 4201.6 ms | 10967.4 ms |
+| XGo | Go | 21103.9 ms | 18638.3 ms | 2465.6 ms | 6270.3 ms |
+| Aws_restjson | Go | 8720.1 ms | 7587.1 ms | 1133.0 ms | 3605.4 ms |
+| Gorm_schema | Go | 6369.1 ms | 5586.3 ms | 782.8 ms | 2457.3 ms |
+| Uber_zap | Go | 5897.8 ms | 5135.2 ms | 762.6 ms | 2443.1 ms |
+| K8s_workqueue | Go | 5101.7 ms | 4398.7 ms | 703.0 ms | 1816.1 ms |
+| Toml | Go | 2181.3 ms | 1877.9 ms | 303.3 ms | 1012.7 ms |
+| Dustin_humanize | Go | 928.9 ms | 708.2 ms | 220.7 ms | 612.4 ms |
 
 ### Configuration totals
 
 | Configuration | Total CPU (user + sys) | Total wall (reference) | Cases |
 | --- | ---: | ---: | ---: |
-| LLGoFullLTONoGlobalDCE | 2207180.4 ms | 1513565.8 ms | 9 |
-| LLGoFullLTOGlobalDCE | 2132681.4 ms | 1421332.5 ms | 9 |
-| LLGoFullLTOGlobalDCEPlugin | 2092985.8 ms | 1382731.6 ms | 9 |
-| LLGoDeadcodeDrop | 1510892.2 ms | 515401.0 ms | 9 |
-| LLGoNoLTO | 1491422.4 ms | 491969.5 ms | 9 |
-| Go | 142862.8 ms | 45377.3 ms | 9 |
+| LLGoFullLTONoGlobalDCE | 2855796.1 ms | 1905572.3 ms | 9 |
+| LLGoFullLTOGlobalDCE | 2776947.8 ms | 1798022.0 ms | 9 |
+| LLGoFullLTOGlobalDCEPlugin | 2707253.4 ms | 1735651.7 ms | 9 |
+| LLGoDeadcodeDrop | 2022494.2 ms | 697453.7 ms | 9 |
+| LLGoNoLTO | 2001516.9 ms | 648881.8 ms | 9 |
+| Go | 181754.7 ms | 55362.0 ms | 9 |
 
 Dependency download details are in `download-timings.log`.
