@@ -221,8 +221,10 @@ The status badge identifies the data source. If a read fails, exceeds eight
 seconds or yields inconsistent data, the entire view uses the selected
 branch's Pages archive. Open `linux.html?source=pages` or
 `linux-dwarf.html?track=dev&source=pages` to bypass Board for one page.
-The **Raw run index** link always opens the archive. A successful Board
-read can lag a new Pages publication until the sync finishes.
+The **Raw run index** link always opens the archive. If the Pages trend file
+is also unavailable, the charts show the current table page and display a
+notice. Reload to retry the full history. A successful Board read can lag a
+new Pages publication until the sync finishes.
 
 The page passes two trends to `Board.render`, one for size and one for wall
 time. Both the widget and the built-in charts use the same **All** ratios

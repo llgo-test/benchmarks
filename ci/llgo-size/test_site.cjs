@@ -99,7 +99,7 @@ test('Linux trends precede the commit controls and both comparison tables', () =
   }
 });
 
-async function loadView(file, search, {missing = false, history, board, widget} = {}) {
+async function loadView(file, search, {missing = false, history, board, widget, trendsResponse} = {}) {
   const html = readSite(file);
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
   assert.equal(scripts[0], 'track.js');
@@ -149,6 +149,7 @@ async function loadView(file, search, {missing = false, history, board, widget} 
       }
       if (missing) return {status: 404, ok: false};
       if (url.includes('trends.json?')) {
+        if (trendsResponse) return trendsResponse;
         return {ok: true, json: async () => ({runs: runs.map(({key}) => ({key, benchmarks: documents[key].benchmarks}))})};
       }
       const run = runs.find(meta => url.includes(meta.path));
@@ -534,5 +535,31 @@ test('a missing or broken widget keeps Board values and native charts, including
     assert.ok(p.requests.every(url => url.includes('/llgo.dev.linux.')));
     assert.match(p.elements.get('#trend-chart').innerHTML, /history-point-link/);
     assert.match(p.elements.get('#size-grid').innerHTML, /100 B/);
+  }
+});
+
+test('a broken Pages trend file still plots the visible commits without a request per historical run', async () => {
+  const history = Object.fromEntries(Array.from({length: 25}, (_, i) => ['sha' + i, {
+    benchmarks: [{name: 'Example', sizes: {withoutDwarf: {Go: 100 + i}}, buildTimes: {Go: {wallNs: 1000 + i}}}],
+  }]));
+  for (const trendsResponse of [
+    {ok: false, status: 404},
+    {ok: true, json: async () => { throw new SyntaxError('truncated response'); }},
+  ]) {
+    const p = await loadView('linux.html', '', {history, trendsResponse});
+    assert.match(p.elements.get('#status').textContent, /Pages \(Board unavailable\)/);
+    // An index without benchmark names reads the first report to discover them.
+    const trendRequest = p.requests.findIndex(url => url.includes('trends.json'));
+    assert.ok(trendRequest >= 0 && trendRequest < p.requests.findIndex(url => url.includes('sha1/results.json')));
+    assert.equal(p.requests.filter(url => url.includes('results.json')).length, 8);
+    assert.equal(p.elements.get('#history-range').disabled, true);
+    const chart = p.elements.get('#trend-chart').innerHTML;
+    assert.match(chart, /only the current table page/);
+    assert.equal((chart.match(/class="history-point"/g) || []).length, 16);
+    assert.match(p.elements.get('#size-grid').innerHTML, /100 B/);
+    await p.evaluate('state.page = 2; refreshAll()');
+    assert.match(p.elements.get('#trend-chart').innerHTML, /100\.0% of Go/);
+    await p.evaluate("state.activeBenchmark = 'Example'; renderTrend()");
+    assert.match(p.elements.get('#trend-chart').innerHTML, /108 B/);
   }
 });

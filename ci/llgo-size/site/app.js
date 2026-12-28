@@ -251,10 +251,20 @@ async function loadTrends() {
   if (!state.trends) {
     state.trends = (async function () {
       const version = encodeURIComponent(state.index.generatedAt || "latest");
-      const response = await fetch(dataRoot + "trends.json?v=" + version);
-      if (!response.ok) return null;
-      const document = await response.json();
-      return new Map((document.runs || []).map(function (run) { return [run.key, run]; }));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(dataRoot + "trends.json?v=" + version, {signal: controller.signal});
+        if (!response.ok) return null;
+        const document = await response.json();
+        if (!Array.isArray(document.runs) || !document.runs.length) return null;
+        return new Map(document.runs.map(function (run) { return [run.key, run]; }));
+      } catch (error) {
+        console.warn("Cannot load Pages trends, using visible commits", error);
+        return null;
+      } finally {
+        clearTimeout(timeout);
+      }
     })();
   }
   return state.trends;
@@ -629,11 +639,19 @@ function renderBoardTrend(documents, metas, benchmarkName) {
 }
 
 async function renderTrend() {
-  const metas = chartRuns();
   const trends = await loadTrends();
-  const documents = trends
-    ? await Promise.all(metas.map(function (meta) { return trends.get(meta.key) || loadRun(meta); }))
-    : await Promise.all(metas.map(loadRun));
+  // A broken archive must not turn a single chart into hundreds of requests.
+  // The visible table already loads these reports, including historical timings.
+  const metas = trends ? chartRuns() : currentPageRuns().reverse();
+  dom.historyRange.disabled = !trends;
+  let documents;
+  try {
+    documents = await Promise.all(metas.map(meta => trends?.get(meta.key) || loadRun(meta)));
+  } catch (error) {
+    dom.trendChart.textContent = "Unable to load trend measurements. Reload to retry.";
+    console.warn("Cannot load trend measurements", error);
+    return;
+  }
   const benchmarkName = state.activeBenchmark;
   if (state.source === "Board" && state.widget) {
     try {
@@ -647,7 +665,8 @@ async function renderTrend() {
   const legend = configs.filter(function (config) { return state.activeConfigs.has(config); }).map(function (config) {
     return '<span class="history-legend-item"><i style="--series:' + seriesColors[configs.indexOf(config)] + '"></i>' + escapeHtml(configLabels[config]) + "</span>";
   }).join("");
-  dom.trendChart.innerHTML = chartBand(documents, metas, benchmarkName, sizeMeasure, sizeTitle) + chartBand(documents, metas, benchmarkName, "wall", "Build wall time") + '<div class="history-legend">' + legend + "</div>";
+  const notice = trends ? "" : '<div class="empty-state">Trend archive unavailable. Showing only the current table page. Reload to retry.</div>';
+  dom.trendChart.innerHTML = notice + chartBand(documents, metas, benchmarkName, sizeMeasure, sizeTitle) + chartBand(documents, metas, benchmarkName, "wall", "Build wall time") + '<div class="history-legend">' + legend + "</div>";
 }
 
 function renderConfigFilter() {
@@ -657,7 +676,7 @@ function renderConfigFilter() {
 }
 
 async function refreshAll() {
-  await Promise.all([renderTables(), renderComparisonSummary(), renderEnvironment(), renderTrend()]);
+  await Promise.all([renderTrend(), renderTables(), renderComparisonSummary(), renderEnvironment()]);
 }
 
 async function selectCommit(key) {
@@ -752,6 +771,7 @@ async function loadHistory() {
       return;
     } catch (error) {
       state.source = "Pages (Board unavailable)";
+      dom.trendChart.textContent = "Board unavailable. Loading trends from Pages…";
       console.warn("Cannot load Linux history from Board, using Pages", error);
     }
   }
@@ -784,6 +804,7 @@ async function main() {
   } catch (error) {
     dom.status.textContent = error.message;
     dom.status.classList.add("error");
+    if (!state.benchmarkNames.length) dom.trendChart.textContent = "Unable to load trends. Reload to retry.";
     dom.sizeGrid.innerHTML = '<tbody><tr><td class="empty-state">Unable to load benchmark history.</td></tr></tbody>';
   }
 }
