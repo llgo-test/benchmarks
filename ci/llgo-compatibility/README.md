@@ -1,8 +1,8 @@
 # LLGo open-source compatibility
 
 This job compiles and runs 200 pinned, short-mode test packages from
-representative pure-Go open-source projects with both Go and LLGo. It is triggered by an LLGo release
-tag notification and publishes project-, package-, and test-level results to
+representative pure-Go open-source projects with both Go and LLGo. Release
+notifications and manual runs publish project, package and test results to
 GitHub Pages.
 
 Go and LLGo are intentionally run in separate Bent invocations. A compiler
@@ -29,6 +29,27 @@ python3 ci/llgo-compatibility/generate_manifest.py \
 Generation targets linux/amd64 with cgo disabled and requires exactly 200
 packages with ordinary Go test files. It excludes main packages, assembly,
 cgo, integration/example trees, and testdata.
+
+## Manual benchmarks
+
+Open [LLGo manual benchmarks](https://github.com/llgo-test/benchmarks/actions/workflows/llgo-manual-benchmarks.yml)
+and run it from the benchmarks `main` branch. Choose the LLGo branch (`main`
+or `dev`) and suite (`performance`, `compatibility` or `all`). For example,
+to publish both suites at the current LLGo `dev` tip, run
+
+```sh
+gh workflow run llgo-manual-benchmarks.yml -R llgo-test/benchmarks --ref main \
+  -f track=dev -f suite=all
+```
+
+Leave `revision` blank for the branch tip or supply a full lowercase commit
+SHA or an existing release tag. The workflow pins one commit for both suites
+and checks that it belongs to the selected branch. Manual `main` runs use
+the revision's LLVM major from its setup action when available, falling
+back to the pinned LLVM version. Tagged runs update the
+entry for that tag. Untagged runs use the full SHA as the archive key and
+link to the commit on the dashboard. Each suite retains its own history in
+publication order. A successful suite can publish even if the other fails.
 
 ## Release tracks
 

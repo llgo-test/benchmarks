@@ -29,3 +29,19 @@
     link.setAttribute("href", "newgen/" + link.getAttribute("href"));
   });
 })();
+
+// A manual run may have a commit but no release tag.
+function llgoRevision(run, meta = {}) {
+  const repository = String(run.llgoRepository || meta.llgoRepository || "xgo-dev/llgo");
+  const tag = String(run.llgoTag || meta.llgoTag || "");
+  const commit = String(run.llgoCommit || meta.llgoCommit || "");
+  const hasCommit = /^[0-9a-fA-F]{40}$/.test(commit);
+  const label = tag || (hasCommit ? commit.slice(0, 10) : "—");
+  const base = "https://github.com/" + repository;
+  let href = "";
+  if (/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repository)) {
+    if (/^[A-Za-z0-9][A-Za-z0-9._+-]*$/.test(tag) && !tag.includes("..")) href = base + "/releases/tag/" + encodeURIComponent(tag);
+    else if (!tag && hasCommit) href = base + "/commit/" + commit;
+  }
+  return { label, href };
+}

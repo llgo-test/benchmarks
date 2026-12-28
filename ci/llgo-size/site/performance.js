@@ -73,13 +73,6 @@ function performanceSetLink(element, href) {
   element.href = href;
 }
 
-function performanceReleaseLink(run) {
-  const repository = String(run.llgoRepository || "xgo-dev/llgo");
-  const tag = String(run.llgoTag || "");
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || !tag) return "";
-  return "https://github.com/" + repository + "/releases/tag/" + encodeURIComponent(tag);
-}
-
 function performanceRunUrl(meta, path) {
   const version = [meta.id || meta.key, meta.attempt || 1, meta.createdAt || ""].join("-");
   return dataRoot + path + "?v=" + encodeURIComponent(version);
@@ -144,15 +137,14 @@ function performanceRenderTable(document) {
 
 async function performanceRender(meta) {
   performanceDom.status.classList.remove("error");
-  performanceDom.status.textContent = "Loading " + (meta.llgoTag || meta.key) + "…";
+  performanceDom.status.textContent = "Loading " + llgoRevision(meta).label + "…";
   const document = await performanceLoadRun(meta);
   const run = document.run || {};
   const environment = run.benchmarkEnvironment || {};
-  const tag = run.llgoTag || meta.llgoTag || "—";
-  const releaseUrl = performanceSafeUrl(performanceReleaseLink(run));
-  performanceDom.release.innerHTML = releaseUrl
-    ? '<a href="' + performanceEscape(releaseUrl) + '">' + performanceEscape(tag) + "</a>"
-    : performanceEscape(tag);
+  const revision = llgoRevision(run, meta);
+  performanceDom.release.innerHTML = revision.href
+    ? '<a href="' + performanceEscape(revision.href) + '">' + performanceEscape(revision.label) + "</a>"
+    : performanceEscape(revision.label);
   performanceDom.go.textContent = run.goVersion ? "Go " + run.goVersion : "—";
   performanceDom.environment.textContent = [environment.cpu, [environment.goos, environment.goarch].filter(Boolean).join("/")].filter(Boolean).join(" · ") || "—";
   performanceDom.protocol.textContent = (run.repetitions || 10) + " samples per configuration";
@@ -163,7 +155,7 @@ async function performanceRender(meta) {
   performanceSetLink(performanceDom.text, performanceRunUrl(meta, basePath + "benchstat.txt"));
   performanceSetLink(performanceDom.csv, performanceRunUrl(meta, basePath + "benchstat.csv"));
   performanceRenderTable(document);
-  performanceDom.status.textContent = (document.benchmarks || []).length + " benchmarks · " + tag;
+  performanceDom.status.textContent = (document.benchmarks || []).length + " benchmarks · " + revision.label;
 }
 
 async function performanceStart() {
@@ -178,7 +170,7 @@ async function performanceStart() {
       return;
     }
     performanceDom.run.innerHTML = runs.map(function (run) {
-      const label = (run.llgoTag || run.key) + " · " + performanceDate(run.createdAt);
+      const label = llgoRevision(run).label + " · " + performanceDate(run.createdAt);
       return '<option value="' + performanceEscape(run.key) + '">' + performanceEscape(label) + "</option>";
     }).join("");
     performanceDom.run.addEventListener("change", function () {
