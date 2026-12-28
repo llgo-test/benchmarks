@@ -1,0 +1,77 @@
+name: Sync Linux benchmarks to Board
+
+on:
+  # Pages is pushed with GITHUB_TOKEN. Read the published branch even when
+  # an upstream workflow reports a failed benchmark after preserving results.
+  workflow_run:
+    workflows: [LLGo binary size, LLGo binary-size Pages]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/llgo-board-sync.yml
+      - ci/llgo-size/board_data.py
+      - ci/llgo-size/sync_board.py
+  workflow_dispatch:
+    inputs:
+      apply:
+        type: boolean
+        description: Write differences to Board
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'llgo-test/benchmarks' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        contains(fromJSON('["push","repository_dispatch","workflow_dispatch"]'), github.event.workflow_run.event)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: board-linux
+    concurrency:
+      # A replacement pending run always reconciles both tracks from the latest tip.
+      group: board-linux-${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/pages
+          path: pages-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/index.json
+            /data/runs/*/results.json
+            /data/runs/*/build-times.tsv
+            /newgen/data/index.json
+            /newgen/data/runs/*/results.json
+            /newgen/data/runs/*/build-times.tsv
+      - name: Show archive revision
+        run: git -C pages-source rev-parse HEAD
+      - name: Preview changes
+        if: github.event_name == 'workflow_dispatch' && !inputs.apply
+        run: python3 ci/llgo-size/sync_board.py pages-source
+      - name: Publish changes and verify readback
+        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        env:
+          BOARD_LINUX_MAIN_WITHDWARF: ${{ secrets.BOARD_LINUX_MAIN_WITHDWARF }}
+          BOARD_LINUX_MAIN_WITHOUTDWARF: ${{ secrets.BOARD_LINUX_MAIN_WITHOUTDWARF }}
+          BOARD_LINUX_MAIN_WALL: ${{ secrets.BOARD_LINUX_MAIN_WALL }}
+          BOARD_LINUX_MAIN_CPU: ${{ secrets.BOARD_LINUX_MAIN_CPU }}
+          BOARD_LINUX_MAIN_RUNS: ${{ secrets.BOARD_LINUX_MAIN_RUNS }}
+          BOARD_LINUX_DEV_WITHDWARF: ${{ secrets.BOARD_LINUX_DEV_WITHDWARF }}
+          BOARD_LINUX_DEV_WITHOUTDWARF: ${{ secrets.BOARD_LINUX_DEV_WITHOUTDWARF }}
+          BOARD_LINUX_DEV_WALL: ${{ secrets.BOARD_LINUX_DEV_WALL }}
+          BOARD_LINUX_DEV_CPU: ${{ secrets.BOARD_LINUX_DEV_CPU }}
+          BOARD_LINUX_DEV_RUNS: ${{ secrets.BOARD_LINUX_DEV_RUNS }}
+        run: python3 ci/llgo-size/sync_board.py pages-source --apply
