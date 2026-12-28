@@ -4,6 +4,8 @@ const sizeTitle = "Binary size · " + (sizeMeasure === "withDwarf" ? "with DWARF
 
 const state = {
   index: null,
+  source: "Pages",
+  widget: null,
   runs: new Map(),
   trends: null,
   benchmarkNames: [],
@@ -509,19 +511,31 @@ function trendPoint(rows, benchmarkName, config, measure) {
   return count ? { value: sum / count * 100, count, total: rows.length } : null;
 }
 
+// Board and the built-in SVG chart share the same ratios, gaps and coverage.
+function trendData(documents, benchmarkName, measure, title) {
+  const all = benchmarkName === "all";
+  const format = value => all ? value.toFixed(1) + "%" : formatMeasure(value, measure);
+  const series = configs.map((config, index) => {
+    const points = documents.map(doc => trendPoint(doc?.benchmarks || [], benchmarkName, config, measure));
+    return {config, index, points};
+  });
+  const selected = series.filter(item => state.activeConfigs.has(item.config));
+  const caption = all ? title + " · mean of ratios" : title;
+  const unit = all ? "Go = 100%" : (isSizeMeasure(measure) ? "bytes" : "wall time");
+  const total = documents.at(-1)?.benchmarks?.length || 0;
+  const partial = all ? selected.filter(item => (item.points.at(-1)?.count || 0) < total) : [];
+  const coverage = partial.map(item => compactConfigLabels[item.config] + " " + (item.points.at(-1)?.count || 0) + "/" + total);
+  return {all, format, series, selected, caption, unit,
+    coverage: coverage.length ? "Latest coverage · " + coverage.join(" · ") : ""};
+}
+
 function chartBand(documents, metas, benchmarkName, measure, title) {
   const width = 1120;
   const height = 225;
   const margin = { top: 17, right: 18, bottom: 32, left: 75 };
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const selectedConfigs = configs.filter(function (config) { return state.activeConfigs.has(config); });
-  const all = benchmarkName === "all";
-  const format = value => all ? value.toFixed(1) + "%" : formatMeasure(value, measure);
-  const series = selectedConfigs.map(function (config) {
-    const points = documents.map(doc => trendPoint(doc?.benchmarks || [], benchmarkName, config, measure));
-    return { config, points };
-  });
+  const {all, format, selected: series, caption, unit, coverage} = trendData(documents, benchmarkName, measure, title);
   const finite = series.flatMap(item => item.points.filter(Boolean).map(point => point.value));
   if (!finite.length) return '<div class="chart-band"><div class="empty-state">No ' + escapeHtml(title.toLowerCase()) + " data for this benchmark.</div></div>";
   let min = Math.min.apply(null, finite);
@@ -571,19 +585,47 @@ function chartBand(documents, metas, benchmarkName, measure, title) {
       parts.push(commitLinkHtml(metas[index], circle, "history-point-link", commitLinkTitle(metas[index]) + ": " + commitLabel(metas[index])));
     });
   });
-  const caption = all ? title + " · mean of ratios" : title;
-  const unit = all ? "Go = 100%" : (isSizeMeasure(measure) ? "bytes" : "wall time");
-  let coverage = "";
-  if (all) {
-    const total = documents.at(-1)?.benchmarks?.length || 0;
-    const partial = series.filter(item => (item.points.at(-1)?.count || 0) < total);
-    if (partial.length) {
-      const counts = partial.map(item => compactConfigLabels[item.config] + " " + (item.points.at(-1)?.count || 0) + "/" + total);
-      coverage = '<p class="chart-coverage">Latest coverage · ' + escapeHtml(counts.join(" · ")) + '</p>';
-    }
-  }
-  return '<div class="chart-band"><div class="chart-title"><span>' + escapeHtml(caption) + '</span><span>' + unit + '</span></div>' + coverage +
+  const note = coverage ? '<p class="chart-coverage">' + escapeHtml(coverage) + '</p>' : "";
+  return '<div class="chart-band"><div class="chart-title"><span>' + escapeHtml(caption) + '</span><span>' + unit + '</span></div>' + note +
     '<svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="' + escapeHtml(caption + " trend · " + unit) + '">' + parts.join("") + "</svg></div>";
+}
+
+function renderBoardTrend(documents, metas, benchmarkName) {
+  // Reuse the two hosts so Board can disconnect the previous ResizeObservers.
+  if (!dom.boardBands) {
+    dom.boardBands = [document.createElement("div"), document.createElement("div")];
+    for (const band of dom.boardBands) band.className = "chart-band";
+    dom.trendChart.replaceChildren(...dom.boardBands);
+  }
+  const metadata = metas.map(run => {
+    const meta = {Date: dateLabel(run.llgoCommittedAt || run.createdAt)};
+    const href = commitHref(run);
+    if (href) meta[href.includes("/pull/") ? "PR" : "Commit"] = href;
+    if (run.pullRequestTitle) meta.Title = run.pullRequestTitle;
+    return meta;
+  });
+  function draw(host, measure, title) {
+    const chart = trendData(documents, benchmarkName, measure, title);
+    const points = metas.map((run, i) => {
+      const meta = {...metadata[i]};
+      if (chart.all) {
+        const total = documents[i]?.benchmarks?.length || 0;
+        const counts = chart.selected.map(item => item.points[i]?.count || 0);
+        meta.Samples = new Set(counts).size === 1 ? "n=" + counts[0] + "/" + total :
+          chart.selected.map((item, j) => compactConfigLabels[item.config] + " " + counts[j] + "/" + total).join(" · ");
+      }
+      return {x: run.key, y: chart.series.map(item => item.points[i]?.value ?? null), meta};
+    });
+    state.widget.render(host, {
+      title: chart.caption, unit: chart.coverage ? chart.unit + " · " + chart.coverage : chart.unit,
+      series: chart.series.map(item => configLabels[item.config]), points,
+    }, {
+      colors: seriesColors, visible: chart.selected.map(item => item.index), markers: state.selectedKeys.slice(),
+      formatValue: chart.format, formatX: sha => sha.slice(0, 7),
+    });
+  }
+  draw(dom.boardBands[0], sizeMeasure, sizeTitle);
+  draw(dom.boardBands[1], "wall", "Build wall time");
 }
 
 async function renderTrend() {
@@ -593,6 +635,15 @@ async function renderTrend() {
     ? await Promise.all(metas.map(function (meta) { return trends.get(meta.key) || loadRun(meta); }))
     : await Promise.all(metas.map(loadRun));
   const benchmarkName = state.activeBenchmark;
+  if (state.source === "Board" && state.widget) {
+    try {
+      renderBoardTrend(documents, metas, benchmarkName);
+      return;
+    } catch (error) {
+      state.widget = null;
+      console.warn("Cannot render Board widget, using SVG", error);
+    }
+  }
   const legend = configs.filter(function (config) { return state.activeConfigs.has(config); }).map(function (config) {
     return '<span class="history-legend-item"><i style="--series:' + seriesColors[configs.indexOf(config)] + '"></i>' + escapeHtml(configLabels[config]) + "</span>";
   }).join("");
@@ -686,11 +737,32 @@ function attachEvents() {
   wraps.forEach(syncScroll);
 }
 
+async function loadHistory() {
+  if (new URLSearchParams(location.search).get("source") !== "pages") {
+    try {
+      loadBoardWidget(widget => {
+        state.widget = widget;
+        if (state.source === "Board" && state.benchmarkNames.length) renderTrend();
+      });
+      const {index, reports} = await loadLinuxBoard(llgoBranch, sizeMeasure, configs);
+      state.index = index;
+      state.runs = reports;
+      state.trends = reports;
+      state.source = "Board";
+      return;
+    } catch (error) {
+      state.source = "Pages (Board unavailable)";
+      console.warn("Cannot load Linux history from Board, using Pages", error);
+    }
+  }
+  const response = await fetch(dataRoot + "index.json", { cache: "no-store" });
+  if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+  state.index = response.status === 404 ? { runs: [] } : await response.json();
+}
+
 async function main() {
   try {
-    const response = await fetch(dataRoot + "index.json", { cache: "no-store" });
-    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
-    state.index = response.status === 404 ? { runs: [] } : await response.json();
+    await loadHistory();
     const runs = state.index.runs || [];
     if (!runs.length) {
       document.body.dataset.pending = "true";
@@ -707,7 +779,8 @@ async function main() {
     renderConfigFilter();
     attachEvents();
     await refreshAll();
-    dom.status.textContent = "Updated " + dateLabel(state.index.generatedAt || latestRun().createdAt);
+    const when = state.source === "Board" ? "Latest run " : "Updated ";
+    dom.status.textContent = state.source + " · " + when + dateLabel(state.index.generatedAt || latestRun().createdAt);
   } catch (error) {
     dom.status.textContent = error.message;
     dom.status.classList.add("error");

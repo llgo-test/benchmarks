@@ -132,8 +132,8 @@ and durations. The tables and A/B comparisons keep their original units.
 Pull requests that change the
 LLGo pin or benchmark cases run the full matrix without publishing; other
 changes use the lightweight Go-only validation job described below.
-Existing published runs load their retained `build-times.tsv` directly, while
-new `results.json` documents also embed the same timing fields for each cell.
+The Board sync and the Pages fallback both use retained `build-times.tsv`
+files when historical `results.json` documents lack timing fields.
 New documents additionally record runner metadata for the prominent
 environment strip. Commit-to-commit deltas remain hidden until the reader
 enables comparison and selects two commit columns.
@@ -205,6 +205,38 @@ a missing value is never replaced by the original total. Missing DWARF, strip fa
 report while still preserving partial results for publication.
 
 ## Linux history on Board
+
+### Dashboard reads
+
+Both Linux views read [Board](https://board.xgo.dev) anonymously. Each page
+loads `runs`, the selected size variant, `wall` and `cpu` for the selected
+branch in parallel. Each request uses `?limit=0` so pagination, search and
+**All commits** can reach older revisions. **Latest 200** limits the initial
+chart view. A point only appears after its SHA is in the run catalog.
+The dashboard matches columns by `case.configuration` and points by full
+SHA and first-parent position. The tables, rankings, Go comparisons and
+A/B summaries use the same in-memory measurements as the two trends.
+
+The status badge identifies the data source. If a read fails, exceeds eight
+seconds or yields inconsistent data, the entire view uses the selected
+branch's Pages archive. Open `linux.html?source=pages` or
+`linux-dwarf.html?track=dev&source=pages` to bypass Board for one page.
+The **Raw run index** link always opens the archive. A successful Board
+read can lag a new Pages publication until the sync finishes.
+
+The page passes two trends to `Board.render`, one for size and one for wall
+time. Both the widget and the built-in charts use the same **All** ratios
+and single-case measurements. **Samples** shows the valid pairs for the
+selected revision. **Latest coverage** flags incomplete modes at the tip.
+Hover or use the arrow keys to inspect a revision. Click a point to hold
+its details while moving to the PR link.
+Select two dates under **Compare commits** to mark A and B on both charts.
+If the widget fails to load or render, the built-in SVG charts use the same
+Board data. The widget's integrity hash in `site/linux-board.js` pins the
+reviewed v0.2.0 script. Review future widget changes and update the hash
+when adopting a new version.
+
+### Synchronization
 
 The [Board sync workflow](../../.github/workflows/llgo-board-sync.yml) mirrors
 the latest published `pages` archive after the binary-size and site refresh
