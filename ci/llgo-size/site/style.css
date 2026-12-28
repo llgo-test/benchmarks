@@ -48,6 +48,8 @@ h2 { margin-bottom: 0; font-size: 19px; letter-spacing: -.02em; }
 .status { display: inline-flex; align-items: center; gap: 6px; flex: none; margin: 0; padding: 6px 10px; border: 1px solid #d6e1fb; border-radius: 999px; background: var(--accent-soft); color: #24469f; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
 .status.error { background: #fff0f0; color: var(--bad); }
+[data-linux-measure] .status { flex-shrink: 1; white-space: normal; }
+[data-linux-measure] .status::before { flex: none; }
 
 .environment-bar, .commit-toolbar, .performance-toolbar, .card, .compare-hint, .comparison-strip { border: 1px solid var(--line); background: var(--panel); box-shadow: 0 6px 22px rgba(19, 42, 79, .04); }
 .environment-bar { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr 1fr; margin-bottom: 11px; border-color: #b9cbea; border-radius: 12px; overflow: hidden; }

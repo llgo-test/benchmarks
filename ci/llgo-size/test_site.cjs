@@ -99,17 +99,18 @@ test('Linux trends precede the commit controls and both comparison tables', () =
   }
 });
 
-async function loadView(file, search, {missing = false, history} = {}) {
+async function loadView(file, search, {missing = false, history, board, widget, trendsResponse} = {}) {
   const html = readSite(file);
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
   assert.equal(scripts[0], 'track.js');
-  const elements = new Map(), requests = [], switches = [];
+  const elements = new Map(), requests = [], switches = [], external = [];
   function element(href) {
     return {
       href, value: '200', style: {}, classList: { add() {}, remove() {}, toggle() {} },
       getAttribute(key) { return this[key]; }, setAttribute(key, value) { this[key] = value; },
       removeAttribute(key) { delete this[key]; }, addEventListener() {},
       append(link) { switches.push(link); },
+      replaceChildren(...children) { this.children = children; },
     };
   }
   const links = [...html.matchAll(/href="([^"]+\.html)"/g)].map(match => element(match[1]));
@@ -124,6 +125,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
     wasmTarget: html.match(/data-wasm-target="([^"]+)"/)?.[1],
   };
   const document = {
+    head: {append(script) { external.push(script); if (widget) script.onload(); }},
     title: file, body: { dataset }, createElement: () => element(), querySelectorAll: () => [raw],
     querySelector(selector) {
       if (selector === '.site-nav') return nav;
@@ -137,10 +139,17 @@ async function loadView(file, search, {missing = false, history} = {}) {
   const runs = Object.keys(documents).map(key => ({...documents[key].run, key, path: 'runs/' + key + '/results.json'}));
   const context = vm.createContext({
     document, location: {search, hash: ''}, URLSearchParams,
-    async fetch(url) {
+    window: {Board: widget}, AbortController, setTimeout, clearTimeout,
+    async fetch(url, options) {
       requests.push(url);
+      if (url.startsWith('https://')) {
+        const data = board?.[new URL(url).pathname.split('.').pop()];
+        if (!data || options.credentials !== 'omit') return {ok: false, status: 503};
+        return {ok: true, json: async () => data};
+      }
       if (missing) return {status: 404, ok: false};
       if (url.includes('trends.json?')) {
+        if (trendsResponse) return trendsResponse;
         return {ok: true, json: async () => ({runs: runs.map(({key}) => ({key, benchmarks: documents[key].benchmarks}))})};
       }
       const run = runs.find(meta => url.includes(meta.path));
@@ -149,7 +158,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
   });
   const evaluate = code => vm.runInContext(code, context);
   for (const script of scripts) await evaluate(readSite(script));
-  return {elements, requests, switches, links, raw, dataset, evaluate};
+  return {elements, requests, switches, links, raw, dataset, evaluate, external};
 }
 
 test('Linux All averages valid Go ratios per mode and per metric, leaving gaps', () => {
@@ -186,11 +195,11 @@ test('both Linux pages default to All on main and dev and keep single cases abso
   ]}};
   for (const file of ['linux.html', 'linux-dwarf.html']) {
     for (const search of ['', '?track=dev']) {
-      const p = await loadView(file, search, {history});
+      const p = await loadView(file, search + (search ? '&' : '?') + 'source=pages', {history});
       assert.equal(p.evaluate('state.activeBenchmark'), 'all');
       assert.match(p.elements.get('#benchmark-select').innerHTML, /^<option value="all" selected>All<\/option>/);
       const chart = p.elements.get('#trend-chart');
-      assert.match(p.elements.get('#status').textContent, /^Updated/);
+      assert.match(p.elements.get('#status').textContent, /^Pages · Updated/);
       assert.equal((chart.innerHTML.match(/>Go = 100%</g) || []).length, 2);
       assert.match(chart.innerHTML, /100\.0% of Go \(n=2\/2\)/);
       assert.match(chart.innerHTML, file === 'linux.html' ? /125\.0% of Go/ : /175\.0% of Go/);
@@ -209,10 +218,12 @@ test('both Linux pages default to All on main and dev and keep single cases abso
 const views = ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo.html',
   'linux.html', 'linux-dwarf.html', 'performance.html', 'compatibility.html'];
 
-test('all views keep navigation, raw files, run requests and trends on the selected track', async () => {
+test('archive views keep navigation, raw files, run requests and trends on the selected track', async () => {
   for (const file of views) {
     for (const query of ['', '?track=dev']) {
-      const p = await loadView(file, query);
+      const archive = file.startsWith('linux') ? (query ? '&' : '?') + 'source=pages' : '';
+      const p = await loadView(file, query + archive);
+      assert.equal(p.external.length, 0);
       const root = query ? 'newgen/data/' : 'data/';
       const branch = query ? 'dev' : 'main';
       assert.deepEqual(p.switches.map(link => link.textContent), ['main', 'dev']);
@@ -298,7 +309,7 @@ for (const suite of ['performance', 'compatibility']) {
 
 test('branch search follows LLGo even when the workflow ran on benchmarks main', async () => {
   for (const [file, state, filter] of [['index.html', 'wasmState', 'wasmFilteredRuns'], ['linux.html', 'state', 'filteredRuns']]) {
-    const p = await loadView(file, '?track=dev');
+    const p = await loadView(file, '?track=dev&source=pages');
     p.evaluate(state + '.index.runs[0].ref = "main"');
     for (const [query, count] of [['dev', 1], ['main', 0]]) {
       p.evaluate(state + '.query = "' + query + '"');
@@ -309,7 +320,7 @@ test('branch search follows LLGo even when the workflow ran on benchmarks main',
 
 test('missing dev indexes show a pending view without reading main data', async () => {
   for (const file of views) {
-    const p = await loadView(file, '?track=dev', {missing: true});
+    const p = await loadView(file, '?track=dev&source=pages', {missing: true});
     assert.deepEqual(p.requests, [p.raw.href]);
     assert.equal(p.dataset.pending, 'true');
   }
@@ -378,4 +389,177 @@ test('All shows partial application coverage without relying on hover', async ()
   assert.match(note, /small &lt;demo&gt;, other/);
   assert.equal(p.evaluate('wasmCoverageNote([])'), '');
   assert.equal(p.evaluate('wasmState.activeApplication = "small"; wasmCoverageNote(historyData)'), '');
+});
+
+function boardHistory(track) {
+  const configs = track === 'dev' ? ['Go', 'LLGoNoLTO', 'LLGoFullLTO'] :
+    ['Go', 'LLGoNoLTO', 'LLGoDeadcodeDrop', 'LLGoFullLTONoGlobalDCE', 'LLGoFullLTOGlobalDCE', 'LLGoFullLTOGlobalDCEPlugin'];
+  const id = 'llgo.' + track + '.linux.';
+  const catalog = ['a', 'b'].map((letter, i) => {
+    const x = letter.repeat(40), order = 10 + i * 3;
+    const run = {
+      key: x, llgoCommit: x, llgoMainIndex: order, llgoTrack: track === 'dev' ? track : undefined,
+      pullRequestUrl: 'https://github.com/xgo-dev/llgo/pull/' + (10 + i),
+    };
+    return {x, order, y: [1], meta: {run, names: ['Example'], paired: i === 1}};
+  });
+  const result = {runs: {id: id + 'runs', unit: 'rows', series: ['Benchmarks'], points: catalog}};
+  for (const [metric, scale] of Object.entries({withdwarf: 100, withoutdwarf: 50, wall: 1e9, cpu: 2e9})) {
+    const points = catalog.map(({x, order}, i) => ({
+      x, order, y: configs.map((_, j) => metric === 'withoutdwarf' && !i ? null : (i + j + 1) * scale),
+    }));
+    const series = configs.map(mode => 'Example.' + mode);
+    if (metric === 'wall') {
+      series.reverse();
+      for (const point of points.reverse()) point.y.reverse();
+    }
+    result[metric] = {id: id + metric, series, unit: scale >= 1e9 ? 'ns' : 'B', points};
+  }
+  return result;
+}
+
+test('Linux uses only four anonymous Board reads and shares them across widgets, matrices and A/B', async () => {
+  for (const track of ['main', 'dev']) {
+    for (const [file, metric] of [['linux.html', 'withoutdwarf'], ['linux-dwarf.html', 'withdwarf']]) {
+      const charts = [];
+      const widget = {render(host, data, options) { charts.push({host, data, options}); }};
+      const search = track === 'main' ? '' : '?track=dev';
+      const p = await loadView(file, search, {board: boardHistory(track), widget});
+      assert.match(p.elements.get('#status').textContent, /^Board ·/);
+      assert.equal(p.external.length, 1);
+      assert.equal(p.external[0].src, 'https://board.xgo.dev/widget.js');
+      assert.equal(p.external[0].crossOrigin, 'anonymous');
+      assert.match(p.external[0].integrity, /^sha384-/);
+      assert.deepEqual(p.requests, ['runs', metric, 'wall', 'cpu'].map(suffix =>
+        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.linux.' + suffix + '?limit=0'));
+      assert.equal(charts.length, 2);
+      assert.equal(charts[0].data.series.length, track === 'dev' ? 3 : 6);
+      assert.equal(p.evaluate('state.activeBenchmark'), 'all');
+      assert.match(p.elements.get('#benchmark-select').innerHTML, /^<option value="all" selected>All<\/option>/);
+      for (const chart of charts) {
+        assert.equal(chart.data.unit, 'Go = 100%');
+        assert.match(chart.data.title, /mean of ratios/);
+        assert.equal(chart.options.formatValue(chart.data.points[1].y[1]), '150.0%');
+        assert.equal(chart.data.points[1].meta.Samples, 'n=1/1');
+      }
+      assert.deepEqual(Array.from(charts[0].data.points, point => point.y[0]),
+        metric === 'withdwarf' ? [100, 100] : [null, 100]);
+      assert.deepEqual(Array.from(charts[1].data.points, point => point.y[0]), [100, 100]);
+      assert.equal(charts[0].data.points[1].meta.PR, 'https://github.com/xgo-dev/llgo/pull/11');
+      assert.match(p.elements.get('#size-grid').innerHTML, /rank-best.*#1<.*Go reference/);
+      assert.match(p.elements.get('#time-grid').innerHTML, /2\.00s.*CPU 4\.00s/);
+      await p.evaluate(`state.comparisonMode = true; state.activeConfigs.delete("Go");
+        state.selectedKeys = ["a".repeat(40), "b".repeat(40)]; refreshAll()`);
+      assert.equal(p.elements.get('#compare-size').textContent === '—', metric === 'withoutdwarf');
+      assert.match(p.elements.get('#time-grid').innerHTML, /Δ A \+100\.0%/);
+      assert.equal(charts[2].host, charts[0].host);
+      assert.deepEqual(Array.from(charts[2].options.markers), ['a'.repeat(40), 'b'.repeat(40)]);
+      assert.equal(charts[2].options.visible[0], 1);
+      assert.equal(charts[2].data.points[1].y[1], 150);
+      await p.evaluate("state.activeBenchmark = 'Example'; renderTrend()");
+      assert.deepEqual(Array.from(charts[4].data.points, point => point.y[0]),
+        metric === 'withdwarf' ? [100, 200] : [null, 100]);
+      assert.deepEqual(Array.from(charts[5].data.points, point => point.y[0]), [1e9, 2e9]);
+      assert.equal(charts[4].data.points[1].meta.Samples, undefined);
+      assert.equal(charts[5].options.formatValue(2e9), '2.00s');
+      assert.equal(p.requests.length, 4);
+    }
+  }
+});
+
+test('Board All weights cases equally and reports separate size and time coverage for visible modes', async () => {
+  const board = boardHistory('dev');
+  for (const point of board.runs.points) {
+    point.meta.names.push('Large');
+    point.y = [2];
+  }
+  for (const metric of ['withoutdwarf', 'wall', 'cpu']) {
+    const data = board[metric];
+    data.series.push(...data.series.map(label => label.replace('Example.', 'Large.')));
+    for (const point of data.points) point.y.push(null, null, null);
+  }
+  board.withoutdwarf.points[1].y = [100, 200, null, 900, 450, 1800];
+  board.wall.points[0].y = [null, 3e9, 1e9, null, 9e9, 9e9]; // Reversed columns.
+  const charts = [];
+  const widget = {render(host, data) { charts.push(data); }};
+  const p = await loadView('linux.html', '?track=dev', {board, widget});
+  assert.deepEqual(Array.from(charts[0].points[1].y), [100, 125, 200]);
+  assert.deepEqual(Array.from(charts[1].points[1].y), [100, 200, null]);
+  assert.equal(charts[0].points[1].meta.Samples, 'Go 2/2 · No LTO 2/2 · Full LTO 1/2');
+  assert.match(charts[0].unit, /Latest coverage · Full LTO 1\/2/);
+  assert.match(charts[1].unit, /Latest coverage · Full LTO 0\/2/);
+  await p.evaluate("state.activeConfigs.delete('LLGoFullLTO'); renderTrend()");
+  assert.equal(charts[2].points[1].meta.Samples, 'n=2/2');
+  assert.equal(charts[2].unit, 'Go = 100%');
+});
+
+test('new metric points wait for the catalog and a late widget reuses the loaded history', async () => {
+  const board = boardHistory('main');
+  board.runs.points.pop();
+  const p = await loadView('linux-dwarf.html', '', {board});
+  assert.equal(p.elements.get('#commit-count').textContent, '1 commit · page 1/1');
+  assert.match(p.elements.get('#trend-chart').innerHTML, /history-point-link/);
+  const drawn = p.evaluate(`new Promise(resolve => {
+    window.Board = {render(host, data) { resolve(data.points.map(point => point.x)); }};
+  })`);
+  p.external[0].onload();
+  assert.deepEqual(Array.from(await drawn), ['a'.repeat(40)]);
+  assert.equal(p.requests.length, 4);
+});
+
+test('incomplete or inconsistent Board data falls back as a whole to the selected Pages archive', async () => {
+  for (const breakData of [
+    b => delete b.cpu,
+    b => b.runs.points = [],
+    b => b.runs.points[1].meta.run.llgoTrack = 'main',
+    b => b.wall.points.pop(),
+    b => b.wall.points[1].order++,
+    b => b.cpu.points[1].y.pop(),
+    b => b.cpu.points[0].y[0] = '0',
+    b => b.withoutdwarf.series[0] = 'Example.Unknown',
+  ]) {
+    const board = boardHistory('dev');
+    breakData(board);
+    const p = await loadView('linux.html', '?track=dev', {board});
+    assert.match(p.elements.get('#status').textContent, /Pages \(Board unavailable\)/);
+    assert.ok(p.requests.slice(4).every(url => url.startsWith('newgen/data/')));
+    assert.equal(p.evaluate('latestRun().key'), 'abc');
+    assert.match(p.elements.get('#trend-chart').innerHTML, /chart-band/);
+  }
+});
+
+test('a missing or broken widget keeps Board values and native charts, including historical dev links', async () => {
+  for (const widget of [undefined, {render() { throw new Error('widget error'); }}]) {
+    const p = await loadView('linux.html', '?track=newgen', {board: boardHistory('dev'), widget});
+    assert.match(p.elements.get('#status').textContent, /^Board ·/);
+    assert.ok(p.requests.every(url => url.includes('/llgo.dev.linux.')));
+    assert.match(p.elements.get('#trend-chart').innerHTML, /history-point-link/);
+    assert.match(p.elements.get('#size-grid').innerHTML, /100 B/);
+  }
+});
+
+test('a broken Pages trend file still plots the visible commits without a request per historical run', async () => {
+  const history = Object.fromEntries(Array.from({length: 25}, (_, i) => ['sha' + i, {
+    benchmarks: [{name: 'Example', sizes: {withoutDwarf: {Go: 100 + i}}, buildTimes: {Go: {wallNs: 1000 + i}}}],
+  }]));
+  for (const trendsResponse of [
+    {ok: false, status: 404},
+    {ok: true, json: async () => { throw new SyntaxError('truncated response'); }},
+  ]) {
+    const p = await loadView('linux.html', '', {history, trendsResponse});
+    assert.match(p.elements.get('#status').textContent, /Pages \(Board unavailable\)/);
+    // An index without benchmark names reads the first report to discover them.
+    const trendRequest = p.requests.findIndex(url => url.includes('trends.json'));
+    assert.ok(trendRequest >= 0 && trendRequest < p.requests.findIndex(url => url.includes('sha1/results.json')));
+    assert.equal(p.requests.filter(url => url.includes('results.json')).length, 8);
+    assert.equal(p.elements.get('#history-range').disabled, true);
+    const chart = p.elements.get('#trend-chart').innerHTML;
+    assert.match(chart, /only the current table page/);
+    assert.equal((chart.match(/class="history-point"/g) || []).length, 16);
+    assert.match(p.elements.get('#size-grid').innerHTML, /100 B/);
+    await p.evaluate('state.page = 2; refreshAll()');
+    assert.match(p.elements.get('#trend-chart').innerHTML, /100\.0% of Go/);
+    await p.evaluate("state.activeBenchmark = 'Example'; renderTrend()");
+    assert.match(p.elements.get('#trend-chart').innerHTML, /108 B/);
+  }
 });

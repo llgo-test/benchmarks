@@ -93,6 +93,7 @@ class NewGenTest(unittest.TestCase):
         self.assertEqual(legacy.read_text(), "legacy fixture")
         self.assertFalse((pages / "data/index.json").exists())
         self.assertTrue((pages / "track.js").is_file())
+        self.assertTrue((pages / "linux-board.js").is_file())
         data = pages / "newgen/data"
         for path in ["index.json", "wasm/index.json"]:
             [entry] = json.loads((data / path).read_text())["runs"]
