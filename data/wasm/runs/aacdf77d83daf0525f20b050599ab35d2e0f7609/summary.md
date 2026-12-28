@@ -46,118 +46,6 @@ Failed builds are shown as — and excluded from comparisons; logs are included 
 | word-count | wasip1/wasm | 1.26.2 | - | - | word-count |
 | word-count-js | js/wasm | 1.26.2 | - | - | word-count |
 
-## wasip1/wasm binary size (vs. Go)
-
-| LLGo mode | Geometric mean / baseline | Valid samples |
-| --- | ---: | ---: |
-| LLGo · no LTO | 0.275x | 11 |
-| LLGo · deadcode drop | 0.275x | 11 |
-| LLGo · full LTO (GlobalDCE off) | 0.407x | 11 |
-| LLGo · full LTO + GlobalDCE | 0.300x | 11 |
-
-| Application | Go bytes | LLGo mode | LLGo bytes | vs. Go |
-| --- | ---: | --- | ---: | ---: |
-| `base64` | 2275731 | LLGo · no LTO | 485448 | -78.7% |
-| `base64` | 2275731 | LLGo · deadcode drop | 485448 | -78.7% |
-| `base64` | 2275731 | LLGo · full LTO (GlobalDCE off) | 722606 | -68.2% |
-| `base64` | 2275731 | LLGo · full LTO + GlobalDCE | 511167 | -77.5% |
-| `checksum` | 2264417 | LLGo · no LTO | 474866 | -79.0% |
-| `checksum` | 2264417 | LLGo · deadcode drop | 474866 | -79.0% |
-| `checksum` | 2264417 | LLGo · full LTO (GlobalDCE off) | 708745 | -68.7% |
-| `checksum` | 2264417 | LLGo · full LTO + GlobalDCE | 494929 | -78.1% |
-| `conv-wasi` | 2608089 | LLGo · no LTO | 795219 | -69.5% |
-| `conv-wasi` | 2608089 | LLGo · deadcode drop | 795219 | -69.5% |
-| `conv-wasi` | 2608089 | LLGo · full LTO (GlobalDCE off) | 1375009 | -47.3% |
-| `conv-wasi` | 2608089 | LLGo · full LTO + GlobalDCE | 887482 | -66.0% |
-| `fibonacci` | 2230899 | LLGo · no LTO | 410603 | -81.6% |
-| `fibonacci` | 2230899 | LLGo · deadcode drop | 410603 | -81.6% |
-| `fibonacci` | 2230899 | LLGo · full LTO (GlobalDCE off) | 419347 | -81.2% |
-| `fibonacci` | 2230899 | LLGo · full LTO + GlobalDCE | 379138 | -83.0% |
-| `glob` | 2257634 | LLGo · no LTO | 462869 | -79.5% |
-| `glob` | 2257634 | LLGo · deadcode drop | 462869 | -79.5% |
-| `glob` | 2257634 | LLGo · full LTO (GlobalDCE off) | 817794 | -63.8% |
-| `glob` | 2257634 | LLGo · full LTO + GlobalDCE | 577559 | -74.4% |
-| `grep` | 2848917 | LLGo · no LTO | 797309 | -72.0% |
-| `grep` | 2848917 | LLGo · deadcode drop | 797309 | -72.0% |
-| `grep` | 2848917 | LLGo · full LTO (GlobalDCE off) | 1121656 | -60.6% |
-| `grep` | 2848917 | LLGo · full LTO + GlobalDCE | 822071 | -71.1% |
-| `json-wasi` | 3314587 | LLGo · no LTO | 1314439 | -60.3% |
-| `json-wasi` | 3314587 | LLGo · deadcode drop | 1314439 | -60.3% |
-| `json-wasi` | 3314587 | LLGo · full LTO (GlobalDCE off) | 2213672 | -33.2% |
-| `json-wasi` | 3314587 | LLGo · full LTO + GlobalDCE | 1504178 | -54.6% |
-| `llimport` | 8423078 | LLGo · no LTO | 5987024 | -28.9% |
-| `llimport` | 8423078 | LLGo · deadcode drop | 5987024 | -28.9% |
-| `llimport` | 8423078 | LLGo · full LTO (GlobalDCE off) | 6016475 | -28.6% |
-| `llimport` | 8423078 | LLGo · full LTO + GlobalDCE | 5763969 | -31.6% |
-| `path-report` | 2381190 | LLGo · no LTO | 568888 | -76.1% |
-| `path-report` | 2381190 | LLGo · deadcode drop | 568888 | -76.1% |
-| `path-report` | 2381190 | LLGo · full LTO (GlobalDCE off) | 917117 | -61.5% |
-| `path-report` | 2381190 | LLGo · full LTO + GlobalDCE | 676870 | -71.6% |
-| `sha-wasi` | 2780972 | LLGo · no LTO | 953650 | -65.7% |
-| `sha-wasi` | 2780972 | LLGo · deadcode drop | 953650 | -65.7% |
-| `sha-wasi` | 2780972 | LLGo · full LTO (GlobalDCE off) | 1558894 | -43.9% |
-| `sha-wasi` | 2780972 | LLGo · full LTO + GlobalDCE | 1054940 | -62.1% |
-| `word-count` | 2253620 | LLGo · no LTO | 460614 | -79.6% |
-| `word-count` | 2253620 | LLGo · deadcode drop | 460614 | -79.6% |
-| `word-count` | 2253620 | LLGo · full LTO (GlobalDCE off) | 791015 | -64.9% |
-| `word-count` | 2253620 | LLGo · full LTO + GlobalDCE | 567264 | -74.8% |
-
-## wasip1/wasm binary size (vs. TinyGo)
-
-| LLGo mode | Geometric mean / baseline | Valid samples |
-| --- | ---: | ---: |
-| LLGo · no LTO | 4.265x | 10 |
-| LLGo · deadcode drop | 4.265x | 10 |
-| LLGo · full LTO (GlobalDCE off) | 6.561x | 10 |
-| LLGo · full LTO + GlobalDCE | 4.710x | 10 |
-
-| Application | TinyGo bytes | LLGo mode | LLGo bytes | vs. TinyGo |
-| --- | ---: | --- | ---: | ---: |
-| `base64` | 96760 | LLGo · no LTO | 485448 | +401.7% |
-| `base64` | 96760 | LLGo · deadcode drop | 485448 | +401.7% |
-| `base64` | 96760 | LLGo · full LTO (GlobalDCE off) | 722606 | +646.8% |
-| `base64` | 96760 | LLGo · full LTO + GlobalDCE | 511167 | +428.3% |
-| `checksum` | 92685 | LLGo · no LTO | 474866 | +412.3% |
-| `checksum` | 92685 | LLGo · deadcode drop | 474866 | +412.3% |
-| `checksum` | 92685 | LLGo · full LTO (GlobalDCE off) | 708745 | +664.7% |
-| `checksum` | 92685 | LLGo · full LTO + GlobalDCE | 494929 | +434.0% |
-| `conv-wasi` | 201149 | LLGo · no LTO | 795219 | +295.3% |
-| `conv-wasi` | 201149 | LLGo · deadcode drop | 795219 | +295.3% |
-| `conv-wasi` | 201149 | LLGo · full LTO (GlobalDCE off) | 1375009 | +583.6% |
-| `conv-wasi` | 201149 | LLGo · full LTO + GlobalDCE | 887482 | +341.2% |
-| `fibonacci` | 62386 | LLGo · no LTO | 410603 | +558.2% |
-| `fibonacci` | 62386 | LLGo · deadcode drop | 410603 | +558.2% |
-| `fibonacci` | 62386 | LLGo · full LTO (GlobalDCE off) | 419347 | +572.2% |
-| `fibonacci` | 62386 | LLGo · full LTO + GlobalDCE | 379138 | +507.7% |
-| `glob` | 93153 | LLGo · no LTO | 462869 | +396.9% |
-| `glob` | 93153 | LLGo · deadcode drop | 462869 | +396.9% |
-| `glob` | 93153 | LLGo · full LTO (GlobalDCE off) | 817794 | +777.9% |
-| `glob` | 93153 | LLGo · full LTO + GlobalDCE | 577559 | +520.0% |
-| `grep` | 303772 | LLGo · no LTO | 797309 | +162.5% |
-| `grep` | 303772 | LLGo · deadcode drop | 797309 | +162.5% |
-| `grep` | 303772 | LLGo · full LTO (GlobalDCE off) | 1121656 | +269.2% |
-| `grep` | 303772 | LLGo · full LTO + GlobalDCE | 822071 | +170.6% |
-| `json-wasi` | 493590 | LLGo · no LTO | 1314439 | +166.3% |
-| `json-wasi` | 493590 | LLGo · deadcode drop | 1314439 | +166.3% |
-| `json-wasi` | 493590 | LLGo · full LTO (GlobalDCE off) | 2213672 | +348.5% |
-| `json-wasi` | 493590 | LLGo · full LTO + GlobalDCE | 1504178 | +204.7% |
-| `llimport` | — | LLGo · no LTO | 5987024 | — |
-| `llimport` | — | LLGo · deadcode drop | 5987024 | — |
-| `llimport` | — | LLGo · full LTO (GlobalDCE off) | 6016475 | — |
-| `llimport` | — | LLGo · full LTO + GlobalDCE | 5763969 | — |
-| `path-report` | 116889 | LLGo · no LTO | 568888 | +386.7% |
-| `path-report` | 116889 | LLGo · deadcode drop | 568888 | +386.7% |
-| `path-report` | 116889 | LLGo · full LTO (GlobalDCE off) | 917117 | +684.6% |
-| `path-report` | 116889 | LLGo · full LTO + GlobalDCE | 676870 | +479.1% |
-| `sha-wasi` | 287449 | LLGo · no LTO | 953650 | +231.8% |
-| `sha-wasi` | 287449 | LLGo · deadcode drop | 953650 | +231.8% |
-| `sha-wasi` | 287449 | LLGo · full LTO (GlobalDCE off) | 1558894 | +442.3% |
-| `sha-wasi` | 287449 | LLGo · full LTO + GlobalDCE | 1054940 | +267.0% |
-| `word-count` | 86834 | LLGo · no LTO | 460614 | +430.5% |
-| `word-count` | 86834 | LLGo · deadcode drop | 460614 | +430.5% |
-| `word-count` | 86834 | LLGo · full LTO (GlobalDCE off) | 791015 | +811.0% |
-| `word-count` | 86834 | LLGo · full LTO + GlobalDCE | 567264 | +553.3% |
-
 ## js/wasm binary size (vs. Go)
 
 | LLGo mode | Geometric mean / baseline | Valid samples |
@@ -269,3 +157,115 @@ Failed builds are shown as — and excluded from comparisons; logs are included 
 | `word-count` | 164053 | LLGo · deadcode drop | 1000506 | +509.9% |
 | `word-count` | 164053 | LLGo · full LTO (GlobalDCE off) | 1539079 | +838.2% |
 | `word-count` | 164053 | LLGo · full LTO + GlobalDCE | 1010622 | +516.0% |
+
+## wasip1/wasm binary size (vs. Go)
+
+| LLGo mode | Geometric mean / baseline | Valid samples |
+| --- | ---: | ---: |
+| LLGo · no LTO | 0.275x | 11 |
+| LLGo · deadcode drop | 0.275x | 11 |
+| LLGo · full LTO (GlobalDCE off) | 0.407x | 11 |
+| LLGo · full LTO + GlobalDCE | 0.300x | 11 |
+
+| Application | Go bytes | LLGo mode | LLGo bytes | vs. Go |
+| --- | ---: | --- | ---: | ---: |
+| `base64` | 2275731 | LLGo · no LTO | 485448 | -78.7% |
+| `base64` | 2275731 | LLGo · deadcode drop | 485448 | -78.7% |
+| `base64` | 2275731 | LLGo · full LTO (GlobalDCE off) | 722606 | -68.2% |
+| `base64` | 2275731 | LLGo · full LTO + GlobalDCE | 511167 | -77.5% |
+| `checksum` | 2264417 | LLGo · no LTO | 474866 | -79.0% |
+| `checksum` | 2264417 | LLGo · deadcode drop | 474866 | -79.0% |
+| `checksum` | 2264417 | LLGo · full LTO (GlobalDCE off) | 708745 | -68.7% |
+| `checksum` | 2264417 | LLGo · full LTO + GlobalDCE | 494929 | -78.1% |
+| `conv-wasi` | 2608089 | LLGo · no LTO | 795219 | -69.5% |
+| `conv-wasi` | 2608089 | LLGo · deadcode drop | 795219 | -69.5% |
+| `conv-wasi` | 2608089 | LLGo · full LTO (GlobalDCE off) | 1375009 | -47.3% |
+| `conv-wasi` | 2608089 | LLGo · full LTO + GlobalDCE | 887482 | -66.0% |
+| `fibonacci` | 2230899 | LLGo · no LTO | 410603 | -81.6% |
+| `fibonacci` | 2230899 | LLGo · deadcode drop | 410603 | -81.6% |
+| `fibonacci` | 2230899 | LLGo · full LTO (GlobalDCE off) | 419347 | -81.2% |
+| `fibonacci` | 2230899 | LLGo · full LTO + GlobalDCE | 379138 | -83.0% |
+| `glob` | 2257634 | LLGo · no LTO | 462869 | -79.5% |
+| `glob` | 2257634 | LLGo · deadcode drop | 462869 | -79.5% |
+| `glob` | 2257634 | LLGo · full LTO (GlobalDCE off) | 817794 | -63.8% |
+| `glob` | 2257634 | LLGo · full LTO + GlobalDCE | 577559 | -74.4% |
+| `grep` | 2848917 | LLGo · no LTO | 797309 | -72.0% |
+| `grep` | 2848917 | LLGo · deadcode drop | 797309 | -72.0% |
+| `grep` | 2848917 | LLGo · full LTO (GlobalDCE off) | 1121656 | -60.6% |
+| `grep` | 2848917 | LLGo · full LTO + GlobalDCE | 822071 | -71.1% |
+| `json-wasi` | 3314587 | LLGo · no LTO | 1314439 | -60.3% |
+| `json-wasi` | 3314587 | LLGo · deadcode drop | 1314439 | -60.3% |
+| `json-wasi` | 3314587 | LLGo · full LTO (GlobalDCE off) | 2213672 | -33.2% |
+| `json-wasi` | 3314587 | LLGo · full LTO + GlobalDCE | 1504178 | -54.6% |
+| `llimport` | 8423078 | LLGo · no LTO | 5987024 | -28.9% |
+| `llimport` | 8423078 | LLGo · deadcode drop | 5987024 | -28.9% |
+| `llimport` | 8423078 | LLGo · full LTO (GlobalDCE off) | 6016475 | -28.6% |
+| `llimport` | 8423078 | LLGo · full LTO + GlobalDCE | 5763969 | -31.6% |
+| `path-report` | 2381190 | LLGo · no LTO | 568888 | -76.1% |
+| `path-report` | 2381190 | LLGo · deadcode drop | 568888 | -76.1% |
+| `path-report` | 2381190 | LLGo · full LTO (GlobalDCE off) | 917117 | -61.5% |
+| `path-report` | 2381190 | LLGo · full LTO + GlobalDCE | 676870 | -71.6% |
+| `sha-wasi` | 2780972 | LLGo · no LTO | 953650 | -65.7% |
+| `sha-wasi` | 2780972 | LLGo · deadcode drop | 953650 | -65.7% |
+| `sha-wasi` | 2780972 | LLGo · full LTO (GlobalDCE off) | 1558894 | -43.9% |
+| `sha-wasi` | 2780972 | LLGo · full LTO + GlobalDCE | 1054940 | -62.1% |
+| `word-count` | 2253620 | LLGo · no LTO | 460614 | -79.6% |
+| `word-count` | 2253620 | LLGo · deadcode drop | 460614 | -79.6% |
+| `word-count` | 2253620 | LLGo · full LTO (GlobalDCE off) | 791015 | -64.9% |
+| `word-count` | 2253620 | LLGo · full LTO + GlobalDCE | 567264 | -74.8% |
+
+## wasip1/wasm binary size (vs. TinyGo)
+
+| LLGo mode | Geometric mean / baseline | Valid samples |
+| --- | ---: | ---: |
+| LLGo · no LTO | 4.265x | 10 |
+| LLGo · deadcode drop | 4.265x | 10 |
+| LLGo · full LTO (GlobalDCE off) | 6.561x | 10 |
+| LLGo · full LTO + GlobalDCE | 4.710x | 10 |
+
+| Application | TinyGo bytes | LLGo mode | LLGo bytes | vs. TinyGo |
+| --- | ---: | --- | ---: | ---: |
+| `base64` | 96760 | LLGo · no LTO | 485448 | +401.7% |
+| `base64` | 96760 | LLGo · deadcode drop | 485448 | +401.7% |
+| `base64` | 96760 | LLGo · full LTO (GlobalDCE off) | 722606 | +646.8% |
+| `base64` | 96760 | LLGo · full LTO + GlobalDCE | 511167 | +428.3% |
+| `checksum` | 92685 | LLGo · no LTO | 474866 | +412.3% |
+| `checksum` | 92685 | LLGo · deadcode drop | 474866 | +412.3% |
+| `checksum` | 92685 | LLGo · full LTO (GlobalDCE off) | 708745 | +664.7% |
+| `checksum` | 92685 | LLGo · full LTO + GlobalDCE | 494929 | +434.0% |
+| `conv-wasi` | 201149 | LLGo · no LTO | 795219 | +295.3% |
+| `conv-wasi` | 201149 | LLGo · deadcode drop | 795219 | +295.3% |
+| `conv-wasi` | 201149 | LLGo · full LTO (GlobalDCE off) | 1375009 | +583.6% |
+| `conv-wasi` | 201149 | LLGo · full LTO + GlobalDCE | 887482 | +341.2% |
+| `fibonacci` | 62386 | LLGo · no LTO | 410603 | +558.2% |
+| `fibonacci` | 62386 | LLGo · deadcode drop | 410603 | +558.2% |
+| `fibonacci` | 62386 | LLGo · full LTO (GlobalDCE off) | 419347 | +572.2% |
+| `fibonacci` | 62386 | LLGo · full LTO + GlobalDCE | 379138 | +507.7% |
+| `glob` | 93153 | LLGo · no LTO | 462869 | +396.9% |
+| `glob` | 93153 | LLGo · deadcode drop | 462869 | +396.9% |
+| `glob` | 93153 | LLGo · full LTO (GlobalDCE off) | 817794 | +777.9% |
+| `glob` | 93153 | LLGo · full LTO + GlobalDCE | 577559 | +520.0% |
+| `grep` | 303772 | LLGo · no LTO | 797309 | +162.5% |
+| `grep` | 303772 | LLGo · deadcode drop | 797309 | +162.5% |
+| `grep` | 303772 | LLGo · full LTO (GlobalDCE off) | 1121656 | +269.2% |
+| `grep` | 303772 | LLGo · full LTO + GlobalDCE | 822071 | +170.6% |
+| `json-wasi` | 493590 | LLGo · no LTO | 1314439 | +166.3% |
+| `json-wasi` | 493590 | LLGo · deadcode drop | 1314439 | +166.3% |
+| `json-wasi` | 493590 | LLGo · full LTO (GlobalDCE off) | 2213672 | +348.5% |
+| `json-wasi` | 493590 | LLGo · full LTO + GlobalDCE | 1504178 | +204.7% |
+| `llimport` | — | LLGo · no LTO | 5987024 | — |
+| `llimport` | — | LLGo · deadcode drop | 5987024 | — |
+| `llimport` | — | LLGo · full LTO (GlobalDCE off) | 6016475 | — |
+| `llimport` | — | LLGo · full LTO + GlobalDCE | 5763969 | — |
+| `path-report` | 116889 | LLGo · no LTO | 568888 | +386.7% |
+| `path-report` | 116889 | LLGo · deadcode drop | 568888 | +386.7% |
+| `path-report` | 116889 | LLGo · full LTO (GlobalDCE off) | 917117 | +684.6% |
+| `path-report` | 116889 | LLGo · full LTO + GlobalDCE | 676870 | +479.1% |
+| `sha-wasi` | 287449 | LLGo · no LTO | 953650 | +231.8% |
+| `sha-wasi` | 287449 | LLGo · deadcode drop | 953650 | +231.8% |
+| `sha-wasi` | 287449 | LLGo · full LTO (GlobalDCE off) | 1558894 | +442.3% |
+| `sha-wasi` | 287449 | LLGo · full LTO + GlobalDCE | 1054940 | +267.0% |
+| `word-count` | 86834 | LLGo · no LTO | 460614 | +430.5% |
+| `word-count` | 86834 | LLGo · deadcode drop | 460614 | +430.5% |
+| `word-count` | 86834 | LLGo · full LTO (GlobalDCE off) | 791015 | +811.0% |
+| `word-count` | 86834 | LLGo · full LTO + GlobalDCE | 567264 | +553.3% |
