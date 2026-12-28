@@ -235,7 +235,7 @@ Hover or use the arrow keys to inspect a revision. Click a point to hold
 its details while moving to the PR link.
 Select two dates under **Compare commits** to mark A and B on both charts.
 If the widget fails to load or render, the built-in SVG charts use the same
-Board data. The widget's integrity hash in `site/linux-board.js` pins the
+Board data. The widget's integrity hash in `site/board.js` pins the
 reviewed v0.2.0 script. Review future widget changes and update the hash
 when adopting a new version.
 

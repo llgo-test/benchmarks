@@ -197,7 +197,8 @@ class ReleaseTest(unittest.TestCase):
         commit = "a" * 40
         for suite in ["compatibility", "performance"]:
             publish = CI / f"llgo-{suite}/publish.sh"
-            (pages / "linux-board.js").unlink(missing_ok=True)
+            for script in ("board.js", "linux-board.js", "wasm-board.js"):
+                (pages / script).unlink(missing_ok=True)
             for track in ["legacy", "newgen"]:
                 metadata = {"llgoTag": tag, "llgoCommit": commit, "id": track}
                 if track == "newgen":
@@ -205,7 +206,8 @@ class ReleaseTest(unittest.TestCase):
                 for result in [metadata, {**metadata, "llgoTag": "", "id": track + "-manual"}]:
                     (run / "results.json").write_text(json.dumps({"run": result}))
                     self.command(publish, run, pages, site)
-            self.assertEqual((pages / "linux-board.js").read_bytes(), (site / "linux-board.js").read_bytes())
+            for script in ("board.js", "linux-board.js", "wasm-board.js"):
+                self.assertEqual((pages / script).read_bytes(), (site / script).read_bytes())
             for track, base in [("legacy", pages), ("newgen", pages / "newgen")]:
                 index = json.loads((base / "data" / suite / "index.json").read_text())
                 self.assertCountEqual([row["key"] for row in index["runs"]], [tag, commit])

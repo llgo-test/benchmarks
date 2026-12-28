@@ -18,6 +18,8 @@ const wasmLabels = {
 };
 const wasmState = {
   index: null,
+  source: "Pages",
+  widget: null,
   latest: null,
   runs: new Map(),
   applications: [],
@@ -317,20 +319,28 @@ function wasmTrendPercent(value) {
   return (value > 0 && value < 1 ? value.toPrecision(3) : value.toFixed(1)) + "%";
 }
 
+// Keep the widget and the native SVG on the same per-application ratios.
+function wasmSeries(documents, applicationId) {
+  const rowsByRun = documents.map(function (data) {
+    const rows = wasmTargetRows(data);
+    return applicationId === "all" ? rows : rows.filter(row => (row.id || row.command) === applicationId);
+  });
+  return wasmCompilers.map(function (compiler, index) {
+    return {compiler, index, points: rowsByRun.map(rows => wasmTrendPoint(rows, compiler))};
+  });
+}
+
+function wasmCaption(applicationId) {
+  return applicationId === "all" ? "Arithmetic mean of application size ratios" : "Application size ratio";
+}
+
 function wasmChartHtml(documents, runs, applicationId) {
   const width = 1120;
   const height = 265;
   const margin = { top: 17, right: 18, bottom: 32, left: 80 };
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
-  const rowsByRun = documents.map(function (data) {
-    const rows = wasmTargetRows(data);
-    return applicationId === "all" ? rows : rows.filter(row => (row.id || row.command) === applicationId);
-  });
-  const selected = wasmCompilers.filter(function (compiler) { return wasmState.activeCompilers.has(compiler); });
-  const series = selected.map(function (compiler) {
-    return { compiler: compiler, points: rowsByRun.map(rows => wasmTrendPoint(rows, compiler)) };
-  });
+  const series = wasmSeries(documents, applicationId).filter(item => wasmState.activeCompilers.has(item.compiler));
   const finite = series.flatMap(item => item.points.filter(Boolean).map(point => point.percent));
   if (!finite.length) return '<div class="chart-band"><div class="empty-state">No binary-size history for this application and compiler selection.</div></div>';
   let minimum = Math.min.apply(null, finite);
@@ -372,7 +382,7 @@ function wasmChartHtml(documents, runs, applicationId) {
       parts.push(url ? '<a class="history-point-link" href="' + wasmEscape(url) + '">' + circle + "</a>" : circle);
     });
   });
-  const caption = applicationId === "all" ? "Arithmetic mean of application size ratios" : "Application size ratio";
+  const caption = wasmCaption(applicationId);
   return '<div class="chart-band"><div class="chart-title"><span>' + caption + '</span><span>' + wasmBaseline + ' = 100%</span></div><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Size relative to ' + wasmBaseline + '">' + parts.join("") + "</svg></div>";
 }
 
@@ -393,11 +403,58 @@ function wasmCoverageNote(documents) {
   return '<p class="wasm-coverage">' + wasmEscape("Latest application coverage · " + counts.join(" · ") + names) + '</p>';
 }
 
+function wasmRenderBoard(documents, runs) {
+  // Reuse the host across filter changes so Board can release its observer.
+  if (!wasmDom.boardBand) {
+    wasmDom.coverage = document.createElement("div");
+    wasmDom.boardBand = document.createElement("div");
+    wasmDom.boardBand.className = "chart-band";
+    wasmDom.trendChart.replaceChildren(wasmDom.coverage, wasmDom.boardBand);
+  }
+  wasmDom.coverage.innerHTML = wasmCoverageNote(documents);
+  wasmDom.coverage.hidden = !wasmDom.coverage.innerHTML;
+  const application = wasmState.activeApplication;
+  const series = wasmSeries(documents, application);
+  const selected = series.filter(item => wasmState.activeCompilers.has(item.compiler));
+  const points = runs.map((run, i) => {
+    const meta = {Date: wasmDate(run.llgoCommittedAt || run.createdAt)};
+    const url = wasmCommitUrl(run);
+    if (url) meta.Commit = url;
+    if (!wasmTargetRows(documents[i]).length) {
+      // The independent tsgo job can publish before the WASI suite.
+      const target = wasmTarget === "js" ? "JS/WASM" : "WASI";
+      meta.Status = "No " + target + " results published for this commit.";
+    } else if (application === "all" && selected.length) {
+      const counts = selected.map(item => item.points[i]?.count || 0);
+      meta.Samples = new Set(counts).size === 1 ? "n=" + counts[0] :
+        selected.map((item, j) => wasmLabels[item.compiler] + " " + counts[j]).join(" · ");
+    }
+    return {x: run.key, y: series.map(item => item.points[i]?.percent ?? null), meta};
+  });
+  wasmState.widget.render(wasmDom.boardBand, {
+    title: wasmCaption(application), unit: wasmBaseline + " = 100%",
+    series: wasmCompilers.map(compiler => wasmLabels[compiler]), points,
+  }, {
+    colors: wasmCompilerColors, visible: selected.map(item => item.index),
+    formatValue: wasmTrendPercent, formatX: sha => sha.slice(0, 7),
+  });
+  addBoardPointMarkers(wasmDom.boardBand, selected, points.length, wasmCompilerColors);
+}
+
 async function wasmRenderTrend() {
   const runs = wasmChartRuns();
   const documents = await Promise.all(runs.map(wasmLoadRun));
   // Trends run oldest first. Prefer newer metadata for newly discovered rows.
   if (wasmMergeApplications(documents.slice().reverse())) await wasmRenderTable();
+  if (wasmState.source === "Board" && wasmState.widget) {
+    try {
+      wasmRenderBoard(documents, runs);
+      return;
+    } catch (error) {
+      wasmState.widget = null;
+      console.warn("Cannot render Board widget, using SVG", error);
+    }
+  }
   const legend = wasmCompilers.filter(function (compiler) { return wasmState.activeCompilers.has(compiler); }).map(function (compiler) {
     const color = wasmCompilerColors[wasmCompilers.indexOf(compiler)];
     return '<span class="history-legend-item"><i style="--series:' + color + '"></i>' + wasmEscape(wasmLabels[compiler]) + "</span>";
@@ -446,7 +503,7 @@ function wasmRenderStatus() {
   wasmDom.status.classList.remove("error");
   const n = wasmState.index.runs.length;
   const count = wasmState.applications.length;
-  wasmDom.status.textContent = n + (n === 1 ? " revision" : " revisions") + " · " + count + (count === 1 ? " application" : " applications");
+  wasmDom.status.textContent = wasmState.source + " · " + n + (n === 1 ? " revision" : " revisions") + " · " + count + (count === 1 ? " application" : " applications");
 }
 
 function wasmRenderEmpty(message) {
@@ -456,11 +513,32 @@ function wasmRenderEmpty(message) {
   wasmDom.trendChart.innerHTML = '<div class="empty-state">' + wasmEscape(message) + "</div>";
 }
 
+async function wasmLoadHistory() {
+  if (new URLSearchParams(location.search).get("source") !== "pages") {
+    try {
+      loadBoardWidget(widget => {
+        wasmState.widget = widget;
+        if (wasmState.source === "Board" && wasmState.latest) wasmRenderTrend();
+      });
+      const {index, reports} = await loadWasmBoard(wasmBranch, wasmTarget, wasmModes);
+      wasmState.index = index;
+      wasmState.runs = reports;
+      wasmState.source = "Board";
+      return;
+    } catch (error) {
+      wasmState.source = "Pages (Board unavailable)";
+      wasmDom.trendChart.textContent = "Board unavailable. Loading trends from Pages…";
+      console.warn("Cannot load WASM history from Board, using Pages", error);
+    }
+  }
+  const response = await fetch(dataRoot + "wasm/index.json", { cache: "no-store" });
+  if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+  wasmState.index = response.status === 404 ? { runs: [] } : await response.json();
+}
+
 async function wasmInitialize() {
   try {
-    const response = await fetch(dataRoot + "wasm/index.json", { cache: "no-store" });
-    if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
-    wasmState.index = response.status === 404 ? { runs: [] } : await response.json();
+    await wasmLoadHistory();
     wasmState.latest = await wasmLatestForTarget(wasmState.index.runs || []);
     if (!wasmState.latest) {
       document.body.dataset.pending = "true";
