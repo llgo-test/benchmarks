@@ -7,7 +7,7 @@ const state = {
   runs: new Map(),
   trends: null,
   benchmarkNames: [],
-  activeBenchmark: "",
+  activeBenchmark: "all",
   activeConfigs: new Set(),
   page: 1,
   pageSize: 8,
@@ -489,6 +489,26 @@ function chartRuns() {
   return newest.reverse();
 }
 
+function trendPoint(rows, benchmarkName, config, measure) {
+  if (benchmarkName !== "all") {
+    const benchmark = rows.find(row => row.name === benchmarkName);
+    const value = measureValue(benchmark, config, measure);
+    return Number.isFinite(value) ? { value } : null;
+  }
+
+  // Pair within each benchmark so a large binary or a slow build has no extra weight.
+  let sum = 0;
+  let count = 0;
+  for (const row of rows) {
+    const baseline = measureValue(row, "Go", measure);
+    const value = measureValue(row, config, measure);
+    if (!(baseline > 0 && value > 0 && Number.isFinite(baseline) && Number.isFinite(value))) continue;
+    sum += value / baseline;
+    count++;
+  }
+  return count ? { value: sum / count * 100, count, total: rows.length } : null;
+}
+
 function chartBand(documents, metas, benchmarkName, measure, title) {
   const width = 1120;
   const height = 225;
@@ -496,11 +516,13 @@ function chartBand(documents, metas, benchmarkName, measure, title) {
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom;
   const selectedConfigs = configs.filter(function (config) { return state.activeConfigs.has(config); });
+  const all = benchmarkName === "all";
+  const format = value => all ? value.toFixed(1) + "%" : formatMeasure(value, measure);
   const series = selectedConfigs.map(function (config) {
-    const values = documents.map(function (document) { return measureValue(benchmarkMap(document).get(benchmarkName), config, measure); });
-    return { config: config, values: values };
+    const points = documents.map(doc => trendPoint(doc?.benchmarks || [], benchmarkName, config, measure));
+    return { config, points };
   });
-  const finite = series.flatMap(function (item) { return item.values.filter(Number.isFinite); });
+  const finite = series.flatMap(item => item.points.filter(Boolean).map(point => point.value));
   if (!finite.length) return '<div class="chart-band"><div class="empty-state">No ' + escapeHtml(title.toLowerCase()) + " data for this benchmark.</div></div>";
   let min = Math.min.apply(null, finite);
   let max = Math.max.apply(null, finite);
@@ -514,7 +536,7 @@ function chartBand(documents, metas, benchmarkName, measure, title) {
     const value = max - (max - min) * tick / 4;
     const py = margin.top + plotHeight * tick / 4;
     parts.push('<line class="chart-grid-line" x1="' + margin.left + '" y1="' + py + '" x2="' + (width - margin.right) + '" y2="' + py + '"></line>');
-    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + escapeHtml(formatMeasure(value, measure)) + "</text>");
+    parts.push('<text class="chart-axis-label" x="' + (margin.left - 8) + '" y="' + (py + 3) + '" text-anchor="end">' + escapeHtml(format(value)) + "</text>");
   }
   const labelStep = Math.max(1, Math.ceil(metas.length / 8));
   metas.forEach(function (meta, index) {
@@ -536,19 +558,32 @@ function chartBand(documents, metas, benchmarkName, measure, title) {
     const color = seriesColors[configs.indexOf(item.config)];
     let path = "";
     let drawing = false;
-    item.values.forEach(function (value, index) {
-      if (!Number.isFinite(value)) { drawing = false; return; }
-      path += (drawing ? " L " : " M ") + x(index).toFixed(2) + " " + y(value).toFixed(2);
+    item.points.forEach(function (point, index) {
+      if (!point) { drawing = false; return; }
+      path += (drawing ? " L " : " M ") + x(index).toFixed(2) + " " + y(point.value).toFixed(2);
       drawing = true;
     });
     parts.push('<path class="history-series" stroke="' + color + '" d="' + path + '"></path>');
-    item.values.forEach(function (value, index) {
-      if (!Number.isFinite(value)) return;
-      const point = '<circle class="history-point" fill="' + color + '" cx="' + x(index) + '" cy="' + y(value) + '" r="3"><title>' + escapeHtml(configLabels[item.config] + " · " + commitLabel(metas[index]) + " · " + formatMeasure(value, measure) + " · " + commitLinkTitle(metas[index])) + "</title></circle>";
-      parts.push(commitLinkHtml(metas[index], point, "history-point-link", commitLinkTitle(metas[index]) + ": " + commitLabel(metas[index])));
+    item.points.forEach(function (point, index) {
+      if (!point) return;
+      const label = format(point.value) + (all ? " of Go (n=" + point.count + "/" + point.total + ")" : "");
+      const circle = '<circle class="history-point" fill="' + color + '" cx="' + x(index) + '" cy="' + y(point.value) + '" r="3"><title>' + escapeHtml(configLabels[item.config] + " · " + commitLabel(metas[index]) + " · " + label + " · " + commitLinkTitle(metas[index])) + "</title></circle>";
+      parts.push(commitLinkHtml(metas[index], circle, "history-point-link", commitLinkTitle(metas[index]) + ": " + commitLabel(metas[index])));
     });
   });
-  return '<div class="chart-band"><div class="chart-title"><span>' + escapeHtml(title) + '</span><span>' + escapeHtml(isSizeMeasure(measure) ? "bytes" : "wall time") + '</span></div><svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="' + escapeHtml(title + " trend") + '">' + parts.join("") + "</svg></div>";
+  const caption = all ? title + " · mean of ratios" : title;
+  const unit = all ? "Go = 100%" : (isSizeMeasure(measure) ? "bytes" : "wall time");
+  let coverage = "";
+  if (all) {
+    const total = documents.at(-1)?.benchmarks?.length || 0;
+    const partial = series.filter(item => (item.points.at(-1)?.count || 0) < total);
+    if (partial.length) {
+      const counts = partial.map(item => compactConfigLabels[item.config] + " " + (item.points.at(-1)?.count || 0) + "/" + total);
+      coverage = '<p class="chart-coverage">Latest coverage · ' + escapeHtml(counts.join(" · ")) + '</p>';
+    }
+  }
+  return '<div class="chart-band"><div class="chart-title"><span>' + escapeHtml(caption) + '</span><span>' + unit + '</span></div>' + coverage +
+    '<svg viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="' + escapeHtml(caption + " trend · " + unit) + '">' + parts.join("") + "</svg></div>";
 }
 
 async function renderTrend() {
@@ -557,7 +592,7 @@ async function renderTrend() {
   const documents = trends
     ? await Promise.all(metas.map(function (meta) { return trends.get(meta.key) || loadRun(meta); }))
     : await Promise.all(metas.map(loadRun));
-  const benchmarkName = state.activeBenchmark || state.benchmarkNames[0];
+  const benchmarkName = state.activeBenchmark;
   const legend = configs.filter(function (config) { return state.activeConfigs.has(config); }).map(function (config) {
     return '<span class="history-legend-item"><i style="--series:' + seriesColors[configs.indexOf(config)] + '"></i>' + escapeHtml(configLabels[config]) + "</span>";
   }).join("");
@@ -666,9 +701,8 @@ async function main() {
     if (!state.benchmarkNames.length) {
       state.benchmarkNames = benchmarkNamesFromDocuments([await loadRun(latestRun())]);
     }
-    state.activeBenchmark = state.benchmarkNames[0] || "";
     configs.forEach(function (config) { state.activeConfigs.add(config); });
-    dom.benchmarkSelect.innerHTML = state.benchmarkNames.map(function (name) { return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + "</option>"; }).join("");
+    dom.benchmarkSelect.innerHTML = '<option value="all" selected>All</option>' + state.benchmarkNames.map(function (name) { return '<option value="' + escapeHtml(name) + '">' + escapeHtml(name) + "</option>"; }).join("");
     dom.pageSize.value = String(state.pageSize);
     renderConfigFilter();
     attachEvents();

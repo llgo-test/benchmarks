@@ -106,7 +106,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
   const elements = new Map(), requests = [], switches = [];
   function element(href) {
     return {
-      href, value: '200', style: {}, classList: { add() {}, remove() {} },
+      href, value: '200', style: {}, classList: { add() {}, remove() {}, toggle() {} },
       getAttribute(key) { return this[key]; }, setAttribute(key, value) { this[key] = value; },
       removeAttribute(key) { delete this[key]; }, addEventListener() {},
       append(link) { switches.push(link); },
@@ -119,6 +119,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
     querySelectorAll: () => links, before() {},
   };
   const dataset = {
+    linuxMeasure: html.match(/data-linux-measure="([^"]+)"/)?.[1],
     wasmBaseline: html.match(/data-wasm-baseline="([^"]+)"/)?.[1],
     wasmTarget: html.match(/data-wasm-target="([^"]+)"/)?.[1],
   };
@@ -139,6 +140,9 @@ async function loadView(file, search, {missing = false, history} = {}) {
     async fetch(url) {
       requests.push(url);
       if (missing) return {status: 404, ok: false};
+      if (url.includes('trends.json?')) {
+        return {ok: true, json: async () => ({runs: runs.map(({key}) => ({key, benchmarks: documents[key].benchmarks}))})};
+      }
       const run = runs.find(meta => url.includes(meta.path));
       return {ok: true, json: async () => run ? documents[run.key] : {runs}};
     },
@@ -147,6 +151,60 @@ async function loadView(file, search, {missing = false, history} = {}) {
   for (const script of scripts) await evaluate(readSite(script));
   return {elements, requests, switches, links, raw, dataset, evaluate};
 }
+
+test('Linux All averages valid Go ratios per mode and per metric, leaving gaps', () => {
+  const p = page();
+  p.run(`rows = [
+    {name: 'small', values: {Go: 100, LLGoNoLTO: 200}},
+    {name: 'large', values: {Go: 900, LLGoNoLTO: 450}},
+    {name: 'zero', values: {Go: 0, LLGoNoLTO: 100}},
+    {name: 'missing', values: {Go: 500, LLGoNoLTO: null}},
+    {name: 'invalid', values: {Go: -1, LLGoNoLTO: -10}},
+    {name: 'infinite', values: {Go: 100, LLGoNoLTO: Infinity}},
+  ];`);
+  const point = p.run("trendPoint(rows, 'all', 'LLGoNoLTO', 'withDwarf')");
+  assert.deepEqual({...point}, {value: 125, count: 2, total: 6});
+  assert.equal(p.run("trendPoint(rows, 'all', 'LLGoNoLTO', 'withoutDwarf')"), null);
+  assert.equal(p.run("trendPoint(rows, 'all', 'LLGoNoLTO', 'wall')"), null);
+  // Hiding Go leaves its measurements available as the denominator.
+  p.run(`state.activeConfigs = new Set(['LLGoNoLTO']);
+    metas = [{key: 'a'}, {key: 'b'}, {key: 'c'}];
+    docs = [{benchmarks: rows}, {benchmarks: rows.slice(2)}, {benchmarks: rows}];`);
+  const chart = p.run("chartBand(docs, metas, 'all', 'withDwarf', 'Size')");
+  assert.equal((chart.match(/ M /g) || []).length, 2);
+  assert.match(chart, /125\.0% of Go \(n=2\/6\)/);
+  assert.match(chart, /Latest coverage · No LTO 2\/6/);
+  assert.doesNotMatch(chart, /NaN|Infinity/);
+});
+
+test('both Linux pages default to All on main and dev and keep single cases absolute', async () => {
+  const history = {abc: {benchmarks: [
+    {name: 'small', sizes: {withoutDwarf: {Go: 100, LLGoNoLTO: 200}, withDwarf: {Go: 200, LLGoNoLTO: 300}},
+      buildTimes: {Go: {wallNs: 1e9}, LLGoNoLTO: {wallNs: 3e9}}},
+    {name: 'large', sizes: {withoutDwarf: {Go: 900, LLGoNoLTO: 450}, withDwarf: {Go: 1000, LLGoNoLTO: 2000}},
+      buildTimes: {Go: {wallNs: 9e9}, LLGoNoLTO: {wallNs: 9e9}}},
+  ]}};
+  for (const file of ['linux.html', 'linux-dwarf.html']) {
+    for (const search of ['', '?track=dev']) {
+      const p = await loadView(file, search, {history});
+      assert.equal(p.evaluate('state.activeBenchmark'), 'all');
+      assert.match(p.elements.get('#benchmark-select').innerHTML, /^<option value="all" selected>All<\/option>/);
+      const chart = p.elements.get('#trend-chart');
+      assert.match(p.elements.get('#status').textContent, /^Updated/);
+      assert.equal((chart.innerHTML.match(/>Go = 100%</g) || []).length, 2);
+      assert.match(chart.innerHTML, /100\.0% of Go \(n=2\/2\)/);
+      assert.match(chart.innerHTML, file === 'linux.html' ? /125\.0% of Go/ : /175\.0% of Go/);
+      assert.match(chart.innerHTML, /200\.0% of Go/);
+      const table = p.elements.get('#size-grid').innerHTML;
+      assert.doesNotMatch(table, />All</);
+      await p.evaluate("state.activeBenchmark = 'small'; renderTrend()");
+      assert.match(chart.innerHTML, file === 'linux.html' ? /200 B/ : /300 B/);
+      assert.match(chart.innerHTML, /3\.00s/);
+      assert.doesNotMatch(chart.innerHTML, /% of Go|Latest coverage/);
+      assert.equal(p.elements.get('#size-grid').innerHTML, table);
+    }
+  }
+});
 
 const views = ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo.html',
   'linux.html', 'linux-dwarf.html', 'performance.html', 'compatibility.html'];

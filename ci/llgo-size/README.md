@@ -120,8 +120,16 @@ four LLGo modes and filter the shared results by target. Linux ELF
 size history is split into `linux.html` (without DWARF) and
 `linux-dwarf.html` (with DWARF, including historical original sizes). Each page
 shows its own size table, A/B size summary, and size trend, alongside the same
-original build times. Readers can compare any two runs by benchmark and
-configuration. Pull requests that change the
+original build times.
+
+Both Linux charts default to **All**. For each commit and build mode, the
+chart averages the individual benchmark ratios against Go (Go = 100%).
+Size and wall time use separate pairs of positive measurements. Hover over
+a point to see the sample count. Missing pairs are excluded, and an empty
+sample leaves a gap. Choosing a single benchmark restores absolute sizes
+and durations. The tables and A/B comparisons keep their original units.
+
+Pull requests that change the
 LLGo pin or benchmark cases run the full matrix without publishing; other
 changes use the lightweight Go-only validation job described below.
 Existing published runs load their retained `build-times.tsv` directly, while
