@@ -32,7 +32,7 @@ def _asset(path):
     return path
 
 
-def _read(path):
+def read_json(path):
     return json.loads(_asset(path).read_text(encoding="utf-8"))
 
 
@@ -54,7 +54,7 @@ def _legacy_times(directory, report, rows):
                 })
 
 
-def _metadata(entry, report, track):
+def run_metadata(entry, report, track):
     archive = "legacy" if track == "main" else "newgen"
     for source in (entry, report["run"]):
         if source["llgoCommit"] != entry["key"] or source.get("llgoTrack", "legacy") != archive:
@@ -142,8 +142,8 @@ def _convert(data, track, index):
                 or (catalog and order <= catalog[-1]["order"])):
             raise ValueError("invalid Linux run order")
         path = data / entry["path"]
-        report = _read(path)
-        run, labels = _metadata(entry, report, track)
+        report = read_json(path)
+        run, labels = run_metadata(entry, report, track)
         rows, missing = _rows(path, report, names, configs)
         meta = {"run": run, "paired": bool(report.get("sizeProtocol")), "names": list(rows)}
         if missing:
@@ -167,6 +167,6 @@ def datasets(pages_root: Path, track: str):
         raise ValueError("expected main or dev")
     data = pages_root.resolve() / ("data" if track == "main" else "newgen/data")
     try:
-        yield from _convert(data, track, _read(data / "index.json"))
+        yield from _convert(data, track, read_json(data / "index.json"))
     except (AttributeError, KeyError, TypeError, csv.Error) as error:
         raise ValueError(f"malformed Linux {track} archive") from error

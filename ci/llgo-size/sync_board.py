@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile published Linux measurements with Board. Default to a dry run."""
+"""Reconcile published Linux or WASM measurements with Board. Default to a dry run."""
 import argparse
 import http.client
 import json
@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 import time
 
-from board_data import datasets
+from board_data import datasets as linux_datasets
+from wasm_board_data import datasets as wasm_datasets
 
 
 class SyncError(RuntimeError):
@@ -57,8 +58,8 @@ class Denied(Exception):
 
 
 def secret_name(dataset):
-    _, track, _, metric = dataset.split(".")
-    return f"BOARD_LINUX_{track.upper()}_{metric.upper()}"
+    _, track, suite, metric = dataset.split(".")
+    return f"BOARD_{suite.upper()}_{track.upper()}_{metric.upper()}"
 
 
 def difference(expected, actual):
@@ -128,9 +129,11 @@ def sync(wanted, apply):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pages", type=Path, help="root of a current pages checkout")
+    parser.add_argument("--suite", choices=["linux", "wasm"], default="linux", help="default: linux")
     parser.add_argument("--track", choices=["main", "dev"], help="only sync one track")
     parser.add_argument("--apply", action="store_true", help="write differences to board.xgo.dev")
     args = parser.parse_args()
+    datasets = wasm_datasets if args.suite == "wasm" else linux_datasets
     tracks = [args.track] if args.track else ["main", "dev"]
     try:
         sync([d for track in tracks for d in datasets(args.pages, track)], args.apply)
