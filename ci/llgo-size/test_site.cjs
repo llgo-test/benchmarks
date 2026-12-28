@@ -126,7 +126,7 @@ async function loadView(file, search, {missing = false, history, board, widget, 
   };
   const document = {
     head: {append(script) { external.push(script); if (widget) script.onload(); }},
-    title: file, body: { dataset }, createElement: () => element(), querySelectorAll: () => [raw],
+    title: file, body: { dataset }, createElement: () => element(), createElementNS: () => element(), querySelectorAll: () => [raw],
     querySelector(selector) {
       if (selector === '.site-nav') return nav;
       if (!elements.has(selector)) elements.set(selector, element());
@@ -464,6 +464,26 @@ test('Linux uses only four anonymous Board reads and shares them across widgets,
       assert.equal(charts[5].options.formatValue(2e9), '2.00s');
       assert.equal(p.requests.length, 4);
     }
+  }
+});
+
+test('Linux adds matching SVG dots only for visible Board series and counts only measured values', async () => {
+  const overlays = [];
+  const widget = {render(host) {
+    host.firstElementChild = {shadowRoot: {append(svg) { overlays.push(svg); }}};
+  }};
+  const p = await loadView('linux.html', '', {board: boardHistory('main'), widget});
+  assert.equal(overlays.length, 2);
+  assert.equal(overlays[0]['aria-hidden'], 'true');
+  // The older commit has no stripped sizes, but both have wall times.
+  assert.match(overlays[0].innerHTML, /circle:nth-of-type\(6\)/);
+  assert.match(overlays[1].innerHTML, /circle:nth-of-type\(12\)/);
+  await p.evaluate('state.activeConfigs = new Set(["LLGoNoLTO"]); renderTrend()');
+  assert.equal(overlays.length, 4);
+  for (const svg of overlays.slice(2)) {
+    assert.equal((svg.innerHTML.match(/<marker /g) || []).length, 1);
+    assert.match(svg.innerHTML, /path\[stroke="#7c3aed"\].*marker: url\(#dot-1\)/);
+    assert.match(svg.innerHTML, /<circle .*fill="#7c3aed"/);
   }
 });
 
