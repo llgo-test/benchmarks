@@ -195,3 +195,49 @@ and trends for the two variants. Historical runs without paired measurements use
 values remain missing. Paired runs always use their explicit measurements;
 a missing value is never replaced by the original total. Missing DWARF, strip failures, or missing measurements fail the
 report while still preserving partial results for publication.
+
+## Linux history on Board
+
+The [Board sync workflow](../../.github/workflows/llgo-board-sync.yml) mirrors
+the latest published `pages` archive after the binary-size and site refresh
+workflows finish. A failed build can still publish useful measurements.
+Board failures do not block Pages. Concurrent publications are reconciled
+from the latest branch tip, including both tracks. Changes to the sync
+implementation on main also trigger reconciliation.
+
+For a read-only preview, run **Sync Linux benchmarks to Board** manually
+on `main` with **Write differences to Board** unchecked, or run locally
+against a fresh checkout of the `pages` branch:
+
+```sh
+python3 ci/llgo-size/sync_board.py /path/to/pages
+python3 ci/llgo-size/sync_board.py /path/to/pages --track dev
+```
+
+Each dataset uses the full LLGo SHA as X and the first-parent index as
+its order. Manual main builds without a first-parent position stay on
+Pages until they receive an index. IDs use `llgo.main.linux.` or `llgo.dev.linux.` followed by
+`withdwarf`, `withoutdwarf` (bytes), `wall`, `cpu` (nanoseconds), or `runs`.
+Metric columns use `case.configuration`. Missing values remain null.
+The run catalog is published last, after checking the metric writes.
+Board commits each batch separately. Retry a failed run to reconcile
+partial writes, then check the preview reports zero differences. No
+points are deleted. Unexpected commits or changed series require review.
+
+### Writer setup and correction
+
+Use the `board-linux` GitHub environment in `llgo-test/benchmarks`, restricted
+to the `main` branch. Issue a separate [Board token](https://board.xgo.dev/admin)
+for each dataset with **Insert**, **Rewrite within 7 days** and no delete
+access. Store each in the corresponding environment secret named
+`BOARD_LINUX_<TRACK>_<METRIC>` in uppercase, e.g. `BOARD_LINUX_DEV_CPU`.
+Rotate before expiry. The publishing step alone receives the tokens.
+To apply a reviewed change manually, select **Write differences to Board**
+or add `--apply` locally with the required secrets in the environment.
+
+The seven-day correction window starts at first insertion into Board.
+A denied correction fails the workflow and identifies the affected SHA.
+Other commits can still sync. For an older correction, review the diff
+against the current archive, use a short-lived rewrite token locally for
+the affected dataset, verify readback and revoke it. Keep unrestricted
+history access out of CI.

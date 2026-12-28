@@ -1,0 +1,121 @@
+import copy
+import io
+import json
+import os
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
+
+import sync_board as board
+
+
+def sample(metric, *points):
+    return {"id": "llgo.dev.linux." + metric, "title": metric, "unit": "B",
+            "series": ["XGo.Go"], "points": list(points)}
+
+
+def point(x, y):
+    return {"x": str(x), "order": x, "y": [y], "meta": {"Title": str(x)}}
+
+
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        self.metrics = sample("withdwarf", point(1, 3), point(2, None))
+        self.catalog = sample("runs", point(1, 1), point(2, 1))
+        self.wanted = [self.metrics, self.catalog]
+        self.store = {d["id"]: sample(d["title"]) for d in self.wanted}
+        self.writes = []
+        self.secrets = {board.secret_name(k): "test-" + k for k in self.store}
+        for ctx in (patch.dict(os.environ, self.secrets), patch.object(board, "request", self.api),
+                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO())):
+            ctx.__enter__()
+            self.addCleanup(ctx.__exit__, None, None, None)
+
+    def api(self, key, points=None, token=None):
+        if points is None:
+            return copy.deepcopy(self.store[key])
+        self.assertEqual(token, "test-" + key)
+        self.writes.append((key, [p["x"] for p in points]))
+        current = {p["x"]: p for p in self.store[key]["points"]}
+        current.update((p["x"], copy.deepcopy(p)) for p in points)
+        self.store[key]["points"] = sorted(current.values(), key=lambda p: p["order"])
+
+    def test_dry_run_publish_repeat_and_correct(self):
+        board.sync(self.wanted, False)
+        self.assertEqual(self.writes, [])
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["1", "2"]) for d in self.wanted])
+        self.writes.clear()
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [])
+        self.metrics["points"][0]["y"] = [9]
+        self.catalog["points"][0]["meta"]["Title"] = "new"
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["1"]) for d in self.wanted])
+
+    def test_preflight_never_writes_on_conflict(self):
+        key = self.catalog["id"]
+        for bad in ({"series": ["wrong"]}, {"unit": "ms"}, {"points": [point(7, 42)]}):
+            with self.subTest(bad=bad), patch.dict(self.store[key], bad):
+                with self.assertRaises(board.SyncError):
+                    board.sync(self.wanted, True)
+        del os.environ[board.secret_name(key)]
+        with self.assertRaisesRegex(board.SyncError, "BOARD_LINUX_DEV_RUNS"):
+            board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [])
+
+    def test_rejected_correction_does_not_block_new_commit(self):
+        def limited(key, points=None, token=None):
+            for i, p in enumerate(points or []):
+                if p["x"] == "1":
+                    raise board.Denied(i)
+            return self.api(key, points, token)
+        self.store[self.metrics["id"]]["points"] = [point(1, 99)]
+        with patch.object(board, "request", limited), self.assertRaisesRegex(board.SyncError, "7-day"):
+            board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["2"]) for d in self.wanted])
+        board.sync(self.wanted, True)
+        self.assertEqual(list(self.store.values()), self.wanted)
+
+    def test_verify_before_publishing_catalog(self):
+        def lost(key, points=None, token=None):
+            if points is None:
+                return self.api(key)
+        with patch.object(board, "request", lost), self.assertRaisesRegex(board.SyncError, "readback"):
+            board.sync(self.wanted, True)
+        self.assertEqual(self.store[self.catalog["id"]]["points"], [])
+
+    def test_batching(self):
+        self.metrics["points"] = [point(i, i) for i in range(1, 206)]
+        board.sync([self.metrics], True)
+        self.assertEqual([len(batch) for _, batch in self.writes], [100, 100, 5])
+
+
+class TransportTest(unittest.TestCase):
+    @patch("sync_board.time.sleep")
+    @patch("sync_board.http.client.HTTPSConnection")
+    def test_transient_failure_retries_same_payload(self, connect, sleep):
+        conn = connect.return_value
+        conn.request.side_effect = [TimeoutError(), None]
+        conn.getresponse.return_value.status = 204
+        board.request("llgo.main.linux.cpu", [point(1, 2)], "test")
+        first, second = conn.request.call_args_list
+        self.assertEqual(first, second)
+        self.assertEqual(first.args, ("POST", "/v1/datasets/llgo.main.linux.cpu/points"))
+        self.assertEqual(json.loads(first.kwargs["body"]), {"points": [point(1, 2)]})
+        self.assertEqual(first.kwargs["headers"]["Authorization"], "Bearer test")
+        sleep.assert_called_once()
+
+    @patch("sync_board.http.client.HTTPSConnection")
+    def test_no_redirects_or_response_body_in_errors(self, connect):
+        conn = connect.return_value
+        response = conn.getresponse.return_value
+        response.read.return_value = b'{"error":"private","index":0}'
+        response.status = 403
+        with self.assertRaises(board.Denied):
+            board.request("llgo.main.linux.cpu", [point(1, 2)], "private")
+        response.status = 307
+        with self.assertRaisesRegex(board.SyncError, "307") as result:
+            board.request("llgo.main.linux.cpu", [point(1, 2)], "private")
+        self.assertNotIn("private", str(result.exception))
+        self.assertEqual(connect.call_count, 2)
