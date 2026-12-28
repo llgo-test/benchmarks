@@ -133,7 +133,7 @@ async function loadView(file, search, {missing = false, history} = {}) {
   const values = {Go: 1000000, TinyGo: 500000, LLGoNoLTO: 200, LLGoFullLTO: 400};
   const result = {benchmarks: [{name: 'sample', id: 'sample', target: {goos: dataset.wasmTarget}, values}]};
   const documents = history || {abc: result};
-  const runs = Object.keys(documents).map(key => ({key, path: 'runs/' + key + '/results.json'}));
+  const runs = Object.keys(documents).map(key => ({...documents[key].run, key, path: 'runs/' + key + '/results.json'}));
   const context = vm.createContext({
     document, location: {search, hash: ''}, URLSearchParams,
     async fetch(url) {
@@ -192,6 +192,51 @@ test('old history links select the same data and use branch names for navigation
     assert.equal(p.switches.find(a => a['aria-current']).href, 'index.html' + (branch === 'dev' ? '?track=dev' : ''));
   }
 });
+
+for (const suite of ['performance', 'compatibility']) {
+  test(suite + ': untagged results link to the LLGo commit and tags link to their release', async () => {
+    const file = suite + '.html';
+    const commit = '0123456789abcdef'.repeat(2) + '12345678';
+    const tag = 'v2.0.0-pre.1+build';
+    const history = {
+      manual: {run: {llgoCommit: commit, sourceCommit: 'f'.repeat(40)}},
+      tagged: {run: {llgoTag: tag, llgoCommit: commit}},
+    };
+    assert.match(readSite(file), /LLGo revision.*Tag or commit<select/s);
+    for (const search of ['', '?track=dev']) {
+      const p = await loadView(file, search, {history});
+      const field = name => p.elements.get('#' + suite + '-' + name);
+      assert.match(field('run').innerHTML, /value="manual">0123456789 · /);
+      assert.ok(field('run').innerHTML.includes('value="tagged">' + tag + ' · '));
+      assert.equal(field('release').innerHTML,
+        '<a href="https://github.com/xgo-dev/llgo/commit/' + commit + '">0123456789</a>');
+      assert.ok(field('status').textContent.endsWith(' · 0123456789'));
+      await p.evaluate(suite + 'Render(' + suite + 'State.index.runs[1])');
+      assert.equal(field('release').innerHTML,
+        '<a href="https://github.com/xgo-dev/llgo/releases/tag/' + encodeURIComponent(tag) + '">' + tag + '</a>');
+      assert.ok(field('status').textContent.endsWith(' · ' + tag));
+      const empty = await loadView(file, search, {history: {}});
+      assert.equal(empty.dataset.pending, 'true');
+      assert.equal(empty.elements.get('#' + suite + '-status').textContent, 'No published results yet');
+    }
+  });
+
+  test(suite + ': malformed revision metadata never produces unsafe links', async () => {
+    const history = {
+      invalid: {run: {llgoCommit: 'invalid" onclick="alert(1)', sourceCommit: 'a'.repeat(40)}},
+      repository: {run: {llgoRepository: '../llgo', llgoCommit: 'b'.repeat(40)}},
+      tag: {run: {llgoTag: '<unsafe>'}},
+    };
+    const p = await loadView(suite + '.html', '?track=dev', {history});
+    const revision = p.elements.get('#' + suite + '-release');
+    assert.equal(revision.innerHTML, '—');
+    assert.doesNotMatch(p.elements.get('#' + suite + '-run').innerHTML, /<unsafe>|onclick/);
+    await p.evaluate(suite + 'Render(' + suite + 'State.index.runs[1])');
+    assert.equal(revision.innerHTML, 'bbbbbbbbbb');
+    await p.evaluate(suite + 'Render(' + suite + 'State.index.runs[2])');
+    assert.equal(revision.innerHTML, '&lt;unsafe&gt;');
+  });
+}
 
 test('branch search follows LLGo even when the workflow ran on benchmarks main', async () => {
   for (const [file, state, filter] of [['index.html', 'wasmState', 'wasmFilteredRuns'], ['linux.html', 'state', 'filteredRuns']]) {

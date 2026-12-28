@@ -7,9 +7,10 @@ native benchstat text/CSV, and a structured result used by the
 runtime-performance Pages table. Benchstat uses a 90% confidence interval
 because its default 95% interval requires at least six samples.
 
-It runs only after the `xgo-dev/llgo` release workflow publishes a new tag and
-dispatches the exact tag and commit. Ordinary pushes and pull requests do not
-start a performance run.
+The `xgo-dev/llgo` release workflow sends the exact tag and commit. To run
+performance alone or alongside compatibility without publishing an LLGo
+release, use [LLGo manual benchmarks](../llgo-compatibility/README.md#manual-benchmarks).
+Ordinary pushes and pull requests do not start a performance run.
 
 The selected set contains 68 cases screened on Ubuntu/amd64 from
 `benchmarks-100.toml`. The original screening compiled and ran every case
@@ -18,8 +19,8 @@ ratios were within 20x of the Go baseline. The workflow checks sample
 completeness. Hosted-runner measurements are too variable to enforce a
 performance threshold.
 
-The `pages` branch keeps legacy runs under `data/performance/runs/<tag>/` and
-NewGen runs under `newgen/data/performance/runs/<tag>/`. Both use the same
+The `pages` branch keeps `main` runs under `data/performance/runs/<tag-or-sha>/` and
+`dev` runs under `newgen/data/performance/runs/<tag-or-sha>/`. Both use the same
 cases, repetition count and full LTO flag. The
 [shared release checks](../llgo-compatibility/README.md#release-tracks) cover
 prereleases and verify tags before building the compiler.

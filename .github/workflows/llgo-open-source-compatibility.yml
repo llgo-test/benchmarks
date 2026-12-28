@@ -1,6 +1,16 @@
 name: LLGo open-source compatibility
 
 on:
+  workflow_call:
+    inputs:
+      track:
+        type: string
+        required: true
+      llgo_commit:
+        type: string
+        required: true
+      llgo_tag:
+        type: string
   repository_dispatch:
     # The final event is for targeted retries after compatibility-only fixes;
     # it avoids rerunning the independent runtime-performance workflow.
@@ -17,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: llgo-open-source-compatibility-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.client_payload.llgo_tag || github.event.client_payload.llgo_commit }}
+  group: llgo-open-source-compatibility-${{ inputs.track || github.event_name }}-${{ github.event.pull_request.number || github.event.client_payload.llgo_tag || github.event.client_payload.llgo_commit || inputs.llgo_tag || inputs.llgo_commit }}
   # A lost hosted runner must not block the next release or targeted rerun.
   cancel-in-progress: true
 
@@ -30,13 +40,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Validate and check out the LLGo release
+      - name: Validate and check out the LLGo revision
         env:
+          MANUAL_BRANCH: ${{ inputs.track }}
           DISPATCH_EVENT: ${{ github.event.action }}
           DISPATCH_SOURCE_REPOSITORY: ${{ github.event.client_payload.source_repository }}
           DISPATCH_LLGO_REPOSITORY: ${{ github.event.client_payload.llgo_repository }}
-          DISPATCH_LLGO_COMMIT: ${{ github.event.client_payload.llgo_commit }}
-          DISPATCH_LLGO_TAG: ${{ github.event.client_payload.llgo_tag }}
+          DISPATCH_LLGO_COMMIT: ${{ github.event.client_payload.llgo_commit || inputs.llgo_commit }}
+          DISPATCH_LLGO_TAG: ${{ github.event.client_payload.llgo_tag || inputs.llgo_tag }}
         run: |
           set -euo pipefail
           ci/llgo-compatibility/checkout-release.sh
@@ -110,42 +121,16 @@ jobs:
           if-no-files-found: warn
 
       - name: Publish compatibility history to Pages
-        if: github.event_name == 'repository_dispatch'
+        if: github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
         env:
           PAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ci/llgo-compatibility/publish-release.sh compatibility
 
   deploy-pages:
-    concurrency:
-      group: llgo-binary-size-pages
-      cancel-in-progress: false
     if: github.event_name == 'repository_dispatch'
     needs: compatibility
-    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Check out Pages source
-        uses: actions/checkout@v4
-        with:
-          ref: pages
-          path: pages-source
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Build Pages with Jekyll
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: ./pages-source
-          destination: ./_site
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./_site
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    uses: ./.github/workflows/llgo-release-pages.yml

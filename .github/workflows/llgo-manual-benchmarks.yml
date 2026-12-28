@@ -1,0 +1,80 @@
+name: LLGo manual benchmarks
+run-name: LLGo ${{ inputs.track }} / ${{ inputs.suite }} / ${{ inputs.revision || 'branch tip' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: LLGo branch
+        type: choice
+        required: true
+        options: [main, dev]
+      revision:
+        description: LLGo release tag or full commit SHA (leave blank for the branch tip)
+        type: string
+      suite:
+        description: Benchmarks to publish
+        type: choice
+        required: true
+        options: [all, performance, compatibility]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.revision.outputs.commit }}
+      tag: ${{ steps.revision.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin one LLGo revision for both suites
+        id: revision
+        env:
+          LLGO_BRANCH: ${{ inputs.track }}
+          LLGO_REVISION: ${{ inputs.revision }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "Select main in the benchmarks workflow branch picker" >&2
+            exit 1
+          fi
+          ci/llgo-compatibility/resolve-manual.sh
+
+  performance:
+    needs: resolve
+    if: inputs.suite == 'all' || inputs.suite == 'performance'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/llgo-runtime-performance.yml
+    with:
+      track: ${{ inputs.track }}
+      llgo_commit: ${{ needs.resolve.outputs.commit }}
+      llgo_tag: ${{ needs.resolve.outputs.tag }}
+
+  compatibility:
+    needs: resolve
+    if: inputs.suite == 'all' || inputs.suite == 'compatibility'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/llgo-open-source-compatibility.yml
+    with:
+      track: ${{ inputs.track }}
+      llgo_commit: ${{ needs.resolve.outputs.commit }}
+      llgo_tag: ${{ needs.resolve.outputs.tag }}
+
+  # Deploy one Pages artifact per run, including when only one suite succeeded.
+  deploy-pages:
+    needs: [performance, compatibility]
+    if: >-
+      !cancelled() &&
+      (needs.performance.result == 'success' || needs.compatibility.result == 'success')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/llgo-release-pages.yml
