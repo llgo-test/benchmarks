@@ -89,13 +89,17 @@ jobs:
           GOBIN="$GITHUB_WORKSPACE/.ci/bin" \
             go install golang.org/x/perf/cmd/benchstat@v0.0.0-20260813145340-fd4a688df892
           mkdir -p .ci/bent-performance
+          config=configurations-llgo-performance.toml
+          if [[ "$LLGO_TRACK" == newgen ]]; then
+            config=configurations-llgo-performance-newgen.toml
+          fi
           (
             cd .ci/bent-performance
             "$GITHUB_WORKSPACE/.ci/bent" -I
             set +e
             "$GITHUB_WORKSPACE/.ci/bent" \
               -B=benchmarks-llgo-performance.toml \
-              -C=configurations-llgo-performance.toml \
+              -C="$config" \
               -N=5 -G
             bent_status=$?
             set -e

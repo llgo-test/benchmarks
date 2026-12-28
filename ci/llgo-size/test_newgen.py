@@ -12,6 +12,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SUITE = ROOT / ".github/workflows/llgo-binary-size-suite.yml"
+PERFORMANCE_WORKFLOW = ROOT / ".github/workflows/llgo-runtime-performance.yml"
 
 
 class NewGenTest(unittest.TestCase):
@@ -55,7 +56,7 @@ class NewGenTest(unittest.TestCase):
         configs = ROOT / "cmd/bent/configs"
         modes = tomllib.loads((configs / "configurations-llgo-newgen.toml").read_text())["Configurations"]
         self.assertEqual([mode["Name"] for mode in modes], ["Go", "LLGoNoLTO", "LLGoFullLTO"])
-        self.assertEqual([mode["BuildFlags"] for mode in modes[1:]], [["-lto=off"], ["-lto=full"]])
+        self.assertEqual([mode["BuildFlags"] for mode in modes[1:]], [["-Os", "-lto=off"], ["-Os", "-lto=full"]])
         cases = tomllib.loads((configs / "benchmarks-llgo-size.toml").read_text())["Benchmarks"]
         bench = self.root / "bench"
         bench.mkdir()
@@ -102,3 +103,27 @@ class NewGenTest(unittest.TestCase):
         self.assertTrue((data / "trends.json").is_file())
         with self.assertRaises(subprocess.CalledProcessError):
             self.command(*publish, LLGO_TRACK="legacy")
+
+    def test_newgen_performance_uses_explicit_o2_config(self):
+        configs = ROOT / "cmd/bent/configs"
+        legacy = tomllib.loads((configs / "configurations-llgo-performance.toml").read_text())["Configurations"]
+        newgen = tomllib.loads((configs / "configurations-llgo-performance-newgen.toml").read_text())["Configurations"]
+        self.assertEqual([mode["Name"] for mode in legacy], ["Go", "LLGo", "LLGoFullLTO"])
+        self.assertEqual([mode["Name"] for mode in newgen], ["Go", "LLGo", "LLGoFullLTO"])
+        self.assertNotIn("BuildFlags", legacy[1])
+        self.assertEqual(legacy[2]["BuildFlags"], ["-lto=full"])
+        self.assertEqual(newgen[0], legacy[0])
+        self.assertEqual([mode["BuildFlags"] for mode in newgen[1:]], [["-O2", "-lto=off"], ["-O2", "-lto=full"]])
+        for legacy_mode, newgen_mode in zip(legacy[1:], newgen[1:]):
+            for field in ("Compiler", "Root", "OmitVetFlag", "UseBuildCache", "RunFlags", "RunEnv"):
+                self.assertEqual(newgen_mode[field], legacy_mode[field])
+
+        block = PERFORMANCE_WORKFLOW.read_text().split("      - name: Run the selected Bent comparison", 1)[1]
+        script = textwrap.dedent(block.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        selection = script.split("mkdir -p .ci/bent-performance\n", 1)[1].split("(\n", 1)[0]
+        selection = selection + 'printf "%s\\n" "$config"\n'
+        self.assertIn('-C="$config"', script)
+        self.assertEqual(self.command("bash", "-c", selection, LLGO_TRACK="newgen").stdout.strip(),
+                         "configurations-llgo-performance-newgen.toml")
+        self.assertEqual(self.command("bash", "-c", selection, LLGO_TRACK="legacy").stdout.strip(),
+                         "configurations-llgo-performance.toml")

@@ -26,7 +26,8 @@ branch. The `ref` field identifies the benchmarks workflow checkout.
   `wasm_only` options still apply. The test job for a dev configuration
   change runs the standard suite on the PR without publishing.
 - Both branches measure the same nine native cases and verify DWARF pairs.
-  The dev branch uses Go 1.27.0, LLVM 23 and explicit `-lto=off` and `-lto=full`.
+  The dev branch uses Go 1.27.0, LLVM 23 and explicit `-Os -lto=off` and `-Os -lto=full`
+  (matching `main`'s default `-Os`, since `dev` defaults to `-O0`).
   It has no legacy pass plugin. Bent requests a full rebuild (`-a`) for
   all three compilers because the dev compiler does not
   produce a standard-library cache seed. Compare timings within one branch.
