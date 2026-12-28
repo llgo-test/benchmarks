@@ -19,7 +19,7 @@ function page(baseline, code = source, target = "wasip1", fetch = async () => ({
         return elements.get(selector);
       },
     },
-    fetch,
+    fetch, URLSearchParams, location: {search: "?source=pages"},
   });
   const ready = vm.runInContext(code, context);
   return { run: code => vm.runInContext(code, context), context, elements, ready };

@@ -121,7 +121,9 @@ class WasmSizeTest(unittest.TestCase):
             "js-wasm-tinygo.html",
             "linux.html",
             "linux-dwarf.html",
+            "board.js",
             "linux-board.js",
+            "wasm-board.js",
             "app.js",
             "wasm.js",
             "track.js",
@@ -634,7 +636,9 @@ class ArchiveCompatibilityTest(unittest.TestCase):
             self.assertIn("js-wasm.html", files)
             self.assertIn("js-wasm-tinygo.html", files)
             self.assertIn("index.html", files)
+            self.assertIn("board.js", files.splitlines())
             self.assertIn("linux-board.js", files.splitlines())
+            self.assertIn("wasm-board.js", files.splitlines())
             self.assertEqual((pages / "wasm-tinygo.html").read_bytes(), (HERE.parent / "llgo-size" / "site" / "wasm-tinygo.html").read_bytes())
 
 

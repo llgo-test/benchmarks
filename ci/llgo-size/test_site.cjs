@@ -221,7 +221,7 @@ const views = ['index.html', 'wasm-tinygo.html', 'js-wasm.html', 'js-wasm-tinygo
 test('archive views keep navigation, raw files, run requests and trends on the selected track', async () => {
   for (const file of views) {
     for (const query of ['', '?track=dev']) {
-      const archive = file.startsWith('linux') ? (query ? '&' : '?') + 'source=pages' : '';
+      const archive = (query ? '&' : '?') + 'source=pages';
       const p = await loadView(file, query + archive);
       assert.equal(p.external.length, 0);
       const root = query ? 'newgen/data/' : 'data/';
@@ -255,7 +255,7 @@ test('archive views keep navigation, raw files, run requests and trends on the s
 
 test('old history links select the same data and use branch names for navigation', async () => {
   for (const [track, branch] of [['newgen', 'dev'], ['legacy', 'main'], ['main', 'main']]) {
-    const p = await loadView('index.html', '?track=' + track);
+    const p = await loadView('index.html', '?track=' + track + '&source=pages');
     assert.equal(p.dataset.track, branch);
     assert.equal(p.requests[0], (branch === 'dev' ? 'newgen/' : '') + 'data/wasm/index.json');
     assert.equal(p.switches.find(a => a['aria-current']).href, 'index.html' + (branch === 'dev' ? '?track=dev' : ''));
@@ -324,7 +324,7 @@ test('missing dev indexes show a pending view without reading main data', async 
     assert.deepEqual(p.requests, [p.raw.href]);
     assert.equal(p.dataset.pending, 'true');
   }
-  const unknown = await loadView('index.html', '?track=unrecognized');
+  const unknown = await loadView('index.html', '?track=unrecognized&source=pages');
   assert.equal(unknown.requests[0], 'data/wasm/index.json');
 });
 
@@ -336,8 +336,8 @@ test('a JS-only tsgo revision leaves standard WASM results and target-specific l
   };
   for (let i = 0; i < 6; i++) history['older' + i] = history.standard;
   history.oldest = {benchmarks: [row('other', 'wasip1'), row('other-js', 'js')]};
-  const wasi = await loadView('index.html', '?track=dev', {history});
-  const js = await loadView('js-wasm.html', '?track=dev', {history});
+  const wasi = await loadView('index.html', '?track=dev&source=pages', {history});
+  const js = await loadView('js-wasm.html', '?track=dev&source=pages', {history});
   for (const [view, latest, ids] of [[wasi, 'standard', ['gcd', 'other']], [js, 'latest', ['tsgo', 'gcd-js', 'other-js']]]) {
     assert.deepEqual(Array.from(view.evaluate('wasmState.applications.map(row => row.id)')), ids);
     assert.equal(view.elements.get('#wasm-raw').href, 'newgen/data/runs/' + latest + '/results.json');
@@ -350,7 +350,7 @@ test('a JS-only tsgo revision leaves standard WASM results and target-specific l
       assert.ok(view.elements.get('#wasm-application-select').innerHTML.includes('value="' + id + '"'));
     }
   }
-  const awaiting = await loadView('index.html', '?track=dev', {history: {latest: history.latest}});
+  const awaiting = await loadView('index.html', '?track=dev&source=pages', {history: {latest: history.latest}});
   assert.equal(awaiting.dataset.pending, 'true');
 });
 
@@ -581,5 +581,119 @@ test('a broken Pages trend file still plots the visible commits without a reques
     assert.match(p.elements.get('#trend-chart').innerHTML, /100\.0% of Go/);
     await p.evaluate("state.activeBenchmark = 'Example'; renderTrend()");
     assert.match(p.elements.get('#trend-chart').innerHTML, /108 B/);
+  }
+});
+
+function wasmBoardHistory(track) {
+  const modes = track === 'dev' ? ['LLGoNoLTO', 'LLGoFullLTO'] :
+    ['LLGoNoLTO', 'LLGoDeadcodeDrop', 'LLGoFullLTONoGlobalDCE', 'LLGoFullLTOGlobalDCE'];
+  const prefix = 'llgo.' + track + '.wasm.';
+  const row = (id, goos) => ({id, target: {goos}, command: id, kind: 'test', goVersion: '1.27.0'});
+  const rows = [row('small', 'wasip1'), row('large', 'wasip1'), row('small-js', 'js'), row('tsgo', 'js')];
+  const points = ['a', 'b'].map((letter, i) => {
+    const x = letter.repeat(40), order = 10 + i * 3;
+    const run = {key: x, llgoCommit: x, llgoMainIndex: order, llgoTrack: track,
+      path: 'wasm/runs/' + x + '/results.json', llgoRepository: 'xgo-dev/llgo'};
+    const apps = i ? [{...rows[3], builds: {LLGoNoLTO: {status: 'timeout'}}}] : rows;
+    return {x, order, y: [apps.length], meta: {run, rows: apps, revision: letter.repeat(64)}};
+  });
+  const result = {runs: {id: prefix + 'runs', unit: 'rows', series: ['Benchmarks'], points}};
+  function add(name, apps, configs, sizes) {
+    const series = apps.flatMap(row => configs.map(c => row.id + '.' + c));
+    result[name] = {id: prefix + name, unit: 'B', series, points: points.map(({x, order, meta}, i) =>
+      ({x, order, meta: {revision: meta.revision}, y: series.map((_, j) => sizes[i][j] ?? null)}))};
+  }
+  add('baseline', rows, ['Go', 'TinyGo'], [[100, 50, 900, 450, 100, 50, 900, 450], [null, null, null, null, null, null, 300]]);
+  // The target series need not follow the baseline, metric or catalog order.
+  for (const [name, offset] of [['wasi', 0], ['js', 2]]) {
+    const y = Array(modes.length * 2).fill(null);
+    y[0] = 450;
+    y[modes.length] = 200;
+    y[modes.length + 1] = 150;
+    add(name, rows.slice(offset, offset + 2).reverse(), modes, [y, []]);
+    result[name].points.reverse();
+  }
+  return result;
+}
+
+test('all WASM views join three Board datasets, keep valid pairs and handle a tsgo-only tip', async () => {
+  for (const track of ['main', 'dev']) {
+    for (const file of views.slice(0, 4)) {
+      const charts = [];
+      const widget = {render(host, data, options) { charts.push({host, data, options}); }};
+      const p = await loadView(file, track === 'dev' ? '?track=dev' : '', {board: wasmBoardHistory(track), widget});
+      const js = file.startsWith('js-'), tiny = file.includes('tinygo'), name = tiny ? 'TinyGo' : 'Go';
+      assert.match(p.elements.get('#wasm-status').textContent, /^Board · 2 revisions · 2 applications/);
+      assert.deepEqual(p.requests, ['runs', 'baseline', js ? 'js' : 'wasi'].map(suffix =>
+        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.wasm.' + suffix + '?limit=0'));
+      assert.equal(p.external.length, 1);
+      assert.match(p.external[0].integrity, /^sha384-/);
+      const latest = (js ? 'b' : 'a').repeat(40);
+      const root = track === 'dev' ? 'newgen/data/' : 'data/';
+      assert.equal(p.elements.get('#wasm-raw').href, root + 'wasm/runs/' + latest + '/results.json');
+      assert.match(p.elements.get('#wasm-application-select').innerHTML, /^<option value="all" selected>All/);
+      const table = p.elements.get('#wasm-size-grid').innerHTML;
+      assert.match(table, /Go toolchain 1\.27\.0/);
+      if (js) assert.match(table, /Build timed out/);
+      else {
+        assert.doesNotMatch(table, /tsgo|Build timed out/);
+        assert.ok(p.elements.get('#wasm-geomean').innerHTML.includes(tiny ? '2.000x' : '1.000x'));
+      }
+      const {data, options} = charts[0];
+      assert.equal(data.unit, name + ' = 100%');
+      assert.equal(data.series.length, track === 'dev' ? 3 : 5);
+      assert.match(data.title, /Arithmetic mean/);
+      assert.equal(options.formatValue(0.0234), '0.0234%');
+      assert.deepEqual(Array.from(data.points[0].y.slice(0, 3)), tiny ? [100, 250, 300] : [100, 125, 150]);
+      assert.match(data.points[0].meta.Samples, /no LTO 2/);
+      assert.equal(data.points[1].meta.Commit, 'https://github.com/xgo-dev/llgo/commit/' + 'b'.repeat(40));
+      assert.equal(data.points[1].y[0], js && !tiny ? 100 : null);
+      assert.equal(data.points[1].meta.Status, js ? undefined : 'No WASI results published for this commit.');
+      if (!js) assert.equal(data.points[1].meta.Samples, undefined);
+      assert.equal(data.points[1].y[1], null);
+      assert.match(p.evaluate('wasmDom.coverage.innerHTML'), js ? /no LTO 0\/1/ : /no LTO 2\/2/);
+      await p.evaluate("wasmState.activeApplication = '" + (js ? 'small-js' : 'small') +
+        "'; wasmState.activeCompilers.delete(wasmBaseline); wasmRenderTrend()");
+      assert.equal(charts[1].host, charts[0].host);
+      assert.equal(charts[1].options.visible[0], 1);
+      assert.equal(charts[1].data.points[0].y[1], tiny ? 400 : 200);
+      assert.equal(charts[1].data.points[0].meta.Samples, undefined);
+      assert.equal(p.evaluate('wasmDom.coverage.hidden'), true);
+      assert.equal(p.requests.length, 3);
+    }
+  }
+});
+
+test('missing or inconsistent WASM metrics use one complete Pages snapshot', async () => {
+  for (const breakData of [
+    b => delete b.baseline,
+    b => b.baseline.series[0] = 'small.Unknown',
+    b => b.wasi.points.pop(),
+    b => b.wasi.points[0].order++,
+    b => b.wasi.points[0].meta.revision = 'c'.repeat(64),
+    b => b.runs.points[0].meta.rows[0].target.goos = 'js',
+    b => b.runs.points[0].meta.run.path = '../not-a-report',
+    b => b.baseline.points[0].y[0] = 0,
+  ]) {
+    const board = wasmBoardHistory('dev');
+    breakData(board);
+    const p = await loadView('index.html', '?track=dev', {board});
+    assert.match(p.elements.get('#wasm-status').textContent, /^Pages \(Board unavailable\)/);
+    assert.ok(p.requests.slice(3).every(url => url.startsWith('newgen/data/')));
+    assert.equal(p.evaluate('wasmState.latest.key'), 'abc');
+    assert.match(p.elements.get('#wasm-trend-chart').innerHTML, /history-point/);
+  }
+});
+
+test('WASM SVG retains Board ratios and commit links if widget loading or rendering fails', async () => {
+  for (const widget of [undefined, {render() { throw new Error('widget failed'); }}]) {
+    const board = wasmBoardHistory('dev');
+    board.runs.points.pop(); // A metric can be published before its catalog entry.
+    const p = await loadView('js-wasm.html', '?track=newgen', {board, widget});
+    assert.match(p.elements.get('#wasm-status').textContent, /^Board · 1 revision ·/);
+    const html = p.elements.get('#wasm-trend-chart').innerHTML;
+    assert.match(html, /history-point-link.*125\.0% of Go \(n=2\)/);
+    assert.match(html, /Latest application coverage/);
+    assert.equal(p.requests.length, 3);
   }
 });

@@ -211,3 +211,73 @@ optimizer memory use. Compiler flags are unchanged. Each tsgo configuration
 has a 3600-second build timeout to test whether the previous 1200-second
 timeouts were caused by slower single-threaded builds; standard WASM and
 native builds retain their 1200-second limits.
+
+## WASM history on Board
+
+The four views read [Board](https://board.xgo.dev) without credentials.
+The status badge shows the current source. Each page requests three datasets
+for `main` or `dev` in parallel. For example, the WASI view on `dev` uses
+`llgo.dev.wasm.runs`, `llgo.dev.wasm.baseline` and `llgo.dev.wasm.wasi`.
+Switching between applications or history ranges reuses the loaded data.
+
+| Suffix | Contents | main columns | dev columns |
+| --- | --- | ---: | ---: |
+| `baseline` | Go and TinyGo bytes for both targets | 46 | 54 |
+| `wasi` | LLGo bytes for WASI | 44 | 26 |
+| `js` | LLGo bytes for JS/WASM | 48 | 28 |
+| `runs` | Application count, run metadata, rows and build failures | 1 | 1 |
+
+Board allows 64 columns per dataset. The publisher fixes `applicationID.configuration`
+columns in manifest order, with the additional dev applications last.
+Adding, removing or reordering applications or compilers requires planning
+a schema migration first. The writer stops if a dataset's columns change.
+
+Each point uses the full LLGo commit SHA and its first-parent position.
+The publisher writes the three byte datasets first, checks the results,
+then publishes the run catalog. The catalog records which applications
+were actually attempted, including builds that failed. Missing bytes stay
+null. Historical schema-v1 LLGo measurements map only to no LTO.
+A commit with only a JS result leaves a gap in WASI history. The WASI
+summary and download links continue to use the latest WASI report.
+
+When a second suite arrives for the same SHA, the publisher reads the merged
+Pages report and replaces that revision. All four points carry a common
+version in `meta.revision`. The dashboard matches by SHA and checks the
+position and version before using the data. A mismatch, a read error or
+an eight-second timeout switches the whole page to the original archive.
+Use `?source=pages` or `?track=dev&source=pages` for direct comparison.
+The raw JSON and TSV links always refer to Pages.
+
+The page computes the ratios, ranks and coverage before calling
+`Board.render`. Use the arrow keys to inspect a point, or click to hold
+the details and follow its Commit link. If the pinned widget cannot load
+or render, the built-in SVG uses the same data and links points directly
+to commits.
+
+### Publishing and verification
+
+[Sync WASM benchmarks to Board](../../.github/workflows/llgo-wasm-board-sync.yml)
+runs after binary-size or site-refresh workflows finish on the canonical
+main branch, including partial publications from failed builds. It also
+runs when the synchronization code or manifests change on main. The job
+checks out the latest `pages` branch, so Board can briefly lag publication.
+Linux synchronization runs separately.
+
+For a read-only comparison against a current checkout of `pages`, run
+
+```sh
+python3 ci/llgo-size/sync_board.py /path/to/pages --suite wasm
+python3 ci/llgo-size/sync_board.py /path/to/pages --suite wasm --track dev
+```
+
+A matching archive reports zero new and zero changed points for every dataset.
+The manual workflow defaults to a preview. Select **Write differences to Board**
+to apply and verify a correction. The publisher never deletes points.
+
+Restrict the `board-wasm` environment to the `main` branch. Use a separate
+writer for each dataset with insert and rewrite within seven days of first
+insertion, with deletion disabled. Store tokens as environment secrets
+`BOARD_WASM_<TRACK>_<SUFFIX>` in uppercase, for example `BOARD_WASM_DEV_JS`.
+Rotate each token before expiry. For older corrections follow the
+[writer procedure](../llgo-size/README.md#writer-setup-and-correction)
+with the WASM environment and `--suite wasm`.
