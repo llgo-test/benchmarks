@@ -41,6 +41,8 @@ published_run_dir="$compatibility_dir/runs/$run_key"
 mkdir -p "$published_run_dir/raw"
 cp "$result_json" "$published_run_dir/results.json"
 for config in Go LLGo; do
+  # A retry can fail before producing output. Never serve a previous run's log.
+  rm -f "$published_run_dir/raw/$config.log" "$published_run_dir/raw/$config.stdout"
   if [[ -s "$run_dir/$config.log" ]]; then
     cp "$run_dir/$config.log" "$published_run_dir/raw/$config.log"
   fi

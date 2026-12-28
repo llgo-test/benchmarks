@@ -155,12 +155,36 @@ class ReleaseTest(unittest.TestCase):
                     self.checkout(commit, tag, **override)
                 self.assertIn(reason, raised.exception.stderr)
 
-    def test_newgen_and_legacy_publications_share_only_the_pages_checkout(self):
+    def pages_repository(self):
         pages = self.root / "pages"
         remote = self.root / "remote"
         self.command("git", "init", "--bare", remote)
         self.command("git", "init", "-b", "pages", pages)
         self.command("git", "remote", "add", "origin", remote, cwd=pages)
+        return pages, remote
+
+    def test_retry_drops_stale_compatibility_output(self):
+        pages, _ = self.pages_repository()
+        run = self.root / "run"
+        (run / "bench").mkdir(parents=True)
+        commit = "b" * 40
+        (run / "results.json").write_text(json.dumps({"run": {"llgoCommit": commit}}))
+        log = run / "LLGo.log"
+        stdout = run / "bench/run.LLGo.stdout"
+        log.write_text("first run")
+        stdout.write_text("first results")
+        publish = CI / "llgo-compatibility/publish.sh"
+        self.command(publish, run, pages, CI / "llgo-size/site")
+        raw = pages / "data/compatibility/runs" / commit / "raw"
+        self.assertEqual((raw / "LLGo.stdout").read_text(), "first results")
+        stdout.unlink()
+        log.write_text("retry")
+        self.command(publish, run, pages, CI / "llgo-size/site")
+        self.assertEqual((raw / "LLGo.log").read_text(), "retry")
+        self.assertFalse((raw / "LLGo.stdout").exists())
+
+    def test_newgen_and_legacy_publications_share_only_the_pages_checkout(self):
+        pages, remote = self.pages_repository()
         (pages / "index.html").write_text("keep existing site")
         site = self.root / "site"
         shutil.copytree(CI / "llgo-size/site", site)
