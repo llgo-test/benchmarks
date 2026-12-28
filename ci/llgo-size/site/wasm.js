@@ -438,6 +438,7 @@ function wasmRenderBoard(documents, runs) {
     colors: wasmCompilerColors, visible: selected.map(item => item.index),
     formatValue: wasmTrendPercent, formatX: sha => sha.slice(0, 7),
   });
+  addBoardPointMarkers(wasmDom.boardBand, selected, points.length, wasmCompilerColors);
 }
 
 async function wasmRenderTrend() {

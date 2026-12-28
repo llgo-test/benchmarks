@@ -664,6 +664,19 @@ test('all WASM views join three Board datasets, keep valid pairs and handle a ts
   }
 });
 
+test('WASM Board dots follow visible compiler colors and skip the missing WASI tip', async () => {
+  const overlays = [];
+  const widget = {render(host) {
+    host.firstElementChild = {shadowRoot: {append(svg) { overlays.push(svg); }}};
+  }};
+  const p = await loadView('index.html', '?track=dev', {board: wasmBoardHistory('dev'), widget});
+  assert.match(overlays[0].innerHTML, /circle:nth-of-type\(3\)/);
+  await p.evaluate('wasmState.activeCompilers = new Set(["LLGoNoLTO"]); wasmRenderTrend()');
+  assert.equal((overlays[1].innerHTML.match(/<marker /g) || []).length, 1);
+  assert.match(overlays[1].innerHTML, /path\[stroke="#2457d6"\].*marker: url\(#dot-1\)/);
+  assert.match(overlays[1].innerHTML, /circle:nth-of-type\(1\)/);
+});
+
 test('missing or inconsistent WASM metrics use one complete Pages snapshot', async () => {
   for (const breakData of [
     b => delete b.baseline,

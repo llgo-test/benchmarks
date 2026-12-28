@@ -79,3 +79,32 @@ function loadBoardWidget(onReady) {
   script.onload = () => onReady(window.Board);
   document.head.append(script);
 }
+
+// Board omits dots on dense lines. Mark the existing SVG vertices so gaps
+// and point positions always follow the widget's paths.
+function addBoardPointMarkers(host, selected, runCount, colors) {
+  const root = host.firstElementChild?.shadowRoot;
+  if (!root || runCount < 2) return;
+  const measured = selected.reduce((n, item) => n + item.points.filter(Boolean).length, 0);
+  if (!measured) return;
+
+  // Keep the definitions outside the plot so they survive Board's resize redraws.
+  const dots = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  dots.style.cssText = "position:absolute;width:0;height:0";
+  dots.setAttribute("aria-hidden", "true");
+  const rules = selected.map(({index}) =>
+    `svg[role="slider"] > path[stroke="${colors[index]}"] { marker: url(#dot-${index}) }`);
+  const markers = selected.map(({index}) => `
+    <marker id="dot-${index}" markerUnits="userSpaceOnUse" markerWidth="6" markerHeight="6" refX="3" refY="3">
+      <circle cx="3" cy="3" r="2" fill="${colors[index]}"/>
+    </marker>`);
+  // Use about a third of the point spacing for the radius. Disable markers
+  // when Board draws every observation itself (cursor dots are nested in a g).
+  dots.innerHTML = `<style>
+    :host { container-type: inline-size }
+    marker circle { r: clamp(1.25px, 34cqw / ${runCount - 1}, 2.2px) }
+    ${rules.join("\n")}
+    svg[role="slider"]:has(> circle:nth-of-type(${measured})) > path { marker: none }
+  </style><defs>${markers.join("")}</defs>`;
+  root.append(dots);
+}
