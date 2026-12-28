@@ -215,7 +215,8 @@ python3 ci/llgo-size/sync_board.py /path/to/pages --track dev
 ```
 
 Each dataset uses the full LLGo SHA as X and the first-parent index as
-its order. IDs use `llgo.main.linux.` or `llgo.dev.linux.` followed by
+its order. Manual main builds without a first-parent position stay on
+Pages until they receive an index. IDs use `llgo.main.linux.` or `llgo.dev.linux.` followed by
 `withdwarf`, `withoutdwarf` (bytes), `wall`, `cpu` (nanoseconds), or `runs`.
 Metric columns use `case.configuration`. Missing values remain null.
 The run catalog is published last, after checking the metric writes.

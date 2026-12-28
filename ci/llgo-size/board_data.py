@@ -130,10 +130,17 @@ def _convert(data, track, index):
     for entry in reversed(index["runs"]):
         key, order = entry["key"], entry["llgoMainIndex"]
         if (not re.fullmatch(r"[a-f0-9]{40}", key) or entry["path"] != f"runs/{key}/results.json"
-                or key in seen or type(order) is not int or not 0 < order < 2**53
-                or (catalog and order <= catalog[-1]["order"])):
-            raise ValueError("invalid Linux run key, path or order")
+                or key in seen):
+            raise ValueError("invalid Linux run key or path")
         seen.add(key)
+        # Manual main builds outside the first-parent chain are archived
+        # without a position. Keep them on Pages until they have an index.
+        if track == "main" and order is None:
+            print(f"main: skipping {key} without a first-parent position")
+            continue
+        if (type(order) is not int or not 0 < order < 2**53
+                or (catalog and order <= catalog[-1]["order"])):
+            raise ValueError("invalid Linux run order")
         path = data / entry["path"]
         report = _read(path)
         run, labels = _metadata(entry, report, track)

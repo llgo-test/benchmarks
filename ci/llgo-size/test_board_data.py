@@ -97,6 +97,18 @@ class BoardDataTest(unittest.TestCase):
         self.assertEqual(result[2]["points"][1]["y"][6], 41)
         self.assertEqual(result[3]["points"][1]["y"][6], 60)
 
+    def test_off_branch_main_build_has_no_board_position(self):
+        other = "e" * 40
+        self.index["runs"].append({"key": other, "llgoCommit": other, "llgoMainIndex": None,
+                                   "path": f"runs/{other}/results.json"})
+        self.write()
+        for d in datasets(self.root, "main"):
+            self.assertEqual([p["x"] for p in d["points"]], [self.key])
+        self.data = self.root / "newgen/data"
+        self.write()
+        with self.assertRaisesRegex(ValueError, "run order"):
+            next(datasets(self.root, "dev"))
+
     def test_duplicate_run_is_rejected_before_yielding_any_dataset(self):
         self.index["runs"].append(dict(self.entry, llgoMainIndex=30))
         self.write()
