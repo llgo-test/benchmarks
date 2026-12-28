@@ -1,0 +1,1603 @@
+{
+  "schemaVersion": 1,
+  "format": "benchstat",
+  "run": {
+    "id": "52229504991",
+    "attempt": 1,
+    "number": 1,
+    "createdAt": "2026-12-28T06:28:28.146667Z",
+    "repository": "llgo-test/benchmarks",
+    "sourceCommit": "6bba4c8398acaca0ac39857c7c4b0a60e94a0f80",
+    "ref": "main",
+    "llgoRepository": "xgo-dev/llgo",
+    "llgoCommit": "7f4df7e680ddc9b057d44de4c130662fca9e6c50",
+    "llgoTag": "",
+    "llgoTrack": "newgen",
+    "goVersion": "1.27.0",
+    "llvmVersion": "23",
+    "event": "workflow_dispatch",
+    "workflowUrl": "https://github.com/llgo-test/benchmarks/actions/runs/52229504991",
+    "runnerOS": "Linux",
+    "runnerArch": "X64",
+    "runnerImage": "ubuntu24",
+    "repetitions": 5,
+    "benchmarkEnvironment": {
+      "goos": "linux",
+      "goarch": "amd64",
+      "cpu": "AMD EPYC 9V74 80-Core Processor                "
+    }
+  },
+  "configs": [
+    "Go",
+    "LLGo",
+    "LLGoFullLTO"
+  ],
+  "metric": "sec/op",
+  "benchmarks": [
+    {
+      "shortname": "benhoyt_goawk-BuiltinGsubAmpersand",
+      "suite": "benhoyt_goawk",
+      "case": "BuiltinGsubAmpersand",
+      "benchmark": "BuiltinGsubAmpersand",
+      "values": {
+        "Go": {
+          "value": 9.798e-06,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 3.1967e-05,
+          "ci": "2%",
+          "delta": "+226.26%",
+          "deltaPercent": 226.26,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 8.622e-06,
+          "ci": "1%",
+          "delta": "-12.00%",
+          "deltaPercent": -12.0,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "benhoyt_goawk-NativeFunc",
+      "suite": "benhoyt_goawk",
+      "case": "NativeFunc",
+      "benchmark": "NativeFunc",
+      "values": {
+        "Go": {
+          "value": 4.9610000000000004e-06,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 5.4462e-05,
+          "ci": "1%",
+          "delta": "+997.80%",
+          "deltaPercent": 997.8,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.4001e-05,
+          "ci": "1%",
+          "delta": "+182.22%",
+          "deltaPercent": 182.22,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "benhoyt_goawk-RecursiveFunc",
+      "suite": "benhoyt_goawk",
+      "case": "RecursiveFunc",
+      "benchmark": "RecursiveFunc",
+      "values": {
+        "Go": {
+          "value": 8.473e-06,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 4.1705e-05,
+          "ci": "0%",
+          "delta": "+392.21%",
+          "deltaPercent": 392.21,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.3307000000000002e-05,
+          "ci": "1%",
+          "delta": "+57.05%",
+          "deltaPercent": 57.05,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "benhoyt_goawk-SimpleBuiltins",
+      "suite": "benhoyt_goawk",
+      "case": "SimpleBuiltins",
+      "benchmark": "SimpleBuiltins",
+      "values": {
+        "Go": {
+          "value": 4.5380000000000005e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 4.0370000000000005e-06,
+          "ci": "0%",
+          "delta": "+789.60%",
+          "deltaPercent": 789.6,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 8.454e-07,
+          "ci": "2%",
+          "delta": "+86.29%",
+          "deltaPercent": 86.29,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "bloom_bits-BitSetExtractDeposit%2Fsize%3D64%2Ffn%3DDepositTo",
+      "suite": "bloom_bits",
+      "case": "BitSetExtractDeposit/size=64/fn=DepositTo",
+      "benchmark": "BitSetExtractDeposit",
+      "values": {
+        "Go": {
+          "value": 1.752e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 5.916e-08,
+          "ci": "2%",
+          "delta": "+237.67%",
+          "deltaPercent": 237.67,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.4980000000000002e-08,
+          "ci": "0%",
+          "delta": "-14.50%",
+          "deltaPercent": -14.5,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "commonmark_markdown-RenderSpecNoHTML",
+      "suite": "commonmark_markdown",
+      "case": "RenderSpecNoHTML",
+      "benchmark": "RenderSpecNoHTML",
+      "values": {
+        "Go": {
+          "value": 0.0035156130000000003,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 0.024833794000000003,
+          "ci": "1%",
+          "delta": "+606.39%",
+          "deltaPercent": 606.39,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.0033170110000000004,
+          "ci": "1%",
+          "delta": "-5.65%",
+          "deltaPercent": -5.65,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "dustin_broadcast-ParallelBrodcast",
+      "suite": "dustin_broadcast",
+      "case": "ParallelBrodcast",
+      "benchmark": "ParallelBrodcast",
+      "values": {
+        "Go": {
+          "value": 4.337e-07,
+          "ci": "5%"
+        },
+        "LLGo": {
+          "value": 8.241000000000001e-07,
+          "ci": "1%",
+          "delta": "+90.02%",
+          "deltaPercent": 90.02,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.8810000000000005e-07,
+          "ci": "0%",
+          "delta": "-33.57%",
+          "deltaPercent": -33.57,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "dustin_humanize-BigCommas",
+      "suite": "dustin_humanize",
+      "case": "BigCommas",
+      "benchmark": "BigCommas",
+      "values": {
+        "Go": {
+          "value": 3.069e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 1.173e-06,
+          "ci": "2%",
+          "delta": "+282.21%",
+          "deltaPercent": 282.21,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.4300000000000004e-07,
+          "ci": "14%",
+          "delta": "+11.76%",
+          "deltaPercent": 11.76,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "dustin_humanize-Commaf",
+      "suite": "dustin_humanize",
+      "case": "Commaf",
+      "benchmark": "Commaf",
+      "values": {
+        "Go": {
+          "value": 1.6650000000000002e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 5.551000000000001e-07,
+          "ci": "1%",
+          "delta": "+233.39%",
+          "deltaPercent": 233.39,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.467e-07,
+          "ci": "1%",
+          "delta": "-11.89%",
+          "deltaPercent": -11.89,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "dustin_humanize-ParseBytes",
+      "suite": "dustin_humanize",
+      "case": "ParseBytes",
+      "benchmark": "ParseBytes",
+      "values": {
+        "Go": {
+          "value": 5.9600000000000004e-08,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 2.924e-07,
+          "ci": "2%",
+          "delta": "+390.60%",
+          "deltaPercent": 390.6,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 5.9210000000000005e-08,
+          "ci": "2%",
+          "delta": "~",
+          "deltaPercent": null,
+          "p": "p=0.421 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "dustin_humanize-ParseSI",
+      "suite": "dustin_humanize",
+      "case": "ParseSI",
+      "benchmark": "ParseSI",
+      "values": {
+        "Go": {
+          "value": 2.764e-07,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 1.212e-06,
+          "ci": "2%",
+          "delta": "+338.49%",
+          "deltaPercent": 338.49,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.909e-07,
+          "ci": "3%",
+          "delta": "+5.25%",
+          "deltaPercent": 5.25,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "ericlagergren_decimal-Mandelbrot_decimal_GDA_9",
+      "suite": "ericlagergren_decimal",
+      "case": "Mandelbrot_decimal_GDA_9",
+      "benchmark": "Mandelbrot_decimal_GDA_9",
+      "values": {
+        "Go": {
+          "value": 1.4743987090000001,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 9.257903908000001,
+          "ci": "0%",
+          "delta": "+527.91%",
+          "deltaPercent": 527.91,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.4087142480000003,
+          "ci": "2%",
+          "delta": "+63.37%",
+          "deltaPercent": 63.37,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "ericlagergren_decimal-Pi%2Ffoo%3Dapmckinlay%2Fprec%3D19",
+      "suite": "ericlagergren_decimal",
+      "case": "Pi/foo=apmckinlay/prec=19",
+      "benchmark": "Pi",
+      "values": {
+        "Go": {
+          "value": 1.4000000000000001e-06,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 4.689e-06,
+          "ci": "0%",
+          "delta": "+234.93%",
+          "deltaPercent": 234.93,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.258e-06,
+          "ci": "0%",
+          "delta": "-10.14%",
+          "deltaPercent": -10.14,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "ericlagergren_decimal-Pi%2Ffoo%3Dcockroachdb%2Fapd%2Fprec%3D100",
+      "suite": "ericlagergren_decimal",
+      "case": "Pi/foo=cockroachdb/apd/prec=100",
+      "benchmark": "Pi",
+      "values": {
+        "Go": {
+          "value": 0.0038295010000000003,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 0.027981787,
+          "ci": "0%",
+          "delta": "+630.69%",
+          "deltaPercent": 630.69,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.005052663000000001,
+          "ci": "2%",
+          "delta": "+31.94%",
+          "deltaPercent": 31.94,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "ericlagergren_decimal-Pi%2Ffoo%3Dgo-inf%2Fprec%3D100",
+      "suite": "ericlagergren_decimal",
+      "case": "Pi/foo=go-inf/prec=100",
+      "benchmark": "Pi",
+      "values": {
+        "Go": {
+          "value": 6.342400000000001e-05,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 0.000227836,
+          "ci": "6%",
+          "delta": "+259.23%",
+          "deltaPercent": 259.23,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 4.8982000000000006e-05,
+          "ci": "1%",
+          "delta": "-22.77%",
+          "deltaPercent": -22.77,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_community-NewDirectedLayers%2FgraphSize%3D10%2CnumGraphs%3D1",
+      "suite": "gonum_community",
+      "case": "NewDirectedLayers/graphSize=10,numGraphs=1",
+      "benchmark": "NewDirectedLayers",
+      "values": {
+        "Go": {
+          "value": 8.744e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 2.753e-06,
+          "ci": "1%",
+          "delta": "+214.84%",
+          "deltaPercent": 214.84,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 7.953e-07,
+          "ci": "2%",
+          "delta": "-9.05%",
+          "deltaPercent": -9.05,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_community-NewDirectedLayers%2FgraphSize%3D1000%2CnumGraphs%3D1",
+      "suite": "gonum_community",
+      "case": "NewDirectedLayers/graphSize=1000,numGraphs=1",
+      "benchmark": "NewDirectedLayers",
+      "values": {
+        "Go": {
+          "value": 0.000101444,
+          "ci": "5%"
+        },
+        "LLGo": {
+          "value": 0.00034125800000000005,
+          "ci": "0%",
+          "delta": "+236.40%",
+          "deltaPercent": 236.4,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.00010340800000000001,
+          "ci": "1%",
+          "delta": "~",
+          "deltaPercent": null,
+          "p": "p=0.151 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_community-NewUndirectedLayers%2FgraphSize%3D1000%2CnumGraphs%3D10",
+      "suite": "gonum_community",
+      "case": "NewUndirectedLayers/graphSize=1000,numGraphs=10",
+      "benchmark": "NewUndirectedLayers",
+      "values": {
+        "Go": {
+          "value": 0.00129342,
+          "ci": "5%"
+        },
+        "LLGo": {
+          "value": 0.0039733450000000005,
+          "ci": "1%",
+          "delta": "+207.20%",
+          "deltaPercent": 207.2,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.001210514,
+          "ci": "1%",
+          "delta": "-6.41%",
+          "deltaPercent": -6.41,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_lapack_native-Dgeev%2FCirculant5",
+      "suite": "gonum_lapack_native",
+      "case": "Dgeev/Circulant5",
+      "benchmark": "Dgeev",
+      "values": {
+        "Go": {
+          "value": 6.488e-06,
+          "ci": "4%"
+        },
+        "LLGo": {
+          "value": 3.6675000000000004e-05,
+          "ci": "1%",
+          "delta": "+465.27%",
+          "deltaPercent": 465.27,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 6.44e-06,
+          "ci": "1%",
+          "delta": "~",
+          "deltaPercent": null,
+          "p": "p=0.310 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-AddScaledVec10Inc1",
+      "suite": "gonum_mat",
+      "case": "AddScaledVec10Inc1",
+      "benchmark": "AddScaledVec10Inc1",
+      "values": {
+        "Go": {
+          "value": 1.4230000000000002e-07,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 1.136e-06,
+          "ci": "0%",
+          "delta": "+698.31%",
+          "deltaPercent": 698.31,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.8160000000000003e-07,
+          "ci": "5%",
+          "delta": "+97.89%",
+          "deltaPercent": 97.89,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-CholeskyFactorize%2Fn%3D10",
+      "suite": "gonum_mat",
+      "case": "CholeskyFactorize/n=10",
+      "benchmark": "CholeskyFactorize",
+      "values": {
+        "Go": {
+          "value": 2.4340000000000003e-06,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 1.375e-05,
+          "ci": "1%",
+          "delta": "+464.91%",
+          "deltaPercent": 464.91,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.173e-06,
+          "ci": "1%",
+          "delta": "-10.72%",
+          "deltaPercent": -10.72,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-CholeskyInverseTo%2Fn%3D100",
+      "suite": "gonum_mat",
+      "case": "CholeskyInverseTo/n=100",
+      "benchmark": "CholeskyInverseTo",
+      "values": {
+        "Go": {
+          "value": 0.000194033,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 0.001593182,
+          "ci": "0%",
+          "delta": "+721.09%",
+          "deltaPercent": 721.09,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.00018561400000000002,
+          "ci": "0%",
+          "delta": "-4.34%",
+          "deltaPercent": -4.34,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-MarshalToVecDense10",
+      "suite": "gonum_mat",
+      "case": "MarshalToVecDense10",
+      "benchmark": "MarshalToVecDense10",
+      "values": {
+        "Go": {
+          "value": 2.976e-07,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 1.218e-06,
+          "ci": "1%",
+          "delta": "+309.27%",
+          "deltaPercent": 309.27,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.4160000000000004e-07,
+          "ci": "4%",
+          "delta": "+14.78%",
+          "deltaPercent": 14.78,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-Pool100by100Uncleared",
+      "suite": "gonum_mat",
+      "case": "Pool100by100Uncleared",
+      "benchmark": "Pool100by100Uncleared",
+      "values": {
+        "Go": {
+          "value": 1.4390000000000002e-08,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 6.851000000000001e-08,
+          "ci": "0%",
+          "delta": "+376.09%",
+          "deltaPercent": 376.09,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.7600000000000002e-08,
+          "ci": "1%",
+          "delta": "+22.31%",
+          "deltaPercent": 22.31,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-TriMulDiag%2FBenchmarkTriMulDiag100",
+      "suite": "gonum_mat",
+      "case": "TriMulDiag/BenchmarkTriMulDiag100",
+      "benchmark": "TriMulDiag",
+      "values": {
+        "Go": {
+          "value": 3.2717000000000005e-05,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 0.000111365,
+          "ci": "2%",
+          "delta": "+240.39%",
+          "deltaPercent": 240.39,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.7221000000000002e-05,
+          "ci": "3%",
+          "delta": "-16.80%",
+          "deltaPercent": -16.8,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_mat-UnmarshalVecDense10",
+      "suite": "gonum_mat",
+      "case": "UnmarshalVecDense10",
+      "benchmark": "UnmarshalVecDense10",
+      "values": {
+        "Go": {
+          "value": 1.794e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 8.069000000000001e-07,
+          "ci": "4%",
+          "delta": "+349.78%",
+          "deltaPercent": 349.78,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.896e-07,
+          "ci": "7%",
+          "delta": "+5.69%",
+          "deltaPercent": 5.69,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_topo-SortStabilizedPath_100000",
+      "suite": "gonum_topo",
+      "case": "SortStabilizedPath_100000",
+      "benchmark": "SortStabilizedPath_100000",
+      "values": {
+        "Go": {
+          "value": 0.12729062900000002,
+          "ci": "16%"
+        },
+        "LLGo": {
+          "value": 0.22886962700000002,
+          "ci": "2%",
+          "delta": "+79.80%",
+          "deltaPercent": 79.8,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.17673197400000001,
+          "ci": "9%",
+          "delta": "+38.84%",
+          "deltaPercent": 38.84,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gonum_traverse-WalkAllDepthFirstGnp_100_half",
+      "suite": "gonum_traverse",
+      "case": "WalkAllDepthFirstGnp_100_half",
+      "benchmark": "WalkAllDepthFirstGnp_100_half",
+      "values": {
+        "Go": {
+          "value": 0.000326671,
+          "ci": "3%"
+        },
+        "LLGo": {
+          "value": 0.0008376050000000001,
+          "ci": "2%",
+          "delta": "+156.41%",
+          "deltaPercent": 156.41,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.00032378,
+          "ci": "4%",
+          "delta": "~",
+          "deltaPercent": null,
+          "p": "p=1.000 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gproto_encoding-TextDecode",
+      "suite": "gproto_encoding",
+      "case": "TextDecode",
+      "benchmark": "TextDecode",
+      "values": {
+        "Go": {
+          "value": 0.025321968,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 0.12554320600000002,
+          "ci": "3%",
+          "delta": "+395.79%",
+          "deltaPercent": 395.79,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.02789188,
+          "ci": "2%",
+          "delta": "+10.15%",
+          "deltaPercent": 10.15,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gproto_json-Bool",
+      "suite": "gproto_json",
+      "case": "Bool",
+      "benchmark": "Bool",
+      "values": {
+        "Go": {
+          "value": 4.077000000000001e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 1.3719999999999998e-07,
+          "ci": "2%",
+          "delta": "+236.52%",
+          "deltaPercent": 236.52,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 4.3860000000000004e-08,
+          "ci": "1%",
+          "delta": "+7.58%",
+          "deltaPercent": 7.58,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gproto_json-Int",
+      "suite": "gproto_json",
+      "case": "Int",
+      "benchmark": "Int",
+      "values": {
+        "Go": {
+          "value": 1.575e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 7.773e-07,
+          "ci": "2%",
+          "delta": "+393.52%",
+          "deltaPercent": 393.52,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.7780000000000002e-07,
+          "ci": "1%",
+          "delta": "+12.89%",
+          "deltaPercent": 12.89,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gproto_proto-EqualWithDeeplyNestedEqual",
+      "suite": "gproto_proto",
+      "case": "EqualWithDeeplyNestedEqual",
+      "benchmark": "EqualWithDeeplyNestedEqual",
+      "values": {
+        "Go": {
+          "value": 4.093e-05,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 0.000428463,
+          "ci": "1%",
+          "delta": "+946.82%",
+          "deltaPercent": 946.82,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 7.634900000000001e-05,
+          "ci": "2%",
+          "delta": "+86.54%",
+          "deltaPercent": 86.54,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "gproto_reflect-Value%2FInterface",
+      "suite": "gproto_reflect",
+      "case": "Value/Interface",
+      "benchmark": "Value",
+      "values": {
+        "Go": {
+          "value": 1.7300000000000003e-08,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 8.07e-08,
+          "ci": "0%",
+          "delta": "+366.47%",
+          "deltaPercent": 366.47,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.612e-08,
+          "ci": "1%",
+          "delta": "+50.98%",
+          "deltaPercent": 50.98,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "k8s_cache-EachListItemWithAlloc%2FPodList",
+      "suite": "k8s_cache",
+      "case": "EachListItemWithAlloc/PodList",
+      "benchmark": "EachListItemWithAlloc",
+      "values": {
+        "Go": {
+          "value": 4.5556e-05,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 0.00011481900000000001,
+          "ci": "2%",
+          "delta": "+152.04%",
+          "deltaPercent": 152.04,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 5.6607e-05,
+          "ci": "1%",
+          "delta": "+24.26%",
+          "deltaPercent": 24.26,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "k8s_workqueue-DelayingQueue_AddAfter",
+      "suite": "k8s_workqueue",
+      "case": "DelayingQueue_AddAfter",
+      "benchmark": "DelayingQueue_AddAfter",
+      "values": {
+        "Go": {
+          "value": 2.4340000000000003e-06,
+          "ci": "5%"
+        },
+        "LLGo": {
+          "value": 4.69e-06,
+          "ci": "7%",
+          "delta": "+92.69%",
+          "deltaPercent": 92.69,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.0830000000000004e-06,
+          "ci": "15%",
+          "delta": "+26.66%",
+          "deltaPercent": 26.66,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "kanzi-ANS0",
+      "suite": "kanzi",
+      "case": "ANS0",
+      "benchmark": "ANS0",
+      "values": {
+        "Go": {
+          "value": 0.001422557,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 0.004926598,
+          "ci": "1%",
+          "delta": "+246.32%",
+          "deltaPercent": 246.32,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.001409527,
+          "ci": "0%",
+          "delta": "-0.92%",
+          "deltaPercent": -0.92,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "kanzi-BWTSmallBlock",
+      "suite": "kanzi",
+      "case": "BWTSmallBlock",
+      "benchmark": "BWTSmallBlock",
+      "values": {
+        "Go": {
+          "value": 0.027140079,
+          "ci": "4%"
+        },
+        "LLGo": {
+          "value": 0.106573941,
+          "ci": "1%",
+          "delta": "+292.68%",
+          "deltaPercent": 292.68,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.029850996,
+          "ci": "1%",
+          "delta": "+9.99%",
+          "deltaPercent": 9.99,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "kanzi-CM",
+      "suite": "kanzi",
+      "case": "CM",
+      "benchmark": "CM",
+      "values": {
+        "Go": {
+          "value": 0.032523689,
+          "ci": "4%"
+        },
+        "LLGo": {
+          "value": 0.086004256,
+          "ci": "1%",
+          "delta": "+164.44%",
+          "deltaPercent": 164.44,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.031417375000000004,
+          "ci": "7%",
+          "delta": "~",
+          "deltaPercent": null,
+          "p": "p=0.095 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "kanzi-Huffman",
+      "suite": "kanzi",
+      "case": "Huffman",
+      "benchmark": "Huffman",
+      "values": {
+        "Go": {
+          "value": 0.001305986,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 0.004760131,
+          "ci": "0%",
+          "delta": "+264.49%",
+          "deltaPercent": 264.49,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.001281945,
+          "ci": "0%",
+          "delta": "-1.84%",
+          "deltaPercent": -1.84,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "nelsam_gxui_interval-General",
+      "suite": "nelsam_gxui_interval",
+      "case": "General",
+      "benchmark": "General",
+      "values": {
+        "Go": {
+          "value": 2.1090000000000002e-07,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 7.769e-07,
+          "ci": "0%",
+          "delta": "+268.37%",
+          "deltaPercent": 268.37,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.574e-07,
+          "ci": "28%",
+          "delta": "+22.05%",
+          "deltaPercent": 22.05,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "semver-CheckVersionRange",
+      "suite": "semver",
+      "case": "CheckVersionRange",
+      "benchmark": "CheckVersionRange",
+      "values": {
+        "Go": {
+          "value": 2.6620000000000003e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 1.635e-07,
+          "ci": "2%",
+          "delta": "+514.20%",
+          "deltaPercent": 514.2,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.5680000000000002e-08,
+          "ci": "3%",
+          "delta": "-3.53%",
+          "deltaPercent": -3.53,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "semver-CoerceNewVersionSimple",
+      "suite": "semver",
+      "case": "CoerceNewVersionSimple",
+      "benchmark": "CoerceNewVersionSimple",
+      "values": {
+        "Go": {
+          "value": 1.038e-07,
+          "ci": "4%"
+        },
+        "LLGo": {
+          "value": 3.1610000000000003e-07,
+          "ci": "1%",
+          "delta": "+204.53%",
+          "deltaPercent": 204.53,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 8.345000000000001e-08,
+          "ci": "0%",
+          "delta": "-19.61%",
+          "deltaPercent": -19.61,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "semver-ValidateVersionRangeFail",
+      "suite": "semver",
+      "case": "ValidateVersionRangeFail",
+      "benchmark": "ValidateVersionRangeFail",
+      "values": {
+        "Go": {
+          "value": 3.824e-07,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 2.0100000000000002e-06,
+          "ci": "1%",
+          "delta": "+425.63%",
+          "deltaPercent": 425.63,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 4.904e-07,
+          "ci": "4%",
+          "delta": "+28.24%",
+          "deltaPercent": 28.24,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "thriftrw_gen-RoundTrip%2FContainersOfContainers%2FDecode",
+      "suite": "thriftrw_gen",
+      "case": "RoundTrip/ContainersOfContainers/Decode",
+      "benchmark": "RoundTrip",
+      "values": {
+        "Go": {
+          "value": 3.2187e-05,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 0.000131779,
+          "ci": "1%",
+          "delta": "+309.42%",
+          "deltaPercent": 309.42,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 4.9008e-05,
+          "ci": "9%",
+          "delta": "+52.26%",
+          "deltaPercent": 52.26,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "thriftrw_gen-RoundTrip%2FContainersOfContainers%2FEncode",
+      "suite": "thriftrw_gen",
+      "case": "RoundTrip/ContainersOfContainers/Encode",
+      "benchmark": "RoundTrip",
+      "values": {
+        "Go": {
+          "value": 1.4061000000000001e-05,
+          "ci": "8%"
+        },
+        "LLGo": {
+          "value": 6.7515e-05,
+          "ci": "1%",
+          "delta": "+380.16%",
+          "deltaPercent": 380.16,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.1072e-05,
+          "ci": "2%",
+          "delta": "+49.86%",
+          "deltaPercent": 49.86,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "thriftrw_gen-RoundTrip%2FPrimitiveOptionalStruct%2FStreaming_Decode",
+      "suite": "thriftrw_gen",
+      "case": "RoundTrip/PrimitiveOptionalStruct/Streaming_Decode",
+      "benchmark": "RoundTrip",
+      "values": {
+        "Go": {
+          "value": 5.651000000000001e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 1.2622e-05,
+          "ci": "1%",
+          "delta": "+2133.59%",
+          "deltaPercent": 2133.59,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.131e-06,
+          "ci": "9%",
+          "delta": "+454.06%",
+          "deltaPercent": 454.06,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "uber_zap-JSONLogMarshalerFunc",
+      "suite": "uber_zap",
+      "case": "JSONLogMarshalerFunc",
+      "benchmark": "JSONLogMarshalerFunc",
+      "values": {
+        "Go": {
+          "value": 3.072e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 6.655e-07,
+          "ci": "1%",
+          "delta": "+116.63%",
+          "deltaPercent": 116.63,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.1430000000000003e-07,
+          "ci": "1%",
+          "delta": "-30.24%",
+          "deltaPercent": -30.24,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "uuid-New",
+      "suite": "uuid",
+      "case": "New",
+      "benchmark": "New",
+      "values": {
+        "Go": {
+          "value": 6.75e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 8.967000000000001e-07,
+          "ci": "0%",
+          "delta": "+1228.44%",
+          "deltaPercent": 1228.44,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 6.396000000000001e-07,
+          "ci": "0%",
+          "delta": "+847.56%",
+          "deltaPercent": 847.56,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "uuid-UUID_MarshalJSON",
+      "suite": "uuid",
+      "case": "UUID_MarshalJSON",
+      "benchmark": "UUID_MarshalJSON",
+      "values": {
+        "Go": {
+          "value": 2.076e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 1.395e-06,
+          "ci": "1%",
+          "delta": "+571.97%",
+          "deltaPercent": 571.97,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.067e-07,
+          "ci": "2%",
+          "delta": "+47.74%",
+          "deltaPercent": 47.74,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "uuid-UUID_UnmarshalJSON",
+      "suite": "uuid",
+      "case": "UUID_UnmarshalJSON",
+      "benchmark": "UUID_UnmarshalJSON",
+      "values": {
+        "Go": {
+          "value": 2.495e-07,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 1.9320000000000003e-06,
+          "ci": "4%",
+          "delta": "+674.35%",
+          "deltaPercent": 674.35,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 4.5560000000000003e-07,
+          "ci": "6%",
+          "delta": "+82.61%",
+          "deltaPercent": 82.61,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_augmentedtree-AddItems",
+      "suite": "workiva_augmentedtree",
+      "case": "AddItems",
+      "benchmark": "AddItems",
+      "values": {
+        "Go": {
+          "value": 0.00013054600000000002,
+          "ci": "1%"
+        },
+        "LLGo": {
+          "value": 0.00030863600000000004,
+          "ci": "0%",
+          "delta": "+136.42%",
+          "deltaPercent": 136.42,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.000136575,
+          "ci": "1%",
+          "delta": "+4.62%",
+          "deltaPercent": 4.62,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_avl-ImmutableInsert",
+      "suite": "workiva_avl",
+      "case": "ImmutableInsert",
+      "benchmark": "ImmutableInsert",
+      "values": {
+        "Go": {
+          "value": 1.9940000000000003e-06,
+          "ci": "3%"
+        },
+        "LLGo": {
+          "value": 4.898e-06,
+          "ci": "1%",
+          "delta": "+145.64%",
+          "deltaPercent": 145.64,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.6760000000000003e-06,
+          "ci": "1%",
+          "delta": "+34.20%",
+          "deltaPercent": 34.2,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_bitarray-CompressedIntersects",
+      "suite": "workiva_bitarray",
+      "case": "CompressedIntersects",
+      "benchmark": "CompressedIntersects",
+      "values": {
+        "Go": {
+          "value": 3.431000000000001e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 1.105e-07,
+          "ci": "0%",
+          "delta": "+222.06%",
+          "deltaPercent": 222.06,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.0250000000000003e-08,
+          "ci": "3%",
+          "delta": "-40.98%",
+          "deltaPercent": -40.98,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_hilbert-BulkUpdatePoints",
+      "suite": "workiva_hilbert",
+      "case": "BulkUpdatePoints",
+      "benchmark": "BulkUpdatePoints",
+      "values": {
+        "Go": {
+          "value": 0.0001933,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 0.0006552890000000001,
+          "ci": "1%",
+          "delta": "+239.00%",
+          "deltaPercent": 239.0,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.00014307300000000002,
+          "ci": "2%",
+          "delta": "-25.98%",
+          "deltaPercent": -25.98,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_queue-PriorityQueue",
+      "suite": "workiva_queue",
+      "case": "PriorityQueue",
+      "benchmark": "PriorityQueue",
+      "values": {
+        "Go": {
+          "value": 5.963e-07,
+          "ci": "6%"
+        },
+        "LLGo": {
+          "value": 1.415e-06,
+          "ci": "8%",
+          "delta": "+137.30%",
+          "deltaPercent": 137.3,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 6.998e-07,
+          "ci": "3%",
+          "delta": "+17.36%",
+          "deltaPercent": 17.36,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_rangetree-Apply",
+      "suite": "workiva_rangetree",
+      "case": "Apply",
+      "benchmark": "Apply",
+      "values": {
+        "Go": {
+          "value": 1.112e-05,
+          "ci": "6%"
+        },
+        "LLGo": {
+          "value": 4.7056000000000005e-05,
+          "ci": "2%",
+          "delta": "+323.17%",
+          "deltaPercent": 323.17,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.2895000000000001e-05,
+          "ci": "2%",
+          "delta": "+15.96%",
+          "deltaPercent": 15.96,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_rangetree-ImmutableInsertSecondDimension",
+      "suite": "workiva_rangetree",
+      "case": "ImmutableInsertSecondDimension",
+      "benchmark": "ImmutableInsertSecondDimension",
+      "values": {
+        "Go": {
+          "value": 0.024421375000000002,
+          "ci": "4%"
+        },
+        "LLGo": {
+          "value": 0.056069688000000006,
+          "ci": "0%",
+          "delta": "+129.59%",
+          "deltaPercent": 129.59,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 0.025240017,
+          "ci": "1%",
+          "delta": "+3.35%",
+          "deltaPercent": 3.35,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_set-Clear",
+      "suite": "workiva_set",
+      "case": "Clear",
+      "benchmark": "Clear",
+      "values": {
+        "Go": {
+          "value": 3.092e-08,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 5.357e-08,
+          "ci": "4%",
+          "delta": "+73.25%",
+          "deltaPercent": 73.25,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 1.4410000000000001e-08,
+          "ci": "0%",
+          "delta": "-53.40%",
+          "deltaPercent": -53.4,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_set-Exists",
+      "suite": "workiva_set",
+      "case": "Exists",
+      "benchmark": "Exists",
+      "values": {
+        "Go": {
+          "value": 1.4630000000000001e-08,
+          "ci": "2%"
+        },
+        "LLGo": {
+          "value": 1.77e-07,
+          "ci": "1%",
+          "delta": "+1109.84%",
+          "deltaPercent": 1109.84,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 3.851e-08,
+          "ci": "2%",
+          "delta": "+163.23%",
+          "deltaPercent": 163.23,
+          "p": "p=0.008 n=5"
+        }
+      }
+    },
+    {
+      "shortname": "workiva_triey-Iterator",
+      "suite": "workiva_triey",
+      "case": "Iterator",
+      "benchmark": "Iterator",
+      "values": {
+        "Go": {
+          "value": 2.024e-06,
+          "ci": "0%"
+        },
+        "LLGo": {
+          "value": 7.99e-06,
+          "ci": "0%",
+          "delta": "+294.76%",
+          "deltaPercent": 294.76,
+          "p": "p=0.008 n=5"
+        },
+        "LLGoFullLTO": {
+          "value": 2.646e-06,
+          "ci": "7%",
+          "delta": "+30.73%",
+          "deltaPercent": 30.73,
+          "p": "p=0.008 n=5"
+        }
+      }
+    }
+  ],
+  "native": {
+    "text": "benchstat.txt",
+    "csv": "benchstat.csv",
+    "rawDir": "raw"
+  }
+}
