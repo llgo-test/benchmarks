@@ -53,13 +53,6 @@ function compatibilitySetLink(element, href) {
   element.href = href;
 }
 
-function compatibilityReleaseLink(run) {
-  const repository = String(run.llgoRepository || "xgo-dev/llgo");
-  const tag = String(run.llgoTag || "");
-  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository) || !tag) return "";
-  return "https://github.com/" + repository + "/releases/tag/" + encodeURIComponent(tag);
-}
-
 function compatibilityRunUrl(meta, path) {
   const version = [meta.id || meta.key, meta.attempt || 1, meta.createdAt || ""].join("-");
   return dataRoot + path + "?v=" + encodeURIComponent(version);
@@ -173,15 +166,14 @@ function compatibilityRenderSummary(document) {
 
 async function compatibilityRender(meta) {
   compatibilityDom.status.classList.remove("error");
-  compatibilityDom.status.textContent = "Loading " + (meta.llgoTag || meta.key) + "…";
+  compatibilityDom.status.textContent = "Loading " + llgoRevision(meta).label + "…";
   const document = await compatibilityLoadRun(meta);
   compatibilityState.document = document;
   const run = document.run || {};
-  const tag = run.llgoTag || meta.llgoTag || "—";
-  const releaseUrl = compatibilitySafeUrl(compatibilityReleaseLink(run));
-  compatibilityDom.release.innerHTML = releaseUrl
-    ? '<a href="' + compatibilityEscape(releaseUrl) + '">' + compatibilityEscape(tag) + "</a>"
-    : compatibilityEscape(tag);
+  const revision = llgoRevision(run, meta);
+  compatibilityDom.release.innerHTML = revision.href
+    ? '<a href="' + compatibilityEscape(revision.href) + '">' + compatibilityEscape(revision.label) + "</a>"
+    : compatibilityEscape(revision.label);
   compatibilityDom.go.textContent = run.goVersion ? "Go " + run.goVersion : "—";
   compatibilityDom.environment.textContent = [run.cpu, [run.runnerOS, run.runnerArch].filter(Boolean).join("/")].filter(Boolean).join(" · ") || "—";
   compatibilityDom.meta.textContent = "Published " + compatibilityDate(run.createdAt);
@@ -190,7 +182,7 @@ async function compatibilityRender(meta) {
   compatibilityRenderSummary(document);
   compatibilityRenderTable(document);
   const summary = document.summary || {};
-  compatibilityDom.status.textContent = (summary.projectsCompatible || 0) + "/" + (summary.projectsTotal || 0) + " projects · " + tag;
+  compatibilityDom.status.textContent = (summary.projectsCompatible || 0) + "/" + (summary.projectsTotal || 0) + " projects · " + revision.label;
 }
 
 async function compatibilityStart() {
@@ -205,7 +197,7 @@ async function compatibilityStart() {
       return;
     }
     compatibilityDom.run.innerHTML = runs.map(function (run) {
-      const label = (run.llgoTag || run.key) + " · " + compatibilityDate(run.createdAt);
+      const label = llgoRevision(run).label + " · " + compatibilityDate(run.createdAt);
       return '<option value="' + compatibilityEscape(run.key) + '">' + compatibilityEscape(label) + "</option>";
     }).join("");
     compatibilityDom.run.addEventListener("change", function () {
