@@ -9,8 +9,11 @@ async function loadLinuxBoard(track, measure, configs) {
   const columns = benchmarkNames.flatMap(name => configs.map(config => name + "." + config));
   const getSize = boardMetric(size, columns), getWall = boardMetric(wall, columns), getCPU = boardMetric(cpu, columns);
   const history = boardHistory(track, catalog, entry => {
-    const {names, paired} = entry.meta;
-    if (!Array.isArray(names) || !names.length || entry.y[0] !== names.length ||
+    const {names, paired, revision} = entry.meta;
+    // Legacy runs have no revision on any point. boardMetric checks every
+    // selected metric against this catalog entry, including during upgrades.
+    if ((revision !== undefined && !/^[a-f0-9]{64}$/.test(revision)) ||
+        !Array.isArray(names) || !names.length || entry.y[0] !== names.length ||
         new Set(names).size !== names.length || !names.every(name => benchmarkNames.includes(name)) ||
         typeof paired !== "boolean") {
       throw new Error("Invalid Board run");

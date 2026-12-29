@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import time
 
-from board_data import datasets as linux_datasets
+from board_data import METRICS as LINUX_METRICS, datasets as linux_datasets
 from performance_board_data import datasets as performance_datasets
 from wasm_board_data import datasets as wasm_datasets
 
@@ -76,13 +76,42 @@ def difference(expected, actual):
     return insert, rewrite
 
 
+def preserve_legacy_linux(wanted, current):
+    # Existing points may be outside the seven-day rewrite window. Keep
+    # their original representation only when the entire run still matches.
+    matches = {}
+    for data in wanted:
+        prefix, metric = data["id"].rsplit(".", 1)
+        if not prefix.endswith(".linux"):
+            continue
+        stored = {p["x"]: p for p in current[data["id"]]["points"]}
+        for point in data["points"]:
+            old = stored.get(point["x"])
+            if old is None or "revision" not in point["meta"]:
+                continue
+            meta = point["meta"].copy()
+            del meta["revision"]
+            if old == dict(point, meta=meta):
+                matches.setdefault((prefix, point["x"]), {})[metric] = old
+    required = {name for name, _, _ in LINUX_METRICS} | {"runs"}
+    legacy = {k: row for k, row in matches.items() if row.keys() == required}
+    for data in wanted:
+        prefix, metric = data["id"].rsplit(".", 1)
+        if prefix.endswith(".linux"):
+            points = [legacy.get((prefix, p["x"]), {}).get(metric, p) for p in data["points"]]
+            data = dict(data, points=points)
+        yield data
+
+
 def sync(wanted, apply):
     # Validate the full snapshot before writing. An absent archive entry must
     # never cause deletion. A changed point replaces its whole tuple and meta.
     plan = {}
+    current = {data["id"]: request(data["id"]) for data in wanted}
+    wanted = list(preserve_legacy_linux(wanted, current))
     for data in wanted:
         key = data["id"]
-        new, changed = difference(data, request(key))
+        new, changed = difference(data, current[key])
         print(f"{key}: {len(new)} new, {len(changed)} changed, {len(data['points'])} total")
         if new or changed:
             plan[key] = new + changed

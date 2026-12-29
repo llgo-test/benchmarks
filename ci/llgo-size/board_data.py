@@ -1,5 +1,6 @@
 """Convert one Linux Pages archive into the public Board datasets."""
 import csv
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -148,8 +149,12 @@ def _convert(data, track, index):
         meta = {"run": run, "paired": bool(report.get("sizeProtocol")), "names": list(rows)}
         if missing:
             meta["missing"] = missing
-        catalog.append({"x": key, "order": order, "y": [len(rows)], "meta": meta})
         values = [_measurements(rows.get(n, {}), c) for n, c in columns]
+        # A rerun may change only one metric. Bind all four and the catalog
+        # to one snapshot so readers can detect a partially published rerun.
+        snapshot = json.dumps([meta, labels, values], sort_keys=True, separators=(",", ":"))
+        labels["revision"] = meta["revision"] = hashlib.sha256(snapshot.encode()).hexdigest()
+        catalog.append({"x": key, "order": order, "y": [len(rows)], "meta": meta})
         for points, y in zip(metrics, zip(*values)):
             points.append({"x": key, "order": order, "y": list(y), "meta": labels})
 
