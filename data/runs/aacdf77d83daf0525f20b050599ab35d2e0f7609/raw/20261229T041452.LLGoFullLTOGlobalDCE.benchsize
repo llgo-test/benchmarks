@@ -3,9 +3,89 @@ goos: linux
 goarch: amd64
 pkg:
 Unit total-bytes assume=exact
-BenchmarkToml 1 6125920 total-bytes
+BenchmarkDustin_humanize 1 4007592 total-bytes
 Unit with-dwarf-bytes assume=exact
-BenchmarkToml 1 6125920 with-dwarf-bytes
+BenchmarkDustin_humanize 1 4007592 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 2736712 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkDustin_humanize 1 917918 text-bytes
+Unit data-bytes assume=exact
+BenchmarkDustin_humanize 1 87888 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkDustin_humanize 1 849864 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkDustin_humanize 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkDustin_humanize 1 1253378 debug-bytes
+toolchain: LLGoFullLTOGlobalDCE
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkEtcdctl 1 26872248 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 26872248 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 19008096 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkEtcdctl 1 6265152 text-bytes
+Unit data-bytes assume=exact
+BenchmarkEtcdctl 1 536696 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkEtcdctl 1 5804608 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkEtcdctl 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkEtcdctl 1 7717403 debug-bytes
+toolchain: LLGoFullLTOGlobalDCE
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkUber_zap 1 12623304 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 12623304 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 8722872 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkUber_zap 1 3088339 text-bytes
+Unit data-bytes assume=exact
+BenchmarkUber_zap 1 224464 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkUber_zap 1 2546976 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkUber_zap 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkUber_zap 1 3850263 debug-bytes
+toolchain: LLGoFullLTOGlobalDCE
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkK8s_workqueue 1 14372216 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 14372216 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 9965864 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkK8s_workqueue 1 3527146 text-bytes
+Unit data-bytes assume=exact
+BenchmarkK8s_workqueue 1 220088 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkK8s_workqueue 1 2804768 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkK8s_workqueue 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkK8s_workqueue 1 4357400 debug-bytes
+toolchain: LLGoFullLTOGlobalDCE
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkToml 1 6125872 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkToml 1 6125872 with-dwarf-bytes
 Unit without-dwarf-bytes assume=exact
 BenchmarkToml 1 4303552 without-dwarf-bytes
 Unit text-bytes assume=exact
@@ -17,7 +97,27 @@ BenchmarkToml 1 1403136 rodata-bytes
 Unit pclntab-bytes assume=exact
 BenchmarkToml 1 0 pclntab-bytes
 Unit debug-bytes assume=exact
-BenchmarkToml 1 1793171 debug-bytes
+BenchmarkToml 1 1793123 debug-bytes
+toolchain: LLGoFullLTOGlobalDCE
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkAws_restjson 1 13199200 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 13199200 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 9079320 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkAws_restjson 1 3413224 text-bytes
+Unit data-bytes assume=exact
+BenchmarkAws_restjson 1 223264 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkAws_restjson 1 2657712 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkAws_restjson 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkAws_restjson 1 4046321 debug-bytes
 toolchain: LLGoFullLTOGlobalDCE
 goos: linux
 goarch: amd64
@@ -43,29 +143,9 @@ goos: linux
 goarch: amd64
 pkg:
 Unit total-bytes assume=exact
-BenchmarkUber_zap 1 12623272 total-bytes
+BenchmarkXGo 1 18714200 total-bytes
 Unit with-dwarf-bytes assume=exact
-BenchmarkUber_zap 1 12623272 with-dwarf-bytes
-Unit without-dwarf-bytes assume=exact
-BenchmarkUber_zap 1 8722872 without-dwarf-bytes
-Unit text-bytes assume=exact
-BenchmarkUber_zap 1 3088339 text-bytes
-Unit data-bytes assume=exact
-BenchmarkUber_zap 1 224464 data-bytes
-Unit rodata-bytes assume=exact
-BenchmarkUber_zap 1 2546976 rodata-bytes
-Unit pclntab-bytes assume=exact
-BenchmarkUber_zap 1 0 pclntab-bytes
-Unit debug-bytes assume=exact
-BenchmarkUber_zap 1 3850236 debug-bytes
-toolchain: LLGoFullLTOGlobalDCE
-goos: linux
-goarch: amd64
-pkg:
-Unit total-bytes assume=exact
-BenchmarkXGo 1 18714144 total-bytes
-Unit with-dwarf-bytes assume=exact
-BenchmarkXGo 1 18714144 with-dwarf-bytes
+BenchmarkXGo 1 18714200 with-dwarf-bytes
 Unit without-dwarf-bytes assume=exact
 BenchmarkXGo 1 12887952 without-dwarf-bytes
 Unit text-bytes assume=exact
@@ -77,55 +157,15 @@ BenchmarkXGo 1 3863888 rodata-bytes
 Unit pclntab-bytes assume=exact
 BenchmarkXGo 1 0 pclntab-bytes
 Unit debug-bytes assume=exact
-BenchmarkXGo 1 5738398 debug-bytes
+BenchmarkXGo 1 5738456 debug-bytes
 toolchain: LLGoFullLTOGlobalDCE
 goos: linux
 goarch: amd64
 pkg:
 Unit total-bytes assume=exact
-BenchmarkK8s_workqueue 1 14371672 total-bytes
+BenchmarkIXGo 1 44884064 total-bytes
 Unit with-dwarf-bytes assume=exact
-BenchmarkK8s_workqueue 1 14371672 with-dwarf-bytes
-Unit without-dwarf-bytes assume=exact
-BenchmarkK8s_workqueue 1 9965976 without-dwarf-bytes
-Unit text-bytes assume=exact
-BenchmarkK8s_workqueue 1 3527108 text-bytes
-Unit data-bytes assume=exact
-BenchmarkK8s_workqueue 1 220088 data-bytes
-Unit rodata-bytes assume=exact
-BenchmarkK8s_workqueue 1 2804768 rodata-bytes
-Unit pclntab-bytes assume=exact
-BenchmarkK8s_workqueue 1 0 pclntab-bytes
-Unit debug-bytes assume=exact
-BenchmarkK8s_workqueue 1 4356741 debug-bytes
-toolchain: LLGoFullLTOGlobalDCE
-goos: linux
-goarch: amd64
-pkg:
-Unit total-bytes assume=exact
-BenchmarkDustin_humanize 1 4007592 total-bytes
-Unit with-dwarf-bytes assume=exact
-BenchmarkDustin_humanize 1 4007592 with-dwarf-bytes
-Unit without-dwarf-bytes assume=exact
-BenchmarkDustin_humanize 1 2736712 without-dwarf-bytes
-Unit text-bytes assume=exact
-BenchmarkDustin_humanize 1 917918 text-bytes
-Unit data-bytes assume=exact
-BenchmarkDustin_humanize 1 87888 data-bytes
-Unit rodata-bytes assume=exact
-BenchmarkDustin_humanize 1 849864 rodata-bytes
-Unit pclntab-bytes assume=exact
-BenchmarkDustin_humanize 1 0 pclntab-bytes
-Unit debug-bytes assume=exact
-BenchmarkDustin_humanize 1 1253378 debug-bytes
-toolchain: LLGoFullLTOGlobalDCE
-goos: linux
-goarch: amd64
-pkg:
-Unit total-bytes assume=exact
-BenchmarkIXGo 1 44882464 total-bytes
-Unit with-dwarf-bytes assume=exact
-BenchmarkIXGo 1 44882464 with-dwarf-bytes
+BenchmarkIXGo 1 44884064 with-dwarf-bytes
 Unit without-dwarf-bytes assume=exact
 BenchmarkIXGo 1 28059232 without-dwarf-bytes
 Unit text-bytes assume=exact
@@ -137,44 +177,4 @@ BenchmarkIXGo 1 8035440 rodata-bytes
 Unit pclntab-bytes assume=exact
 BenchmarkIXGo 1 0 pclntab-bytes
 Unit debug-bytes assume=exact
-BenchmarkIXGo 1 16686678 debug-bytes
-toolchain: LLGoFullLTOGlobalDCE
-goos: linux
-goarch: amd64
-pkg:
-Unit total-bytes assume=exact
-BenchmarkAws_restjson 1 13199192 total-bytes
-Unit with-dwarf-bytes assume=exact
-BenchmarkAws_restjson 1 13199192 with-dwarf-bytes
-Unit without-dwarf-bytes assume=exact
-BenchmarkAws_restjson 1 9079320 without-dwarf-bytes
-Unit text-bytes assume=exact
-BenchmarkAws_restjson 1 3413224 text-bytes
-Unit data-bytes assume=exact
-BenchmarkAws_restjson 1 223264 data-bytes
-Unit rodata-bytes assume=exact
-BenchmarkAws_restjson 1 2657712 rodata-bytes
-Unit pclntab-bytes assume=exact
-BenchmarkAws_restjson 1 0 pclntab-bytes
-Unit debug-bytes assume=exact
-BenchmarkAws_restjson 1 4046316 debug-bytes
-toolchain: LLGoFullLTOGlobalDCE
-goos: linux
-goarch: amd64
-pkg:
-Unit total-bytes assume=exact
-BenchmarkEtcdctl 1 26872216 total-bytes
-Unit with-dwarf-bytes assume=exact
-BenchmarkEtcdctl 1 26872216 with-dwarf-bytes
-Unit without-dwarf-bytes assume=exact
-BenchmarkEtcdctl 1 19008096 without-dwarf-bytes
-Unit text-bytes assume=exact
-BenchmarkEtcdctl 1 6265152 text-bytes
-Unit data-bytes assume=exact
-BenchmarkEtcdctl 1 536696 data-bytes
-Unit rodata-bytes assume=exact
-BenchmarkEtcdctl 1 5804608 rodata-bytes
-Unit pclntab-bytes assume=exact
-BenchmarkEtcdctl 1 0 pclntab-bytes
-Unit debug-bytes assume=exact
-BenchmarkEtcdctl 1 7717369 debug-bytes
+BenchmarkIXGo 1 16688277 debug-bytes
