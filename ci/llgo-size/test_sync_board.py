@@ -86,17 +86,19 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.store[self.catalog["id"]]["points"], [])
 
     def test_suite_and_secret_isolation(self):
-        for suite, converter in [("linux", "linux_datasets"), ("wasm", "wasm_datasets")]:
-            key = f"llgo.dev.{suite}.runs"
-            self.assertEqual(board.secret_name(key), f"BOARD_{suite.upper()}_DEV_RUNS")
+        for suite in ("linux", "wasm", "performance"):
+            converter = suite + "_datasets"
+            metric = "runtime" if suite == "performance" else "runs"
+            key = f"llgo.dev.{suite}.{metric}"
+            self.assertEqual(board.secret_name(key), f"BOARD_{suite.upper()}_DEV_{metric.upper()}")
             args = ["sync_board.py", "/pages", "--track", "dev"]
-            if suite == "wasm":
+            if suite != "linux":
                 args.extend(["--suite", suite, "--apply"])
             with patch("sys.argv", args), patch.object(board, converter, return_value=[key]) as convert, \
                     patch.object(board, "sync") as sync:
                 board.main()
             convert.assert_called_once_with(board.Path("/pages"), "dev")
-            sync.assert_called_once_with([key], suite == "wasm")
+            sync.assert_called_once_with([key], suite != "linux")
 
     def test_batching(self):
         self.metrics["points"] = [point(i, i) for i in range(1, 206)]

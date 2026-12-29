@@ -1,0 +1,93 @@
+name: Sync runtime performance to Board
+
+on:
+  # Pages is pushed with GITHUB_TOKEN. A manual run can publish performance
+  # even if the compatibility job or the subsequent Pages deployment fails.
+  workflow_run:
+    workflows: [LLGo runtime performance, LLGo manual benchmarks, LLGo binary-size Pages]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/llgo-performance-board-sync.yml
+      - ci/llgo-size/board_data.py
+      - ci/llgo-size/performance_board_data.py
+      - ci/llgo-size/sync_board.py
+  # Site-only changes are excluded from the binary-size workflow.
+  pull_request:
+    paths:
+      - .github/workflows/llgo-performance-board-sync.yml
+      - ci/llgo-size/*board*.py
+      - ci/llgo-size/site/performance.*
+      - ci/llgo-size/site/board.js
+      - ci/llgo-size/site/track.js
+      - ci/llgo-size/test_site.cjs
+      - ci/llgo-performance/**
+  workflow_dispatch:
+    inputs:
+      apply:
+        type: boolean
+        description: Write differences to Board
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s ci/llgo-size -p 'test_*board*.py' -v
+      - run: node --test ci/llgo-size/test_site.cjs
+
+  sync:
+    # llgo-manual-benchmarks.yml includes the selected suite in its run name.
+    if: >-
+      github.repository == 'llgo-test/benchmarks' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        contains(fromJSON('["push","repository_dispatch","workflow_dispatch"]'), github.event.workflow_run.event) &&
+        (github.event.workflow_run.name != 'LLGo manual benchmarks' ||
+         !contains(github.event.workflow_run.display_title, ' / compatibility / '))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: board-performance
+    concurrency:
+      # Each run reconciles both tracks from the latest published archive.
+      group: board-performance-${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/pages
+          path: pages-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/performance/index.json
+            /data/performance/runs/*/results.json
+            /newgen/data/performance/index.json
+            /newgen/data/performance/runs/*/results.json
+      - name: Show archive revision
+        run: git -C pages-source rev-parse HEAD
+      - name: Preview changes
+        if: github.event_name == 'workflow_dispatch' && !inputs.apply
+        run: python3 ci/llgo-size/sync_board.py pages-source --suite performance
+      - name: Publish changes and verify readback
+        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        env:
+          BOARD_PERFORMANCE_MAIN_RUNTIME: ${{ secrets.BOARD_PERFORMANCE_MAIN_RUNTIME }}
+          BOARD_PERFORMANCE_DEV_RUNTIME: ${{ secrets.BOARD_PERFORMANCE_DEV_RUNTIME }}
+        run: python3 ci/llgo-size/sync_board.py pages-source --suite performance --apply
