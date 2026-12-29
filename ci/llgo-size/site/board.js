@@ -1,6 +1,10 @@
-// Both publishers write metrics first and the run catalog last. Only show a
-// revision after all requested metrics agree with the catalog on its identity.
-async function readBoardDatasets(track, suite, metrics) {
+// Size reports span several datasets and publish the run catalog last.
+// Performance reports fit in a single point and need no separate catalog.
+function readBoardDatasets(track, suite, metrics) {
+  return readBoardMetrics(track, suite, {runs: "rows", ...metrics});
+}
+
+async function readBoardMetrics(track, suite, metrics) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   async function read([metric, unit]) {
@@ -17,7 +21,7 @@ async function readBoardDatasets(track, suite, metrics) {
     return data;
   }
   try {
-    return await Promise.all(Object.entries({runs: "rows", ...metrics}).map(read));
+    return await Promise.all(Object.entries(metrics).map(read));
   } finally {
     clearTimeout(timeout);
     controller.abort();
