@@ -16,32 +16,224 @@ Failed builds are shown as — and excluded from comparisons; logs are included 
 
 | Application | Configuration | Policy | Status | Log |
 | --- | --- | --- | --- | --- |
+| base64 | LLGoNoLTO | required | failed | [logs/base64.LLGoNoLTO.log](logs/base64.LLGoNoLTO.log) |
+| base64 | LLGoFullLTO | required | failed | [logs/base64.LLGoFullLTO.log](logs/base64.LLGoFullLTO.log) |
+| base64-js | LLGoNoLTO | required | failed | [logs/base64-js.LLGoNoLTO.log](logs/base64-js.LLGoNoLTO.log) |
+| base64-js | LLGoFullLTO | required | failed | [logs/base64-js.LLGoFullLTO.log](logs/base64-js.LLGoFullLTO.log) |
+| checksum | LLGoNoLTO | required | failed | [logs/checksum.LLGoNoLTO.log](logs/checksum.LLGoNoLTO.log) |
+| checksum | LLGoFullLTO | required | failed | [logs/checksum.LLGoFullLTO.log](logs/checksum.LLGoFullLTO.log) |
+| checksum-js | LLGoNoLTO | required | failed | [logs/checksum-js.LLGoNoLTO.log](logs/checksum-js.LLGoNoLTO.log) |
+| checksum-js | LLGoFullLTO | required | failed | [logs/checksum-js.LLGoFullLTO.log](logs/checksum-js.LLGoFullLTO.log) |
+| convolution | LLGoNoLTO | required | failed | [logs/convolution.LLGoNoLTO.log](logs/convolution.LLGoNoLTO.log) |
+| convolution | LLGoFullLTO | required | failed | [logs/convolution.LLGoFullLTO.log](logs/convolution.LLGoFullLTO.log) |
+| convolution-js | LLGoNoLTO | required | failed | [logs/convolution-js.LLGoNoLTO.log](logs/convolution-js.LLGoNoLTO.log) |
+| convolution-js | LLGoFullLTO | required | failed | [logs/convolution-js.LLGoFullLTO.log](logs/convolution-js.LLGoFullLTO.log) |
+| fibonacci | LLGoNoLTO | required | failed | [logs/fibonacci.LLGoNoLTO.log](logs/fibonacci.LLGoNoLTO.log) |
+| fibonacci | LLGoFullLTO | required | failed | [logs/fibonacci.LLGoFullLTO.log](logs/fibonacci.LLGoFullLTO.log) |
+| fibonacci-js | LLGoNoLTO | required | failed | [logs/fibonacci-js.LLGoNoLTO.log](logs/fibonacci-js.LLGoNoLTO.log) |
+| fibonacci-js | LLGoFullLTO | required | failed | [logs/fibonacci-js.LLGoFullLTO.log](logs/fibonacci-js.LLGoFullLTO.log) |
+| glob | LLGoNoLTO | required | failed | [logs/glob.LLGoNoLTO.log](logs/glob.LLGoNoLTO.log) |
+| glob | LLGoFullLTO | required | failed | [logs/glob.LLGoFullLTO.log](logs/glob.LLGoFullLTO.log) |
+| glob-js | LLGoNoLTO | required | failed | [logs/glob-js.LLGoNoLTO.log](logs/glob-js.LLGoNoLTO.log) |
+| glob-js | LLGoFullLTO | required | failed | [logs/glob-js.LLGoFullLTO.log](logs/glob-js.LLGoFullLTO.log) |
+| grep | LLGoNoLTO | required | failed | [logs/grep.LLGoNoLTO.log](logs/grep.LLGoNoLTO.log) |
+| grep | LLGoFullLTO | required | failed | [logs/grep.LLGoFullLTO.log](logs/grep.LLGoFullLTO.log) |
+| grep-js | LLGoNoLTO | required | failed | [logs/grep-js.LLGoNoLTO.log](logs/grep-js.LLGoNoLTO.log) |
+| grep-js | LLGoFullLTO | required | failed | [logs/grep-js.LLGoFullLTO.log](logs/grep-js.LLGoFullLTO.log) |
+| json-roundtrip | LLGoNoLTO | required | failed | [logs/json-roundtrip.LLGoNoLTO.log](logs/json-roundtrip.LLGoNoLTO.log) |
+| json-roundtrip | LLGoFullLTO | required | failed | [logs/json-roundtrip.LLGoFullLTO.log](logs/json-roundtrip.LLGoFullLTO.log) |
+| json-roundtrip-js | LLGoNoLTO | required | failed | [logs/json-roundtrip-js.LLGoNoLTO.log](logs/json-roundtrip-js.LLGoNoLTO.log) |
+| json-roundtrip-js | LLGoFullLTO | required | failed | [logs/json-roundtrip-js.LLGoFullLTO.log](logs/json-roundtrip-js.LLGoFullLTO.log) |
+| llimport | TinyGo | optional | failed | [logs/llimport.TinyGo.log](logs/llimport.TinyGo.log) |
+| llimport-js | TinyGo | optional | failed | [logs/llimport-js.TinyGo.log](logs/llimport-js.TinyGo.log) |
+| path-report | LLGoNoLTO | required | failed | [logs/path-report.LLGoNoLTO.log](logs/path-report.LLGoNoLTO.log) |
+| path-report | LLGoFullLTO | required | failed | [logs/path-report.LLGoFullLTO.log](logs/path-report.LLGoFullLTO.log) |
+| path-report-js | LLGoNoLTO | required | failed | [logs/path-report-js.LLGoNoLTO.log](logs/path-report-js.LLGoNoLTO.log) |
+| path-report-js | LLGoFullLTO | required | failed | [logs/path-report-js.LLGoFullLTO.log](logs/path-report-js.LLGoFullLTO.log) |
+| sha256 | LLGoNoLTO | required | failed | [logs/sha256.LLGoNoLTO.log](logs/sha256.LLGoNoLTO.log) |
+| sha256 | LLGoFullLTO | required | failed | [logs/sha256.LLGoFullLTO.log](logs/sha256.LLGoFullLTO.log) |
+| sha256-js | LLGoNoLTO | required | failed | [logs/sha256-js.LLGoNoLTO.log](logs/sha256-js.LLGoNoLTO.log) |
+| sha256-js | LLGoFullLTO | required | failed | [logs/sha256-js.LLGoFullLTO.log](logs/sha256-js.LLGoFullLTO.log) |
 | tsgo | TinyGo | optional | failed | [logs/tsgo.TinyGo.log](logs/tsgo.TinyGo.log) |
+| word-count | LLGoNoLTO | required | failed | [logs/word-count.LLGoNoLTO.log](logs/word-count.LLGoNoLTO.log) |
+| word-count | LLGoFullLTO | required | failed | [logs/word-count.LLGoFullLTO.log](logs/word-count.LLGoFullLTO.log) |
+| word-count-js | LLGoNoLTO | required | failed | [logs/word-count-js.LLGoNoLTO.log](logs/word-count-js.LLGoNoLTO.log) |
+| word-count-js | LLGoFullLTO | required | failed | [logs/word-count-js.LLGoFullLTO.log](logs/word-count-js.LLGoFullLTO.log) |
 
 | Application | Target | Go toolchain | Source repository | Commit | Entry |
 | --- | --- | --- | --- | --- | --- |
+| base64 | wasip1/wasm | 1.26.2 | - | - | base64 |
+| base64-js | js/wasm | 1.26.2 | - | - | base64 |
+| checksum | wasip1/wasm | 1.26.2 | - | - | checksum |
+| checksum-js | js/wasm | 1.26.2 | - | - | checksum |
+| convolution | wasip1/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/conv-wasi |
+| convolution-js | js/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/conv-wasi |
+| fibonacci | wasip1/wasm | 1.26.2 | https://github.com/mattn/wasi-benchmark.git | c7d73b7b1e03b352791f91ed207c6b9c79559453 | main.go |
+| fibonacci-js | js/wasm | 1.26.2 | https://github.com/mattn/wasi-benchmark.git | c7d73b7b1e03b352791f91ed207c6b9c79559453 | main.go |
+| fmtprintf | wasip1/wasm | 1.26.2 | - | - | fmtprintf |
+| gcd-js | js/wasm | 1.26.2 | - | - | gcd |
+| glob | wasip1/wasm | 1.26.2 | - | - | glob |
+| glob-js | js/wasm | 1.26.2 | - | - | glob |
+| grep | wasip1/wasm | 1.26.2 | - | - | grep |
+| grep-js | js/wasm | 1.26.2 | - | - | grep |
+| json-roundtrip | wasip1/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/json-wasi |
+| json-roundtrip-js | js/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/json-wasi |
+| llimport | wasip1/wasm | 1.27.0 | https://github.com/goplus/llcppg.git | d62a300b00d567ce2737ab085cef18c06d43f7d7 | cmd/llimport |
+| llimport-js | js/wasm | 1.27.0 | https://github.com/goplus/llcppg.git | d62a300b00d567ce2737ab085cef18c06d43f7d7 | cmd/llimport |
+| path-report | wasip1/wasm | 1.26.2 | - | - | path-report |
+| path-report-js | js/wasm | 1.26.2 | - | - | path-report |
+| prime-count-js | js/wasm | 1.26.2 | - | - | prime-count |
+| println | wasip1/wasm | 1.26.2 | - | - | println |
+| sha256 | wasip1/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/sha-wasi |
+| sha256-js | js/wasm | 1.26.2 | https://github.com/universonic/go-rust-wasm-bench.git | 6d1b98c971d6206c313a6d1233d9f2687c50febe | go/cmd/sha-wasi |
 | tsgo | js/wasm | 1.27.0 | https://github.com/microsoft/TypeScript.git | c975de5011fb7dfb32a491cf3fcf02d4f811f50e | tsc/cmd/tsc |
+| word-count | wasip1/wasm | 1.26.2 | - | - | word-count |
+| word-count-js | js/wasm | 1.26.2 | - | - | word-count |
+
+## wasip1/wasm binary size (vs. Go)
+
+| LLGo mode | Geometric mean / baseline | Valid samples |
+| --- | ---: | ---: |
+| LLGo · no LTO | 0.033x | 3 |
+| LLGo · full LTO | 0.020x | 3 |
+
+| Application | Go bytes | LLGo mode | LLGo bytes | vs. Go |
+| --- | ---: | --- | ---: | ---: |
+| `base64` | 2275731 | LLGo · no LTO | — | — |
+| `base64` | 2275731 | LLGo · full LTO | — | — |
+| `checksum` | 2264417 | LLGo · no LTO | — | — |
+| `checksum` | 2264417 | LLGo · full LTO | — | — |
+| `conv-wasi` | 2608089 | LLGo · no LTO | — | — |
+| `conv-wasi` | 2608089 | LLGo · full LTO | — | — |
+| `fibonacci` | 2230899 | LLGo · no LTO | — | — |
+| `fibonacci` | 2230899 | LLGo · full LTO | — | — |
+| `fmtprintf` | 2568955 | LLGo · no LTO | 191029 | -92.6% |
+| `fmtprintf` | 2568955 | LLGo · full LTO | 51565 | -98.0% |
+| `glob` | 2257634 | LLGo · no LTO | — | — |
+| `glob` | 2257634 | LLGo · full LTO | — | — |
+| `grep` | 2848917 | LLGo · no LTO | — | — |
+| `grep` | 2848917 | LLGo · full LTO | — | — |
+| `json-wasi` | 3314587 | LLGo · no LTO | — | — |
+| `json-wasi` | 3314587 | LLGo · full LTO | — | — |
+| `llimport` | 8423078 | LLGo · no LTO | 6169751 | -26.8% |
+| `llimport` | 8423078 | LLGo · full LTO | 5626939 | -33.2% |
+| `path-report` | 2381190 | LLGo · no LTO | — | — |
+| `path-report` | 2381190 | LLGo · full LTO | — | — |
+| `println` | 1813244 | LLGo · no LTO | 1239 | -99.932% |
+| `println` | 1813244 | LLGo · full LTO | 1065 | -99.941% |
+| `sha-wasi` | 2780972 | LLGo · no LTO | — | — |
+| `sha-wasi` | 2780972 | LLGo · full LTO | — | — |
+| `word-count` | 2253620 | LLGo · no LTO | — | — |
+| `word-count` | 2253620 | LLGo · full LTO | — | — |
+
+## wasip1/wasm binary size (vs. TinyGo)
+
+| LLGo mode | Geometric mean / baseline | Valid samples |
+| --- | ---: | ---: |
+| LLGo · no LTO | 0.391x | 2 |
+| LLGo · full LTO | 0.189x | 2 |
+
+| Application | TinyGo bytes | LLGo mode | LLGo bytes | vs. TinyGo |
+| --- | ---: | --- | ---: | ---: |
+| `base64` | 96760 | LLGo · no LTO | — | — |
+| `base64` | 96760 | LLGo · full LTO | — | — |
+| `checksum` | 92685 | LLGo · no LTO | — | — |
+| `checksum` | 92685 | LLGo · full LTO | — | — |
+| `conv-wasi` | 201149 | LLGo · no LTO | — | — |
+| `conv-wasi` | 201149 | LLGo · full LTO | — | — |
+| `fibonacci` | 62386 | LLGo · no LTO | — | — |
+| `fibonacci` | 62386 | LLGo · full LTO | — | — |
+| `fmtprintf` | 76584 | LLGo · no LTO | 191029 | +149.4% |
+| `fmtprintf` | 76584 | LLGo · full LTO | 51565 | -32.7% |
+| `glob` | 93153 | LLGo · no LTO | — | — |
+| `glob` | 93153 | LLGo · full LTO | — | — |
+| `grep` | 303772 | LLGo · no LTO | — | — |
+| `grep` | 303772 | LLGo · full LTO | — | — |
+| `json-wasi` | 493590 | LLGo · no LTO | — | — |
+| `json-wasi` | 493590 | LLGo · full LTO | — | — |
+| `llimport` | — | LLGo · no LTO | 6169751 | — |
+| `llimport` | — | LLGo · full LTO | 5626939 | — |
+| `path-report` | 116889 | LLGo · no LTO | — | — |
+| `path-report` | 116889 | LLGo · full LTO | — | — |
+| `println` | 20178 | LLGo · no LTO | 1239 | -93.9% |
+| `println` | 20178 | LLGo · full LTO | 1065 | -94.7% |
+| `sha-wasi` | 287449 | LLGo · no LTO | — | — |
+| `sha-wasi` | 287449 | LLGo · full LTO | — | — |
+| `word-count` | 86834 | LLGo · no LTO | — | — |
+| `word-count` | 86834 | LLGo · full LTO | — | — |
 
 ## js/wasm binary size (vs. Go)
 
 | LLGo mode | Geometric mean / baseline | Valid samples |
 | --- | ---: | ---: |
-| LLGo · no LTO | 0.927x | 1 |
-| LLGo · full LTO | 0.906x | 1 |
+| LLGo · no LTO | 0.286x | 4 |
+| LLGo · full LTO | 0.159x | 4 |
 
 | Application | Go bytes | LLGo mode | LLGo bytes | vs. Go |
 | --- | ---: | --- | ---: | ---: |
+| `base64` | 2322402 | LLGo · no LTO | — | — |
+| `base64` | 2322402 | LLGo · full LTO | — | — |
+| `checksum` | 2311672 | LLGo · no LTO | — | — |
+| `checksum` | 2311672 | LLGo · full LTO | — | — |
+| `conv-wasi` | 2638493 | LLGo · no LTO | — | — |
+| `conv-wasi` | 2638493 | LLGo · full LTO | — | — |
+| `fibonacci` | 2274375 | LLGo · no LTO | — | — |
+| `fibonacci` | 2274375 | LLGo · full LTO | — | — |
+| `gcd` | 1799468 | LLGo · no LTO | 177393 | -90.1% |
+| `gcd` | 1799468 | LLGo · full LTO | 42713 | -97.6% |
+| `glob` | 2305059 | LLGo · no LTO | — | — |
+| `glob` | 2305059 | LLGo · full LTO | — | — |
+| `grep` | 2871426 | LLGo · no LTO | — | — |
+| `grep` | 2871426 | LLGo · full LTO | — | — |
+| `json-wasi` | 3338360 | LLGo · no LTO | — | — |
+| `json-wasi` | 3338360 | LLGo · full LTO | — | — |
+| `llimport` | 8440671 | LLGo · no LTO | 6284523 | -25.5% |
+| `llimport` | 8440671 | LLGo · full LTO | 5750838 | -31.9% |
+| `path-report` | 2428068 | LLGo · no LTO | — | — |
+| `path-report` | 2428068 | LLGo · full LTO | — | — |
+| `prime-count` | 1799623 | LLGo · no LTO | 177476 | -90.1% |
+| `prime-count` | 1799623 | LLGo · full LTO | 77971 | -95.7% |
+| `sha-wasi` | 2811136 | LLGo · no LTO | — | — |
+| `sha-wasi` | 2811136 | LLGo · full LTO | — | — |
 | `tsgo` | 50367588 | LLGo · no LTO | 46674982 | -7.3% |
 | `tsgo` | 50367588 | LLGo · full LTO | 45632296 | -9.4% |
+| `word-count` | 2300998 | LLGo · no LTO | — | — |
+| `word-count` | 2300998 | LLGo · full LTO | — | — |
 
 ## js/wasm binary size (vs. TinyGo)
 
 | LLGo mode | Geometric mean / baseline | Valid samples |
 | --- | ---: | ---: |
-| LLGo · no LTO | — | 0 |
-| LLGo · full LTO | — | 0 |
+| LLGo · no LTO | 8.115x | 2 |
+| LLGo · full LTO | 2.639x | 2 |
 
 | Application | TinyGo bytes | LLGo mode | LLGo bytes | vs. TinyGo |
 | --- | ---: | --- | ---: | ---: |
+| `base64` | 172302 | LLGo · no LTO | — | — |
+| `base64` | 172302 | LLGo · full LTO | — | — |
+| `checksum` | 169609 | LLGo · no LTO | — | — |
+| `checksum` | 169609 | LLGo · full LTO | — | — |
+| `conv-wasi` | 165385 | LLGo · no LTO | — | — |
+| `conv-wasi` | 165385 | LLGo · full LTO | — | — |
+| `fibonacci` | 141855 | LLGo · no LTO | — | — |
+| `fibonacci` | 141855 | LLGo · full LTO | — | — |
+| `gcd` | 21732 | LLGo · no LTO | 177393 | +716.3% |
+| `gcd` | 21732 | LLGo · full LTO | 42713 | +96.5% |
+| `glob` | 136553 | LLGo · no LTO | — | — |
+| `glob` | 136553 | LLGo · full LTO | — | — |
+| `grep` | 155984 | LLGo · no LTO | — | — |
+| `grep` | 155984 | LLGo · full LTO | — | — |
+| `json-wasi` | 525666 | LLGo · no LTO | — | — |
+| `json-wasi` | 525666 | LLGo · full LTO | — | — |
+| `llimport` | — | LLGo · no LTO | 6284523 | — |
+| `llimport` | — | LLGo · full LTO | 5750838 | — |
+| `path-report` | 194133 | LLGo · no LTO | — | — |
+| `path-report` | 194133 | LLGo · full LTO | — | — |
+| `prime-count` | 21997 | LLGo · no LTO | 177476 | +706.8% |
+| `prime-count` | 21997 | LLGo · full LTO | 77971 | +254.5% |
+| `sha-wasi` | 351971 | LLGo · no LTO | — | — |
+| `sha-wasi` | 351971 | LLGo · full LTO | — | — |
 | `tsgo` | — | LLGo · no LTO | 46674982 | — |
 | `tsgo` | — | LLGo · full LTO | 45632296 | — |
+| `word-count` | 164053 | LLGo · no LTO | — | — |
+| `word-count` | 164053 | LLGo · full LTO | — | — |
