@@ -72,6 +72,8 @@ class WasmSizeTest(unittest.TestCase):
                     (directory / "logs").mkdir()
                     (directory / "logs" / (app["id"] + ".Go.log")).write_text(str(index))
                     archive.archive(directory, root / "pages")
+                    manifest = json.loads((root / "pages/data/wasm/index.json").read_text())
+                    self.assertEqual(manifest["runs"][0]["benchmarkCount"], 1 if index == 0 else 2)
                 published = root / "pages/data/wasm/runs" / ("a" * 40)
                 merged = json.loads((published / "results.json").read_text())
                 rows = {row["id"]: row for row in merged["benchmarks"]}

@@ -99,7 +99,7 @@ test('Linux trends precede the commit controls and both comparison tables', () =
   }
 });
 
-async function loadView(file, search, {missing = false, history, board, widget, trendsResponse} = {}) {
+async function loadView(file, search, {missing = false, history, board, widget, trendsResponse, indexResponse} = {}) {
   const html = readSite(file);
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(match => match[1]);
   assert.equal(scripts[0], 'track.js');
@@ -137,7 +137,9 @@ async function loadView(file, search, {missing = false, history, board, widget, 
   const values = {Go: 1000000, TinyGo: 500000, LLGoNoLTO: 200, LLGoFullLTO: 400};
   const result = {benchmarks: [{name: 'sample', id: 'sample', target: {goos: dataset.wasmTarget}, values}]};
   const documents = history || {abc: result};
-  const runs = Object.keys(documents).map(key => ({...documents[key].run, key, path: 'runs/' + key + '/results.json'}));
+  const runs = Object.keys(documents).map(key => ({
+    llgoMainIndex: null, ...documents[key].run, key, path: 'runs/' + key + '/results.json',
+  }));
   const context = vm.createContext({
     document, location: {search, hash: ''}, URLSearchParams,
     window: {Board: widget}, AbortController, setTimeout, clearTimeout,
@@ -149,6 +151,7 @@ async function loadView(file, search, {missing = false, history, board, widget, 
         return {ok: true, json: async () => data};
       }
       if (missing) return {status: 404, ok: false};
+      if (indexResponse && url.endsWith('index.json')) return indexResponse;
       if (url.includes('trends.json?')) {
         if (trendsResponse) return trendsResponse;
         return {ok: true, json: async () => ({runs: runs.map(({key}) => ({key, benchmarks: documents[key].benchmarks}))})};
@@ -419,7 +422,7 @@ function boardHistory(track) {
   return result;
 }
 
-test('Linux uses only four anonymous Board reads and shares them across widgets, matrices and A/B', async () => {
+test('Linux checks the Pages index once and shares four Board reads across widgets, matrices and A/B', async () => {
   for (const track of ['main', 'dev']) {
     for (const [file, metric] of [['linux.html', 'withoutdwarf'], ['linux-dwarf.html', 'withdwarf']]) {
       const charts = [];
@@ -431,8 +434,8 @@ test('Linux uses only four anonymous Board reads and shares them across widgets,
       assert.equal(p.external[0].src, 'https://board.xgo.dev/widget.js');
       assert.equal(p.external[0].crossOrigin, 'anonymous');
       assert.match(p.external[0].integrity, /^sha384-/);
-      assert.deepEqual(p.requests, ['runs', metric, 'wall', 'cpu'].map(suffix =>
-        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.linux.' + suffix + '?limit=0'));
+      assert.deepEqual(p.requests, [...['runs', metric, 'wall', 'cpu'].map(suffix =>
+        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.linux.' + suffix + '?limit=0'), p.raw.href]);
       assert.equal(charts.length, 2);
       assert.equal(charts[0].data.series.length, track === 'dev' ? 3 : 6);
       assert.equal(p.evaluate('state.activeBenchmark'), 'all');
@@ -463,7 +466,7 @@ test('Linux uses only four anonymous Board reads and shares them across widgets,
       assert.deepEqual(Array.from(charts[5].data.points, point => point.y[0]), [1e9, 2e9]);
       assert.equal(charts[4].data.points[1].meta.Samples, undefined);
       assert.equal(charts[5].options.formatValue(2e9), '2.00s');
-      assert.equal(p.requests.length, 4);
+      assert.equal(p.requests.length, 5);
     }
   }
 });
@@ -525,7 +528,7 @@ test('new metric points wait for the catalog and a late widget reuses the loaded
   })`);
   p.external[0].onload();
   assert.deepEqual(Array.from(await drawn), ['a'.repeat(40)]);
-  assert.equal(p.requests.length, 4);
+  assert.equal(p.requests.length, 5);
 });
 
 test('incomplete or inconsistent Board data falls back as a whole to the selected Pages archive', async () => {
@@ -549,11 +552,32 @@ test('incomplete or inconsistent Board data falls back as a whole to the selecte
   }
 });
 
+test('Linux accepts legacy runs alongside versioned ones but never combines different reruns', async () => {
+  const board = boardHistory('main');
+  const latest = board.runs.points[1];
+  for (const data of [board.withdwarf, board.wall, board.cpu, board.runs]) {
+    const point = data.points.find(row => row.x === latest.x);
+    point.meta = {...point.meta, revision: 'c'.repeat(64)};
+    const p = await loadView('linux-dwarf.html', '', {board});
+    const source = p.evaluate('state.source');
+    assert.equal(source, data === board.runs ? 'Board' : 'Pages (Board unavailable)');
+  }
+  board.wall.points[0].meta.revision = 'd'.repeat(64);
+  const mixed = await loadView('linux-dwarf.html', '', {board});
+  assert.equal(mixed.evaluate('state.source'), 'Pages (Board unavailable)');
+  for (const data of [board.withdwarf, board.wall, board.cpu, board.runs]) {
+    data.points.find(row => row.x === latest.x).meta.revision = '';
+  }
+  const invalid = await loadView('linux-dwarf.html', '', {board});
+  assert.equal(invalid.evaluate('state.source'), 'Pages (Board unavailable)');
+});
+
 test('a missing or broken widget keeps Board values and native charts, including historical dev links', async () => {
   for (const widget of [undefined, {render() { throw new Error('widget error'); }}]) {
     const p = await loadView('linux.html', '?track=newgen', {board: boardHistory('dev'), widget});
     assert.match(p.elements.get('#status').textContent, /^Board ·/);
-    assert.ok(p.requests.every(url => url.includes('/llgo.dev.linux.')));
+    assert.ok(p.requests.slice(0, 4).every(url => url.includes('/llgo.dev.linux.')));
+    assert.equal(p.requests[4], 'newgen/data/index.json');
     assert.match(p.elements.get('#trend-chart').innerHTML, /history-point-link/);
     assert.match(p.elements.get('#size-grid').innerHTML, /100 B/);
   }
@@ -617,6 +641,87 @@ function wasmBoardHistory(track) {
   return result;
 }
 
+for (const [file, fixture, state] of [
+  ['linux.html', boardHistory, 'state'], ['index.html', wasmBoardHistory, 'wasmState'],
+]) {
+  test(file + ': compare every indexed SHA before choosing one source, including reruns and backfills', async () => {
+    const board = fixture('dev');
+    const history = {};
+    for (const {x, meta} of board.runs.points.slice().reverse()) {
+      Object.assign(meta.run, {id: '100', attempt: 1, createdAt: '2026-12-29T22:29:02.184359Z'});
+      const row = {name: 'sample', id: 'sample', command: 'sample', target: {goos: 'wasip1'},
+        values: {Go: 150, LLGoNoLTO: 123}, sizes: {withoutDwarf: {Go: 150, LLGoNoLTO: 123}}};
+      history[x] = {run: {...meta.run, llgoTrack: 'newgen'}, benchmarks: [row]};
+    }
+    const read = () => loadView(file, '?track=dev', {board, history});
+    const matched = await read();
+    assert.equal(matched.evaluate(state + '.source'), 'Board');
+    assert.deepEqual(matched.requests.filter(url => !url.startsWith('https://')), [matched.raw.href]);
+    const older = history['a'.repeat(40)];
+    for (const change of [{attempt: 2}, {id: '101'}, {llgoMainIndex: 9}, {createdAt: '2026-12-29T22:29:02.184360Z'}]) {
+      const original = older.run;
+      older.run = {...original, ...change};
+      const rerun = await read();
+      assert.equal(rerun.evaluate(state + '.source'), 'Pages (sync pending)');
+      assert.equal(rerun.requests.filter(url => url === rerun.raw.href).length, 1);
+      assert.ok(rerun.requests.some(url => url.startsWith('newgen/data/runs/')));
+      older.run = original;
+    }
+    history['c'.repeat(40)] = {...older, run: {llgoMainIndex: 14}};
+    const added = await read();
+    assert.equal(added.evaluate(state + '.source'), 'Pages (sync pending)');
+    assert.equal(added.evaluate(state + '.index.runs.length'), 3);
+  });
+
+  test(file + ': off-chain main runs and older or unavailable Pages indexes do not displace Board', async () => {
+    const board = fixture('main');
+    const tip = board.runs.points[1].meta.run;
+    tip.createdAt = '2026-12-29T22:29:00Z';
+    const cached = {...tip, path: 'old.json', createdAt: '2026-12-29T22:00:00Z'};
+    for (const indexResponse of [
+      {ok: true, json: async () => ({generatedAt: '2026-12-29T22:01:00Z', runs: [cached]})},
+      {ok: true, json: async () => ({runs: [{key: 'manual', path: 'manual.json', llgoMainIndex: null}]})},
+      {ok: false, status: 503}, {ok: false, status: 404}, {ok: true, json: async () => ({runs: [null]})},
+    ]) {
+      const p = await loadView(file, '', {board, indexResponse});
+      assert.equal(p.evaluate(state + '.source'), 'Board');
+      assert.deepEqual(p.requests.filter(url => !url.startsWith('https://')), [p.raw.href]);
+    }
+  });
+}
+
+test('a late WASM suite may have an earlier timestamp even within the same workflow attempt', async () => {
+  const board = wasmBoardHistory('dev');
+  const tip = board.runs.points[1].meta.run; // Only the tsgo job has reached Board.
+  Object.assign(tip, {id: '52623882362', attempt: 1, createdAt: '2026-12-29T22:29:02.184359Z'});
+  const history = {[tip.key]: {
+    run: {...tip, createdAt: '2026-12-29T22:21:11.969564Z'},
+    benchmarks: [{id: 'base64', command: 'base64', target: {goos: 'wasip1'}, values: {Go: 100, LLGoNoLTO: 74}}],
+  }};
+  const p = await loadView('index.html', '?track=dev', {board, history});
+  assert.equal(p.evaluate('wasmState.source'), 'Pages (sync pending)');
+  assert.equal(p.evaluate('wasmState.latest.key'), tip.key);
+  assert.match(p.elements.get('#wasm-size-grid').innerHTML, /base64/);
+});
+
+test('a cached Pages index cannot replace a merged WASM run with the partial result', async () => {
+  const board = wasmBoardHistory('dev');
+  const merged = board.runs.points[0].meta.run;
+  Object.assign(merged, {id: '52623882362', attempt: 1, createdAt: '2026-12-29T22:21:11.969564Z'});
+  const partial = {...merged, benchmarkCount: 1, createdAt: '2026-12-29T22:29:02.184359Z'};
+  const indexResponse = {ok: true, json: async () => ({runs: [partial]})};
+  const p = await loadView('index.html', '?track=dev', {board, indexResponse});
+  assert.equal(p.evaluate('wasmState.source'), 'Board');
+  assert.equal(p.evaluate('wasmState.latest.key'), merged.key);
+  const first = board.runs.points[1].meta.run;
+  const history = {[first.key]: {
+    run: {...first, benchmarkCount: 4}, benchmarks: board.runs.points[0].meta.rows.map(row => ({...row, values: {Go: 100}})),
+  }};
+  const restored = await loadView('index.html', '?track=dev', {board, history});
+  assert.equal(restored.evaluate('wasmState.source'), 'Pages (sync pending)');
+  assert.equal(restored.evaluate('wasmState.latest.key'), first.key);
+});
+
 test('all WASM views join three Board datasets, keep valid pairs and handle a tsgo-only tip', async () => {
   for (const track of ['main', 'dev']) {
     for (const file of views.slice(0, 4)) {
@@ -625,8 +730,8 @@ test('all WASM views join three Board datasets, keep valid pairs and handle a ts
       const p = await loadView(file, track === 'dev' ? '?track=dev' : '', {board: wasmBoardHistory(track), widget});
       const js = file.startsWith('js-'), tiny = file.includes('tinygo'), name = tiny ? 'TinyGo' : 'Go';
       assert.match(p.elements.get('#wasm-status').textContent, /^Board · 2 revisions · 2 applications/);
-      assert.deepEqual(p.requests, ['runs', 'baseline', js ? 'js' : 'wasi'].map(suffix =>
-        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.wasm.' + suffix + '?limit=0'));
+      assert.deepEqual(p.requests, [...['runs', 'baseline', js ? 'js' : 'wasi'].map(suffix =>
+        'https://board.xgo.dev/v1/datasets/llgo.' + track + '.wasm.' + suffix + '?limit=0'), p.raw.href]);
       assert.equal(p.external.length, 1);
       assert.match(p.external[0].integrity, /^sha384-/);
       const latest = (js ? 'b' : 'a').repeat(40);
@@ -660,7 +765,7 @@ test('all WASM views join three Board datasets, keep valid pairs and handle a ts
       assert.equal(charts[1].data.points[0].y[1], tiny ? 400 : 200);
       assert.equal(charts[1].data.points[0].meta.Samples, undefined);
       assert.equal(p.evaluate('wasmDom.coverage.hidden'), true);
-      assert.equal(p.requests.length, 3);
+      assert.equal(p.requests.length, 4);
     }
   }
 });
@@ -708,7 +813,7 @@ test('WASM SVG retains Board ratios and commit links if widget loading or render
     const html = p.elements.get('#wasm-trend-chart').innerHTML;
     assert.match(html, /history-point-link.*125\.0% of Go \(n=2\)/);
     assert.match(html, /Latest application coverage/);
-    assert.equal(p.requests.length, 3);
+    assert.equal(p.requests.length, 4);
   }
 });
 

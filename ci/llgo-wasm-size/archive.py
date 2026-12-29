@@ -91,6 +91,7 @@ def archive(run_dir: Path, pages_dir: Path) -> str:
         runs.append({
             "schemaVersion": stored.get("schemaVersion", 1),
             "configs": stored.get("configs", ["Go", "TinyGo", "LLGo"]),
+            "benchmarkCount": len(stored.get("benchmarks", [])),
             "key": stored_key,
             "id": run.get("id", ""),
             "attempt": run.get("attempt"),

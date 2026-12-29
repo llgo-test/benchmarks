@@ -218,14 +218,19 @@ The dashboard matches columns by `case.configuration` and points by full
 SHA and first-parent position. The tables, rankings, Go comparisons and
 A/B summaries use the same in-memory measurements as the two trends.
 
-The status badge identifies the data source. If a read fails, exceeds eight
-seconds or yields inconsistent data, the entire view uses the selected
-branch's Pages archive. Open `linux.html?source=pages` or
+The page also reads the selected branch's Pages index in parallel. If a
+commit is missing from Board, or its position, run ID, attempt or report
+timestamp differs, the page uses the archive and displays **Pages (sync
+pending)**. This covers reruns of older commits. Unindexed main builds
+remain exclusive to Pages. A missing or unreadable index does not prevent
+a healthy Board response from being displayed.
+
+If a Board read fails, exceeds eight seconds or yields inconsistent data,
+the entire view uses the selected branch's Pages archive. Open `linux.html?source=pages` or
 `linux-dwarf.html?track=dev&source=pages` to bypass Board for one page.
 The **Raw run index** link always opens the archive. If the Pages trend file
 is also unavailable, the charts show the current table page and display a
-notice. Reload to retry the full history. A successful Board read can lag a
-new Pages publication until the sync finishes.
+notice. Reload to retry the full history.
 
 The page passes two trends to `Board.render`, one for size and one for wall
 time. Both the widget and the built-in charts use the same **All** ratios
@@ -262,7 +267,12 @@ its order. Manual main builds without a first-parent position stay on
 Pages until they receive an index. IDs use `llgo.main.linux.` or `llgo.dev.linux.` followed by
 `withdwarf`, `withoutdwarf` (bytes), `wall`, `cpu` (nanoseconds), or `runs`.
 Metric columns use `case.configuration`. Missing values remain null.
-The run catalog is published last, after checking the metric writes.
+New or changed runs share a single `meta.revision` across the four metrics
+and the run catalog. The publisher writes the catalog last, after checking
+the metrics. If a rerun is interrupted, readers reject metrics whose
+revision differs from the catalog. An unchanged legacy run keeps its
+original representation when all five stored points match the archive
+apart from the absent revision. This avoids rewriting historical points.
 Board commits each batch separately. Retry a failed run to reconcile
 partial writes, then check the preview reports zero differences. No
 points are deleted. Unexpected commits or changed series require review.
