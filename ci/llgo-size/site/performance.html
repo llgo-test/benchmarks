@@ -23,10 +23,24 @@
       <div>
         <p class="eyebrow">LLGo compiler benchmarks</p>
         <h1>Runtime performance</h1>
-        <p class="lede">Benchstat comparisons for selected Go benchmarks. Go is the baseline; negative deltas mean LLGo is faster.</p>
+        <p class="lede">All averages each case’s time relative to Go. Select a benchmark to see median times. CPU and toolchain versions can vary across runs.</p>
       </div>
       <p id="performance-status" class="status" role="status">Loading results…</p>
     </header>
+
+    <section class="card" id="performance-history" aria-labelledby="performance-trend-heading">
+      <div class="card-heading history-heading">
+        <div><p class="eyebrow">Lower is faster</p><h2 id="performance-trend-heading">Execution time history</h2></div>
+        <label class="history-range">History range<select id="performance-history-range"><option value="50">Latest 50</option><option value="100">Latest 100</option><option value="200" selected>Latest 200</option><option value="0">All revisions</option></select></label>
+      </div>
+      <div class="history-controls">
+        <label>Benchmark<select id="performance-benchmark-select"></select></label>
+        <div><span class="control-label">Compilers</span><div id="performance-compiler-filter" class="choice-row"></div></div>
+      </div>
+      <div class="trend-chart">
+        <div id="performance-trend-chart" class="chart-band" aria-live="polite">Loading trends…</div>
+      </div>
+    </section>
 
     <section class="environment-bar" aria-label="Displayed benchmark environment" aria-live="polite">
       <div><span class="label">LLGo revision</span><strong id="performance-release">—</strong></div>
@@ -48,7 +62,7 @@
     <section class="card" aria-labelledby="performance-heading">
       <div class="card-heading">
         <div><p class="eyebrow">benchstat comparison</p><h2 id="performance-heading">Execution time</h2></div>
-        <p class="performance-note">Median and 90% confidence interval; LLGo deltas are relative to Go.</p>
+        <p class="performance-note">Medians with 90% confidence intervals. Negative deltas mean LLGo is faster than Go.</p>
       </div>
       <div class="performance-table-wrap">
         <table id="performance-table" class="performance-table" aria-live="polite"></table>
@@ -62,6 +76,7 @@
     </footer>
   </main>
   <script src="track.js"></script>
+  <script src="board.js"></script>
   <script src="performance.js"></script>
 </body>
 </html>

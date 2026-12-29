@@ -108,7 +108,8 @@ async function loadView(file, search, {missing = false, history, board, widget, 
     return {
       href, value: '200', style: {}, classList: { add() {}, remove() {}, toggle() {} },
       getAttribute(key) { return this[key]; }, setAttribute(key, value) { this[key] = value; },
-      removeAttribute(key) { delete this[key]; }, addEventListener() {},
+      removeAttribute(key) { delete this[key]; },
+      listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; },
       append(link) { switches.push(link); },
       replaceChildren(...children) { this.children = children; },
     };
@@ -708,5 +709,105 @@ test('WASM SVG retains Board ratios and commit links if widget loading or render
     assert.match(html, /history-point-link.*125\.0% of Go \(n=2\)/);
     assert.match(html, /Latest application coverage/);
     assert.equal(p.requests.length, 3);
+  }
+});
+
+function performanceFixture(track) {
+  const cases = (name, go, llgo, full) => ({
+    shortname: 'suite-' + name, suite: 'suite', case: name, benchmark: 'Same',
+    values: {
+      Go: {value: go, ci: '1%'},
+      LLGo: {value: llgo, ci: '2%', delta: '~', deltaPercent: null, p: 'p=0.15 n=5'},
+      LLGoFullLTO: {value: full, ci: '3%', delta: '-50%', deltaPercent: -50, p: 'p=0.008 n=5'},
+    },
+  });
+  const sha = 'a'.repeat(40);
+  const old = cases('Same%2Fsmall', 0.000001, 0.000002, 0.0000005);
+  const large = cases('Same%2Flarge', 1, .5, .5);
+  const points = [sha, 'v1.0.0-pre.1', 'v1.0.0'].map((key, i) => {
+    const run = {key, id: String(10 + i), attempt: 1, llgoTrack: track, llgoRepository: 'xgo-dev/llgo',
+      llgoTag: i ? key : '', llgoCommit: 'abc'[i].repeat(40), path: 'performance/runs/' + key + '/results.json',
+      benchmarkEnvironment: {cpu: 'CPU ' + i}, goVersion: '1.26.2', llvmVersion: '23',
+      createdAt: new Date(Date.UTC(2026, 9, 1 + i)).toISOString()};
+    const benchmarks = i === 1 ? [large] : [old, large];
+    return {x: key, order: Date.parse(run.createdAt) * 1000, y: [100, i === 1 ? 50 : 125, 50],
+      meta: {run, benchmarks}};
+  });
+  const runtime = {id: 'llgo.' + track + '.performance.runtime', unit: '%',
+    series: ['Go', 'LLGo', 'LLGo full LTO'], points};
+  const history = Object.fromEntries(points.slice().reverse().map(point => [point.x, structuredClone(point.meta)]));
+  return {board: {runtime}, history};
+}
+
+test('performance uses tagged and manual Board points for the chart, table and raw links', async () => {
+  for (const track of ['main', 'dev']) {
+    const charts = [];
+    const widget = {render(host, data, options) { charts.push({host, data, options}); }};
+    const {board, history} = performanceFixture(track);
+    const p = await loadView('performance.html', '?track=' + track, {board, history, widget});
+    const field = name => p.elements.get('#performance-' + name);
+    const root = track === 'dev' ? 'newgen/data/' : 'data/';
+    assert.deepEqual(p.requests, ['https://board.xgo.dev/v1/datasets/llgo.' + track +
+      '.performance.runtime?limit=0', root + 'performance/index.json']);
+    assert.equal(field('status').textContent, 'Board · 2 benchmarks · v1.0.0');
+    assert.match(field('table').innerHTML, /p=0.15 n=5/);
+    assert.ok(field('csv').href.startsWith(root + 'performance/runs/v1.0.0/benchstat.csv?'));
+    assert.equal(p.external.length, 1);
+    assert.match(p.external[0].integrity, /^sha384-/);
+    const select = field('benchmark-select');
+    assert.equal(select.value, 'all');
+    assert.equal((select.innerHTML.match(/<option/g) || []).length, 3);
+    const all = charts[0].data.points;
+    assert.deepEqual(Array.from(all, point => point.y[1]), [125, 50, 125]);
+    assert.match(all[0].meta.Commit, /\/commit\/a{40}$/);
+    assert.match(all[1].meta.Release, /\/releases\/tag\/v1.0.0-pre.1$/);
+    assert.equal(all[1].meta.Coverage, '1/2 cases');
+    assert.equal(all[1].meta.CPU, 'CPU 1');
+    assert.equal(all[1].meta.Go, '1.26.2');
+    assert.equal(all[1].meta.LLVM, '23');
+    select.value = 'suite-Same%2Fsmall';
+    select.listeners.change();
+    const single = charts.at(-1);
+    assert.deepEqual(Array.from(single.data.points[1].y), [null, null, null]);
+    assert.equal(single.options.formatValue(single.data.points[0].y[1]), '2 µs');
+    assert.equal(field('status').textContent, 'Board · 2 benchmarks · v1.0.0');
+    await p.evaluate('performanceRender(performanceState.index.runs[2])');
+    assert.match(field('release').innerHTML, /\/commit\/a{40}/);
+    assert.equal(p.requests.length, 2);
+  }
+});
+
+test('performance uses one complete Pages snapshot for stale, invalid or unavailable Board history', async () => {
+  for (const mutation of [
+    d => d.points.pop(), d => d.points[0].meta.run.llgoTrack = 'main',
+    d => d.points[0].meta.run.path = '../private', d => d.points[0].y[1] = 999,
+    d => d.points[0].meta.benchmarks[0].values.Go.value = 0, d => d.series.reverse(),
+    d => d.points[1].order += 1000, d => d.points[0].meta.benchmarks.push(d.points[0].meta.benchmarks[0]),
+    d => d.points[0].meta.run.createdAt = '2025-01-01T00:00:00Z', d => d.points = [],
+  ]) {
+    const {board, history} = performanceFixture('dev');
+    mutation(board.runtime);
+    const p = await loadView('performance.html', '?track=dev', {board, history});
+    assert.match(p.elements.get('#performance-status').textContent, /^Pages /);
+    assert.equal(p.external.length, 0);
+    assert.equal(p.requests.length, 5);
+    assert.ok(p.requests.slice(1).every(url => url.startsWith('newgen/data/')));
+    const chart = p.elements.get('#performance-trend-chart');
+    assert.match(chart.innerHTML, /Time relative to Go/);
+    const select = p.elements.get('#performance-benchmark-select');
+    select.value = 'suite-Same%2Fsmall';
+    select.listeners.change();
+    assert.equal((chart.innerHTML.match(/ M /g) || []).length, 6);
+    assert.doesNotMatch(chart.innerHTML, /NaN|Infinity| L /);
+  }
+});
+
+test('performance chart survives a missing widget and a forced Pages source', async () => {
+  for (const search of ['', '?source=pages']) {
+    const {board, history} = performanceFixture('main');
+    const p = await loadView('performance.html', search, {board, history});
+    assert.equal(p.requests.some(url => url.startsWith('https://')), !search);
+    assert.equal(p.elements.get('#performance-status').textContent.split(' ')[0], search ? 'Pages' : 'Board');
+    assert.match(p.elements.get('#performance-trend-chart').innerHTML, /125.0%/);
   }
 });

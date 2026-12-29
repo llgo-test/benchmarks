@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile published Linux or WASM measurements with Board. Default to a dry run."""
+"""Reconcile published benchmark measurements with Board. Default to a dry run."""
 import argparse
 import http.client
 import json
@@ -9,6 +9,7 @@ import sys
 import time
 
 from board_data import datasets as linux_datasets
+from performance_board_data import datasets as performance_datasets
 from wasm_board_data import datasets as wasm_datasets
 
 
@@ -129,11 +130,11 @@ def sync(wanted, apply):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pages", type=Path, help="root of a current pages checkout")
-    parser.add_argument("--suite", choices=["linux", "wasm"], default="linux", help="default: linux")
+    parser.add_argument("--suite", choices=["linux", "wasm", "performance"], default="linux", help="default: linux")
     parser.add_argument("--track", choices=["main", "dev"], help="only sync one track")
     parser.add_argument("--apply", action="store_true", help="write differences to board.xgo.dev")
     args = parser.parse_args()
-    datasets = wasm_datasets if args.suite == "wasm" else linux_datasets
+    datasets = {"linux": linux_datasets, "wasm": wasm_datasets, "performance": performance_datasets}[args.suite]
     tracks = [args.track] if args.track else ["main", "dev"]
     try:
         sync([d for track in tracks for d in datasets(args.pages, track)], args.apply)
