@@ -758,27 +758,17 @@ function attachEvents() {
 }
 
 async function loadHistory() {
-  if (new URLSearchParams(location.search).get("source") !== "pages") {
-    try {
-      loadBoardWidget(widget => {
-        state.widget = widget;
-        if (state.source === "Board" && state.benchmarkNames.length) renderTrend();
-      });
-      const {index, reports} = await loadLinuxBoard(llgoBranch, sizeMeasure, configs);
-      state.index = index;
-      state.runs = reports;
-      state.trends = reports;
-      state.source = "Board";
-      return;
-    } catch (error) {
-      state.source = "Pages (Board unavailable)";
-      dom.trendChart.textContent = "Board unavailable. Loading trends from Pages…";
-      console.warn("Cannot load Linux history from Board, using Pages", error);
-    }
+  const {source, index, reports} = await loadSizeHistory(dataRoot + "index.json",
+    () => loadLinuxBoard(llgoBranch, sizeMeasure, configs), widget => {
+      state.widget = widget;
+      if (state.source === "Board" && state.benchmarkNames.length) renderTrend();
+    });
+  state.source = source;
+  state.index = index;
+  if (reports) {
+    state.runs = reports;
+    state.trends = reports;
   }
-  const response = await fetch(dataRoot + "index.json", { cache: "no-store" });
-  if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
-  state.index = response.status === 404 ? { runs: [] } : await response.json();
 }
 
 async function main() {

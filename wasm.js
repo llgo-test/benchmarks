@@ -22,6 +22,8 @@ const wasmState = {
   widget: null,
   latest: null,
   runs: new Map(),
+  unavailable: new Set(),
+  panelErrors: new Set(),
   applications: [],
   activeApplication: "all",
   activeCompilers: new Set(wasmCompilers),
@@ -134,14 +136,26 @@ function wasmRunAsset(run) {
   return dataRoot + run.path + "?v=" + encodeURIComponent(version);
 }
 
-async function wasmLoadRun(run) {
-  if (!run) return null;
+async function wasmLoadRun(run, options) {
+  if (!run || wasmState.unavailable.has(run.key)) return null;
   if (!wasmState.runs.has(run.key)) {
     wasmState.runs.set(run.key, (async function () {
-      const response = await fetch(wasmRunAsset(run));
+      const response = await fetch(wasmRunAsset(run), options);
       if (!response.ok) throw new Error("Could not load " + run.path + " (HTTP " + response.status + ")");
-      return response.json();
-    })());
+      const report = await response.json();
+      if (!Array.isArray(report?.benchmarks) || !report.benchmarks.length ||
+          report.benchmarks.some(row => !(row?.id || row?.command) || !row.values ||
+            typeof row.values !== "object" || Array.isArray(row.values))) {
+        throw new Error("Invalid WASM report");
+      }
+      return report;
+    })().catch(error => {
+      // Share a single gap across the table and trend until an explicit retry.
+      wasmState.runs.delete(run.key);
+      wasmState.unavailable.add(run.key);
+      console.warn("Cannot load WASM report", run.key, error);
+      return null;
+    }));
   }
   return wasmState.runs.get(run.key);
 }
@@ -233,7 +247,8 @@ function wasmHeaderHtml(run) {
   const label = "<code>" + wasmEscape(wasmCommitLabel(run)) + "</code>";
   const url = wasmCommitUrl(run);
   const commit = url ? '<a class="commit-link" href="' + wasmEscape(url) + '" title="Open LLGo commit">' + label + "</a>" : label;
-  return '<th class="commit-header"><div class="commit-header-content">' + commit + '<span class="commit-date">' + wasmEscape(wasmDate(run.llgoCommittedAt || run.createdAt, true)) + "</span></div></th>";
+  const date = wasmState.unavailable.has(run.key) ? "Report unavailable" : wasmDate(run.llgoCommittedAt || run.createdAt, true);
+  return '<th class="commit-header"><div class="commit-header-content">' + commit + '<span class="commit-date">' + wasmEscape(date) + "</span></div></th>";
 }
 
 function wasmRank(benchmark, compiler) {
@@ -273,10 +288,30 @@ function wasmCellHtml(benchmark, compiler) {
   return '<td class="matrix-cell ' + (rank ? rank.tone : '') + '"><span class="rank-number">' + (rank ? '#' + rank.rank + (rank.ties > 1 ? '=' : '') : '—') + "</span><strong>" + wasmFormatBytes(value) + '</strong><span class="secondary-value">' + value.toLocaleString() + " B</span>" + context + toolchain + "</td>";
 }
 
-async function wasmRenderTable() {
+// A slow request for a previous range or filter must not replace the current
+// view. Keep unrelated panels usable if a renderer itself fails.
+function wasmPanel(name, render) {
+  let version = 0;
+  return async function () {
+    if (!wasmState.latest) return;
+    const request = ++version;
+    try {
+      await render(() => request === version);
+      if (request === version) wasmState.panelErrors.delete(name);
+    } catch (error) {
+      if (request !== version) return;
+      wasmState.panelErrors.add(name);
+      console.warn("Cannot render WASM " + name, error);
+    }
+    if (request === version) wasmRenderStatus();
+  };
+}
+
+const wasmRenderTable = wasmPanel("table", async function (current) {
   wasmRenderPagination();
   const runs = wasmCurrentPageRuns();
-  const documents = await Promise.all(runs.map(wasmLoadRun));
+  const documents = await Promise.all(runs.map(run => wasmLoadRun(run)));
+  if (!current()) return;
   wasmMergeApplications(documents);
   const maps = documents.map(wasmBenchmarkMap);
   const head = '<thead><tr><th class="matrix-label-cell">Application / compiler</th>' + runs.map(wasmHeaderHtml).join("") + "</tr></thead>";
@@ -293,7 +328,7 @@ async function wasmRenderTable() {
   });
   wasmDom.sizeGrid.style.minWidth = (200 + runs.length * 132) + "px";
   wasmDom.sizeGrid.innerHTML = head + "<tbody>" + (rows.length ? rows.join("") : '<tr><td class="empty-state">No WASM application data.</td></tr>') + "</tbody>";
-}
+});
 
 function wasmChartRuns() {
   const limit = Number(wasmDom.historyRange.value);
@@ -441,11 +476,13 @@ function wasmRenderBoard(documents, runs) {
   addBoardPointMarkers(wasmDom.boardBand, selected, points.length, wasmCompilerColors);
 }
 
-async function wasmRenderTrend() {
+const wasmRenderTrend = wasmPanel("chart", async function (current) {
   const runs = wasmChartRuns();
-  const documents = await Promise.all(runs.map(wasmLoadRun));
+  const documents = await Promise.all(runs.map(run => wasmLoadRun(run)));
+  if (!current()) return;
   // Trends run oldest first. Prefer newer metadata for newly discovered rows.
   if (wasmMergeApplications(documents.slice().reverse())) await wasmRenderTable();
+  if (!current()) return;
   if (wasmState.source === "Board" && wasmState.widget) {
     try {
       wasmRenderBoard(documents, runs);
@@ -460,7 +497,7 @@ async function wasmRenderTrend() {
     return '<span class="history-legend-item"><i style="--series:' + color + '"></i>' + wasmEscape(wasmLabels[compiler]) + "</span>";
   }).join("");
   wasmDom.trendChart.innerHTML = wasmCoverageNote(documents) + wasmChartHtml(documents, runs, wasmState.activeApplication) + '<div class="history-legend">' + legend + "</div>";
-}
+});
 
 function wasmRenderCompilerFilter() {
   wasmDom.compilerFilter.innerHTML = wasmCompilers.map(function (compiler, index) {
@@ -475,7 +512,7 @@ function wasmNormalizeRunner(run) {
   return image + " · " + arch;
 }
 
-async function wasmRenderEnvironment() {
+const wasmRenderEnvironment = wasmPanel("environment", async function () {
   const latest = wasmState.latest;
   const documentData = await wasmLoadRun(latest);
   const run = documentData.run || {};
@@ -492,18 +529,32 @@ async function wasmRenderEnvironment() {
   wasmSetLink(wasmDom.workflow, wasmSafeUrl(run.workflowUrl || latest.workflowUrl));
   wasmSetLink(wasmDom.raw, rawPath);
   wasmSetLink(wasmDom.tsv, rawPath.replace(/results\.json$/, "sizes.tsv"));
-}
-
-async function wasmRefresh() {
-  await Promise.all([wasmRenderTable(), wasmRenderTrend(), wasmRenderEnvironment()]);
-  wasmRenderStatus();
-}
+});
 
 function wasmRenderStatus() {
   wasmDom.status.classList.remove("error");
   const n = wasmState.index.runs.length;
   const count = wasmState.applications.length;
   wasmDom.status.textContent = wasmState.source + " · " + n + (n === 1 ? " revision" : " revisions") + " · " + count + (count === 1 ? " application" : " applications");
+  const missing = wasmState.unavailable.size;
+  const warnings = Array.from(wasmState.panelErrors);
+  if (missing) warnings.push(missing + (missing === 1 ? " report" : " reports"));
+  if (!warnings.length) return;
+  wasmDom.status.classList.add("error");
+  wasmDom.status.textContent += " · " + warnings.join(", ") + " unavailable";
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "choice-button";
+  retry.textContent = "Retry";
+  retry.addEventListener("click", async () => {
+    retry.disabled = true;
+    const failed = wasmState.index.runs.filter(run => wasmState.unavailable.has(run.key));
+    wasmState.unavailable.clear();
+    // Bypass cached HTTP errors without downloading successful reports again.
+    await Promise.all(failed.map(run => wasmLoadRun(run, {cache: "reload"})));
+    await wasmInitialize();
+  });
+  wasmDom.status.append(retry);
 }
 
 function wasmRenderEmpty(message) {
@@ -514,44 +565,30 @@ function wasmRenderEmpty(message) {
 }
 
 async function wasmLoadHistory() {
-  if (new URLSearchParams(location.search).get("source") !== "pages") {
-    try {
-      loadBoardWidget(widget => {
-        wasmState.widget = widget;
-        if (wasmState.source === "Board" && wasmState.latest) wasmRenderTrend();
-      });
-      const {index, reports} = await loadWasmBoard(wasmBranch, wasmTarget, wasmModes);
-      wasmState.index = index;
-      wasmState.runs = reports;
-      wasmState.source = "Board";
-      return;
-    } catch (error) {
-      wasmState.source = "Pages (Board unavailable)";
-      wasmDom.trendChart.textContent = "Board unavailable. Loading trends from Pages…";
-      console.warn("Cannot load WASM history from Board, using Pages", error);
-    }
-  }
-  const response = await fetch(dataRoot + "wasm/index.json", { cache: "no-store" });
-  if (!response.ok && response.status !== 404) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
-  wasmState.index = response.status === 404 ? { runs: [] } : await response.json();
+  const {source, index, reports} = await loadSizeHistory(dataRoot + "wasm/index.json",
+    () => loadWasmBoard(wasmBranch, wasmTarget, wasmModes), widget => {
+      wasmState.widget = widget;
+      if (wasmState.source === "Board" && wasmState.latest) wasmRenderTrend();
+    });
+  wasmState.source = source;
+  wasmState.index = index;
+  if (reports) wasmState.runs = reports;
 }
 
 async function wasmInitialize() {
   try {
-    await wasmLoadHistory();
+    if (!wasmState.index) await wasmLoadHistory();
     wasmState.latest = await wasmLatestForTarget(wasmState.index.runs || []);
     if (!wasmState.latest) {
+      if (wasmState.unavailable.size) return wasmRenderStatus();
       document.body.dataset.pending = "true";
       wasmDom.status.textContent = "No published results yet";
       return;
     }
-    const latest = await wasmLoadRun(wasmState.latest);
-    wasmState.applications = wasmTargetRows(latest);
-    wasmDom.applicationSelect.innerHTML = '<option value="all" selected>All</option>' + wasmState.applications.map(function (application) {
-      return '<option value="' + wasmEscape(application.id) + '">' + wasmEscape(application.command + " · " + application.kind) + "</option>";
-    }).join("");
+    if (!wasmState.applications.length) wasmDom.applicationSelect.innerHTML = '<option value="all" selected>All</option>';
+    wasmMergeApplications([await wasmLoadRun(wasmState.latest)]);
     wasmRenderCompilerFilter();
-    await wasmRefresh();
+    await Promise.all([wasmRenderTable(), wasmRenderTrend(), wasmRenderEnvironment()]);
   } catch (error) {
     wasmRenderEmpty(error.message || String(error));
   }
@@ -560,29 +597,27 @@ async function wasmInitialize() {
 wasmDom.filter.addEventListener("input", function () {
   wasmState.query = wasmDom.filter.value;
   wasmState.page = 1;
-  wasmRenderTable().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
+  return wasmRenderTable();
 });
 
 wasmDom.pageSize.addEventListener("change", function () {
   wasmState.pageSize = Number(wasmDom.pageSize.value);
   wasmState.page = 1;
-  wasmRenderTable().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
+  return wasmRenderTable();
 });
 
 wasmDom.pagination.addEventListener("click", function (event) {
   const button = event.target.closest("button[data-page]");
   if (!button || button.disabled) return;
   wasmState.page = Number(button.dataset.page);
-  wasmRenderTable().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
+  return wasmRenderTable();
 });
 
-wasmDom.historyRange.addEventListener("change", function () {
-  wasmRenderTrend().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
-});
+wasmDom.historyRange.addEventListener("change", wasmRenderTrend);
 
 wasmDom.applicationSelect.addEventListener("change", function () {
   wasmState.activeApplication = wasmDom.applicationSelect.value;
-  wasmRenderTrend().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
+  return wasmRenderTrend();
 });
 
 wasmDom.compilerFilter.addEventListener("click", function (event) {
@@ -592,7 +627,7 @@ wasmDom.compilerFilter.addEventListener("click", function (event) {
   if (wasmState.activeCompilers.has(compiler)) wasmState.activeCompilers.delete(compiler);
   else wasmState.activeCompilers.add(compiler);
   wasmRenderCompilerFilter();
-  wasmRenderTrend().catch(function (error) { wasmRenderEmpty(error.message || String(error)); });
+  return wasmRenderTrend();
 });
 
 wasmInitialize();

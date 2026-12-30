@@ -28,6 +28,60 @@ async function readBoardMetrics(track, suite, metrics) {
   }
 }
 
+async function readPagesIndex(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url, {cache: "no-store", signal: controller.signal});
+    if (response.status === 404) return {runs: []};
+    if (!response.ok) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
+    const index = await response.json();
+    if (!Array.isArray(index?.runs) || !index.runs.every(run => run?.key && run.path)) {
+      throw new Error("Invalid run index");
+    }
+    return index;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function sizeSyncPending(index, reports) {
+  return index.runs.some(item => {
+    // Manual main builds outside the first-parent chain stay on Pages only.
+    if (item.llgoMainIndex === null) return false;
+    const report = reports.get(item.key);
+    if (!report) return true;
+    const {run, benchmarkCount} = report;
+    // A cached Pages index can predate the Board report.
+    if (index.generatedAt < run.createdAt) return false;
+    // Independent WASM jobs can publish in either order. Within one attempt
+    // prefer the merged report, even when the last job has an older timestamp.
+    if (item.id === run.id && item.attempt === run.attempt && item.benchmarkCount > 0 &&
+        benchmarkCount && item.benchmarkCount !== benchmarkCount) {
+      return item.benchmarkCount > benchmarkCount;
+    }
+    return item.llgoMainIndex !== run.llgoMainIndex || item.id !== run.id ||
+      item.attempt !== run.attempt || item.createdAt !== run.createdAt;
+  });
+}
+
+async function loadSizeHistory(indexURL, loadBoard, onWidgetReady) {
+  if (new URLSearchParams(location.search).get("source") === "pages") {
+    return {source: "Pages", index: await readPagesIndex(indexURL)};
+  }
+  loadBoardWidget(onWidgetReady);
+  const [board, pages] = await Promise.allSettled([loadBoard(), readPagesIndex(indexURL)]);
+  if (board.status === "fulfilled") {
+    if (pages.status === "rejected" || !sizeSyncPending(pages.value, board.value.reports)) {
+      return {source: "Board", ...board.value};
+    }
+    return {source: "Pages (sync pending)", index: pages.value};
+  }
+  if (pages.status === "rejected") throw pages.reason;
+  console.warn("Cannot load size history from Board, using Pages", board.reason);
+  return {source: "Pages (Board unavailable)", index: pages.value};
+}
+
 function boardMetric(data, columns) {
   // Column order and point offsets are local to each dataset. A new metric
   // point can precede its catalog entry during a sync.

@@ -221,30 +221,16 @@ async function performanceBoard(track) {
   return reports;
 }
 
-async function performanceIndex() {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const response = await fetch(dataRoot + "performance/index.json", {cache: "no-store", signal: controller.signal});
-    if (response.status === 404) return {runs: []};
-    if (!response.ok) throw new Error("Cannot load the run index (HTTP " + response.status + ")");
-    const index = await response.json();
-    if (!Array.isArray(index.runs)) throw new Error("Invalid performance index");
-    return index;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
 async function performanceHistory() {
+  const indexURL = dataRoot + "performance/index.json";
   if (new URLSearchParams(location.search).get("source") === "pages") {
-    performanceState.index = await performanceIndex();
+    performanceState.index = await readPagesIndex(indexURL);
     return;
   }
   // Release uploads can finish before the publisher runs. Use one complete
   // source and do not silently hide a new release or a late corrected report.
   const [board, pages] = await Promise.allSettled([
-    performanceBoard(document.body.dataset.track), performanceIndex(),
+    performanceBoard(document.body.dataset.track), readPagesIndex(indexURL),
   ]);
   if (board.status === "fulfilled") {
     const reports = board.value;
