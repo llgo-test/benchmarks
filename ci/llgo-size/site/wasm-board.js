@@ -32,6 +32,7 @@ async function loadWasmBoard(track, target, modes) {
       for (const config of modes) values[config] = bytes(row.id + "." + config);
       return {...row, values};
     });
-    return {benchmarks};
+    // The Pages index counts both targets, even on a WASI-only view.
+    return {benchmarks, benchmarkCount: rows.length};
   });
 }

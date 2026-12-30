@@ -6,24 +6,121 @@ const { test } = require('node:test');
 
 const site = path.join(__dirname, '../llgo-size/site');
 const source = fs.readFileSync(path.join(site, 'wasm.js'), 'utf8');
+const board = fs.readFileSync(path.join(site, 'board.js'), 'utf8');
 function page(baseline, code = source, target = "wasip1", fetch = async () => ({status: 404})) {
   const elements = new Map();
+  function element() {
+    return {
+      listeners: {}, addEventListener(event, callback) { this.listeners[event] = callback; },
+      classList: { add() {}, remove() {} }, style: {}, value: '0',
+      innerHTML: '', textContent: '', removeAttribute() {}, append(child) { this.child = child; },
+    };
+  }
   const context = vm.createContext({
     document: {
       body: { dataset: { wasmBaseline: baseline, wasmTarget: target } },
+      createElement: element,
       querySelector(selector) {
-        if (!elements.has(selector)) elements.set(selector, {
-          addEventListener() {}, classList: { add() {}, remove() {} }, style: {},
-          value: '0', innerHTML: '', textContent: '', removeAttribute() {},
-        });
+        if (!elements.has(selector)) elements.set(selector, element());
         return elements.get(selector);
       },
     },
-    fetch, URLSearchParams, location: {search: "?source=pages"},
+    fetch, URLSearchParams, AbortController, setTimeout, clearTimeout, location: {search: "?source=pages"},
   });
+  vm.runInContext(board, context);
   const ready = vm.runInContext(code, context);
   return { run: code => vm.runInContext(code, context), context, elements, ready };
 }
+
+test('one unavailable Pages report leaves a gap and a working table; retry respects filters', async () => {
+  const runs = ['new', 'middle', 'old'].map(key => ({key, path: key + '.json'}));
+  const calls = [];
+  let offline = true;
+  const p = page('Go', source, 'wasip1', async (url, options) => {
+    if (url === 'data/wasm/index.json') return {ok: true, json: async () => ({runs})};
+    const key = runs.find(row => url.includes(row.path)).key;
+    calls.push([key, options?.cache]);
+    if (offline && key === 'middle') return {ok: false, status: 404};
+    return {ok: true, json: async () => ({
+      benchmarks: [{id: 'sample', command: 'sample', values: {Go: 100, LLGoNoLTO: 75}}],
+    })};
+  });
+  await p.ready;
+  const field = name => p.elements.get('#wasm-' + name);
+  assert.match(field('size-grid').innerHTML, /100 B/);
+  assert.match(field('size-grid').innerHTML, /middle.*unavailable/i);
+  assert.match(field('geomean').innerHTML, /0\.750x/);
+  assert.match(field('trend-chart').innerHTML, /new · 75\.0%/);
+  assert.match(field('trend-chart').innerHTML, /old · 75\.0%/);
+  assert.doesNotMatch(field('trend-chart').innerHTML, /middle ·| L /);
+  assert.match(field('status').textContent, /1 report unavailable/);
+  assert.equal(p.run("wasmState.runs.has('middle')"), false);
+  assert.equal(calls.length, 3);
+
+  field('commit-filter').value = 'middle';
+  await field('commit-filter').listeners.input();
+  field('application-select').value = 'sample';
+  await field('application-select').listeners.change();
+  offline = false;
+  assert.equal(field('status').child.textContent, 'Retry');
+  await field('status').child.listeners.click();
+  assert.match(field('status').textContent, /^Pages · 3 revisions · 1 application$/);
+  assert.match(field('trend-chart').innerHTML, /middle · 75\.0%/);
+  assert.doesNotMatch(field('trend-chart').innerHTML, /Arithmetic mean/);
+  assert.match(field('size-grid').innerHTML, /middle.*75 B/);
+  assert.doesNotMatch(field('size-grid').innerHTML, /unavailable|>new<|>old</);
+  assert.deepEqual(calls.slice(3), [['middle', 'reload']]);
+});
+
+test('a failed report outside the table keeps the latest 200 revisions aligned', async () => {
+  const runs = Array.from({length: 220}, (_, i) => ({key: 'item' + i, path: 'item' + i + '.json'}));
+  const p = page('Go', source, 'wasip1', async url => {
+    if (url === 'data/wasm/index.json') return {ok: true, json: async () => ({runs})};
+    if (url.includes('item99.json')) throw new Error('network error');
+    return {ok: true, json: async () => ({benchmarks: [{id: 'sample', values: {Go: 100}}]})};
+  });
+  p.elements.get('#wasm-history-range').value = '200';
+  await p.ready;
+  assert.match(p.elements.get('#wasm-size-grid').innerHTML, /item0.*item7.*100 B/);
+  const chart = p.elements.get('#wasm-trend-chart').innerHTML;
+  assert.equal((chart.match(/class="history-point"/g) || []).length, 199);
+  assert.equal((chart.match(/ M /g) || []).length, 2);
+  assert.match(chart, /item199 ·.*item100 ·.*item98 ·.*item0 ·/);
+  assert.doesNotMatch(chart, /item200 ·|item99 ·/);
+  assert.match(p.elements.get('#wasm-status').textContent, /1 report unavailable/);
+});
+
+test('a malformed newest Pages report can be retried without losing the latest readable run', async () => {
+  const runs = ['new', 'old'].map(key => ({key, path: key + '.json'}));
+  let malformed = true;
+  const p = page('TinyGo', source, 'js', async url => ({
+    ok: true, json: async () => {
+      if (url === 'data/wasm/index.json') return {runs};
+      if (malformed && url.includes('new.json')) throw new SyntaxError('invalid report');
+      return {benchmarks: [{id:'js', target:{goos:'js'}, values:{TinyGo:20, LLGoNoLTO:40}}]};
+    },
+  }));
+  await p.ready;
+  assert.equal(p.elements.get('#wasm-raw').href, 'data/old.json');
+  assert.match(p.elements.get('#wasm-trend-chart').innerHTML, /old · 200\.0%/);
+  malformed = false;
+  await p.elements.get('#wasm-status').child.listeners.click();
+  assert.equal(p.elements.get('#wasm-raw').href, 'data/new.json');
+  assert.match(p.elements.get('#wasm-trend-chart').innerHTML, /new · 200\.0%/);
+});
+
+test('empty or structurally invalid WASM reports expose Retry without hiding valid rows', async () => {
+  const runs = ['new', 'old'].map(key => ({key, path: key + '.json'}));
+  for (const benchmarks of [[], [{}], [{id: 'broken'}]]) {
+    const p = page('Go', source, 'wasip1', async url => ({
+      ok: true, json: async () => url.endsWith('index.json') ? {runs} : url.includes('new.json')
+        ? {benchmarks} : {benchmarks: [{id: 'ok', values: {Go: 100}}]},
+    }));
+    await p.ready;
+    assert.equal(p.elements.get('#wasm-raw').href, 'data/old.json');
+    assert.equal(p.elements.get('#wasm-status').child.textContent, 'Retry');
+  }
+});
 
 test('failed WASM cells retain failure status and never rank as zero', () => {
   const p = page('Go');

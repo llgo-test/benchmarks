@@ -64,6 +64,59 @@ class SyncTest(unittest.TestCase):
             board.sync(self.wanted, True)
         self.assertEqual(self.writes, [])
 
+    def legacy_linux(self):
+        for metric in ("withoutdwarf", "wall", "cpu"):
+            item = sample(metric, point(1, 3), point(2, 4))
+            self.wanted.insert(-1, item)
+            os.environ[board.secret_name(item["id"])] = "test-" + item["id"]
+        self.store.update((d["id"], copy.deepcopy(d)) for d in self.wanted)
+        for data in self.wanted:
+            for p in data["points"]:
+                p["meta"]["revision"] = p["x"] * 64
+
+    def test_legacy_linux_preserves_only_whole_unchanged_runs(self):
+        self.legacy_linux()
+        original = copy.deepcopy(self.wanted)
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [])
+        self.assertEqual(self.wanted, original)
+        # A change in one metric must promote all five points, including
+        # unchanged metrics. Do not touch the second, unchanged SHA.
+        self.store[self.metrics["id"]]["points"][0]["y"] = [99]
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["1"]) for d in self.wanted])
+        for data in self.wanted:
+            changed, legacy = self.store[data["id"]]["points"]
+            self.assertEqual(changed, data["points"][0])
+            self.assertNotIn("revision", legacy["meta"])
+        self.writes.clear()
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [])
+
+    def test_interrupted_linux_upgrade_finishes_before_catalog(self):
+        self.legacy_linux()
+        # Even with identical data, a mixed set of revisions must converge.
+        self.store[self.metrics["id"]]["points"][0] = copy.deepcopy(self.metrics["points"][0])
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["1"]) for d in self.wanted[1:]])
+
+    def test_linux_revision_change_is_scoped_to_one_track(self):
+        self.legacy_linux()
+        main = copy.deepcopy(self.wanted)
+        for data in main:
+            key = data["id"]
+            data["id"] = key.replace(".dev.", ".main.")
+            self.store[data["id"]] = dict(copy.deepcopy(self.store[key]), id=data["id"])
+        self.store[self.catalog["id"]]["points"][0]["meta"]["Title"] = "previous"
+        board.sync(main + self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["1"]) for d in self.wanted])
+
+    def test_missing_legacy_linux_metric_is_not_preserved(self):
+        self.legacy_linux()
+        self.store[self.metrics["id"]]["points"].pop()
+        board.sync(self.wanted, True)
+        self.assertEqual(self.writes, [(d["id"], ["2"]) for d in self.wanted])
+
     def test_rejected_correction_does_not_block_new_commit(self):
         def limited(key, points=None, token=None):
             for i, p in enumerate(points or []):

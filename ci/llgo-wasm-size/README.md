@@ -245,8 +245,22 @@ Pages report and replaces that revision. All four points carry a common
 version in `meta.revision`. The dashboard matches by SHA and checks the
 position and version before using the data. A mismatch, a read error or
 an eight-second timeout switches the whole page to the original archive.
+
+The page checks the selected branch's Pages index in parallel. It shows
+**Pages (sync pending)** if Board lacks an indexed commit or disagrees on
+its position, run ID, attempt or report timestamp. The last job to publish
+can have the earlier timestamp when the standard and tsgo jobs finish out
+of order. For the same workflow attempt, the index's `benchmarkCount`
+lets the reader prefer the merged report over a partial one on either
+side. Older indexes still work without this field. Board remains usable
+if the index is unavailable.
+
 Use `?source=pages` or `?track=dev&source=pages` for direct comparison.
-The raw JSON and TSV links always refer to Pages.
+The raw JSON and TSV links always refer to Pages. If an individual Pages
+report fails to load, its chart position remains a gap and its table
+column is marked unavailable. The summary uses the latest readable report
+for the selected target. **Retry** fetches only failed reports and keeps
+the selected application, range and filters.
 
 The page computes the ratios, ranks and coverage before calling
 `Board.render`. Use the arrow keys to inspect a point, or click to hold

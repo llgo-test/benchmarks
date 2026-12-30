@@ -40,6 +40,8 @@ class BoardDataTest(unittest.TestCase):
         self.assertEqual([d["id"] for d in result], [
             "llgo.main.linux." + m for m in ("withdwarf", "withoutdwarf", "wall", "cpu", "runs")])
         self.assertEqual([d["unit"] for d in result], ["B", "B", "ns", "ns", "rows"])
+        revision = result[-1]["points"][0]["meta"]["revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{64}$")
         for d, value in zip(result, [123, None, 55, 92]):
             self.assertEqual(d["series"][6], "XGo.Go")
             point, = d["points"]
@@ -47,7 +49,8 @@ class BoardDataTest(unittest.TestCase):
             self.assertEqual(point["order"], 31)
             self.assertEqual(point["y"], [None] * 6 + [value] + [None] * 5)
             self.assertEqual(point["meta"], {"Commit": "https://github.com/xgo-dev/llgo/commit/" + self.key,
-                                             "PR": self.entry["pullRequestUrl"], "Title": "Fix build"})
+                                             "PR": self.entry["pullRequestUrl"], "Title": "Fix build",
+                                             "revision": revision})
         catalog, = result[-1]["points"]
         self.assertEqual(catalog["y"], [1])
         self.assertNotIn("llgoTrack", catalog["meta"]["run"])
@@ -55,6 +58,25 @@ class BoardDataTest(unittest.TestCase):
         del self.entry["llgoTrack"]
         self.write()
         self.assertEqual(result, list(datasets(self.root, "main")))
+
+    def test_revision_covers_the_entire_public_run(self):
+        def revision():
+            self.write()
+            revisions = {d["points"][0]["meta"]["revision"] for d in datasets(self.root, "main")}
+            self.assertEqual(len(revisions), 1)
+            return revisions.pop()
+
+        original = revision()
+        self.row["values"]["Go"] += 1
+        size = revision()
+        self.row["buildTimes"] = {"Go": {"wallNs": 41, "cpuNs": 60}}
+        timing = revision()
+        self.entry["attempt"] = 2
+        rerun = revision()
+        self.assertEqual(len({original, size, timing, rerun}), 4)
+        self.index["runs"] = [dict(reversed(self.entry.items()))]
+        self.report["run"]["internal"] = "private"
+        self.assertEqual(revision(), rerun)
 
     def test_dev_paired_reports_and_public_fields(self):
         self.data = self.root / "newgen/data"
