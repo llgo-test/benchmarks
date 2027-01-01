@@ -1,0 +1,212 @@
+{
+  "suite": "tsgo",
+  "schemaVersion": 2,
+  "format": "wasm-file-size",
+  "run": {
+    "id": "53109234286",
+    "attempt": 1,
+    "number": 931,
+    "createdAt": "2027-01-01T08:09:27.807407Z",
+    "repository": "llgo-test/benchmarks",
+    "sourceCommit": "ed82b4041a0dbab9c72125b10b8420bc354a607d",
+    "ref": "main",
+    "llgoTrack": "newgen",
+    "llgoRepository": "xgo-dev/llgo",
+    "llgoCommit": "4201796770dac439e02986ff5fa68fd019f1df0e",
+    "llgoMainIndex": 2413,
+    "llgoCommittedAt": "2027-01-01T15:50:10+08:00",
+    "llgoBuildGoVersion": "1.27.0",
+    "goVersion": "1.26.2",
+    "llvmVersion": "23",
+    "tinygoVersion": "0.41.1",
+    "binaryenVersion": "132",
+    "event": "repository_dispatch",
+    "workflowUrl": "https://github.com/llgo-test/benchmarks/actions/runs/53109234286",
+    "runnerOS": "Linux",
+    "runnerArch": "X64",
+    "runnerImage": "ubuntu24"
+  },
+  "target": {
+    "goos": "per-application",
+    "goarch": "wasm"
+  },
+  "configs": [
+    "Go",
+    "TinyGo",
+    "LLGoNoLTO",
+    "LLGoFullLTO"
+  ],
+  "configLabels": {
+    "Go": "Go",
+    "TinyGo": "TinyGo",
+    "LLGoNoLTO": "LLGo \u00b7 no LTO",
+    "LLGoFullLTO": "LLGo \u00b7 full LTO"
+  },
+  "comparisons": {
+    "Go": {
+      "LLGoNoLTO": {
+        "ratio": 0.8319369789953015,
+        "samples": 1
+      },
+      "LLGoFullLTO": {
+        "ratio": 0.8138958331695375,
+        "samples": 1
+      }
+    },
+    "TinyGo": {
+      "LLGoNoLTO": {
+        "ratio": null,
+        "samples": 0
+      },
+      "LLGoFullLTO": {
+        "ratio": null,
+        "samples": 0
+      }
+    }
+  },
+  "comparisonsByTarget": {
+    "js": {
+      "Go": {
+        "LLGoNoLTO": {
+          "ratio": 0.8319369789953015,
+          "samples": 1
+        },
+        "LLGoFullLTO": {
+          "ratio": 0.8138958331695375,
+          "samples": 1
+        }
+      },
+      "TinyGo": {
+        "LLGoNoLTO": {
+          "ratio": null,
+          "samples": 0
+        },
+        "LLGoFullLTO": {
+          "ratio": null,
+          "samples": 0
+        }
+      }
+    }
+  },
+  "metric": "total-bytes",
+  "protocol": {
+    "Go": [
+      "build",
+      "-trimpath",
+      "-ldflags=-s -w"
+    ],
+    "TinyGo": [
+      "build",
+      "-opt=z",
+      "-no-debug"
+    ],
+    "LLGoNoLTO": [
+      "build",
+      "-Oz",
+      "-lto=off"
+    ],
+    "LLGoFullLTO": [
+      "build",
+      "-Oz",
+      "-lto=full"
+    ],
+    "LLGoPostLink": [
+      "LLGo dev and wasm-ld"
+    ],
+    "LLGoPostLinkByTarget": {
+      "wasip1": "WASI Preview 1 direct .wasm output",
+      "js": "GoJS direct .wasm output"
+    },
+    "sameGoToolchain": true,
+    "sameGoToolchainPerApplication": true,
+    "modulePolicy": "GOFLAGS=-mod=readonly -p=1, GO111MODULE=on, GOWORK=off; no module rewrites",
+    "sourcePolicy": "Download pinned upstream commits and build original entries with unchanged modules",
+    "environment": {
+      "Go": {
+        "CCFLAGS": "",
+        "LDFLAGS": "",
+        "CFLAGS": ""
+      },
+      "TinyGo": {
+        "CCFLAGS": "",
+        "LDFLAGS": "",
+        "CFLAGS": ""
+      },
+      "LLGoNoLTO": {
+        "CCFLAGS": "",
+        "LDFLAGS": "",
+        "CFLAGS": ""
+      },
+      "LLGoFullLTO": {
+        "CCFLAGS": "",
+        "LDFLAGS": "",
+        "CFLAGS": ""
+      }
+    },
+    "resources": {
+      "parallelBuilds": 1,
+      "GOMAXPROCS": "1",
+      "BINARYEN_CORES": "1",
+      "GOFLAGS": "-mod=readonly -p=1",
+      "buildTimeoutSeconds": 3600.0
+    },
+    "sizeScope": "Final .wasm only; any JS host glue is excluded from size",
+    "cachePolicy": "LLGo dev package cache with explicit LTO mode"
+  },
+  "toolHashes": {},
+  "toolVersions": {
+    "Go": "go version go1.26.2 linux/amd64",
+    "TinyGo": "tinygo version 0.41.1 linux/amd64 (using go version go1.26.2 and LLVM version 20.1.1)",
+    "LLGo": "llgo version dev (linux/amd64, clang=Ubuntu clang version 23.1.8 (++20261215074230+8bd1f7f0e771-1~exp1~20261215074251.108))",
+    "Clang": "Ubuntu clang version 23.1.8 (++20261215074230+8bd1f7f0e771-1~exp1~20261215074251.108)",
+    "Wasm linker": "Ubuntu LLD 23.1.8",
+    "TinyGo wasm-opt": "wasm-opt version 132 (version_132)"
+  },
+  "benchmarks": [
+    {
+      "id": "tsgo",
+      "command": "tsgo",
+      "source": "tsc/cmd/tsc",
+      "provenance": "microsoft/TypeScript",
+      "kind": "TypeScript compiler",
+      "description": "TypeScript compiler",
+      "tinygo": "optional",
+      "target": {
+        "goos": "js",
+        "goarch": "wasm"
+      },
+      "repository": "https://github.com/microsoft/TypeScript.git",
+      "revision": "c975de5011fb7dfb32a491cf3fcf02d4f811f50e",
+      "goVersion": "1.27.0",
+      "values": {
+        "Go": 50367588,
+        "TinyGo": null,
+        "LLGoNoLTO": 41902659,
+        "LLGoFullLTO": 40993970
+      },
+      "builds": {
+        "Go": {
+          "status": "success",
+          "log": "logs/tsgo.Go.log"
+        },
+        "TinyGo": {
+          "status": "failed",
+          "log": "logs/tsgo.TinyGo.log"
+        },
+        "LLGoNoLTO": {
+          "status": "success",
+          "log": "logs/tsgo.LLGoNoLTO.log"
+        },
+        "LLGoFullLTO": {
+          "status": "success",
+          "log": "logs/tsgo.LLGoFullLTO.log"
+        }
+      }
+    }
+  ],
+  "native": {
+    "summary": "summary.md",
+    "tsv": "sizes.tsv",
+    "binaryDir": "raw"
+  }
+}
