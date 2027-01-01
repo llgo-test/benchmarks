@@ -1,0 +1,919 @@
+::group::Bent initialize run directory
+Copied asset benchsize-dwarf.py to current directory
+Copied asset foo to current directory
+Copied asset memprofile to current directory
+Copied asset cpuprofile to current directory
+Copied asset testjson to current directory
+Copied asset tmpclr to current directory
+Copied asset benchtime to current directory
+Copied asset benchsize to current directory
+Copied asset benchdwarf to current directory
+Copied asset cronjob.sh to current directory
+Copied asset cmpjob.sh to current directory
+Copied asset cmpcl.sh to current directory
+Copied asset cmpcl-phase.sh to current directory
+Copied asset tweet-results to current directory
+Copied asset benchmarks-all.toml to current directory
+Copied asset benchmarks-100.toml to current directory
+Copied asset benchmarks-gc.toml to current directory
+Copied asset benchmarks-gcplus.toml to current directory
+Copied asset benchmarks-trial.toml to current directory
+Copied asset configurations-sample.toml to current directory
+Copied asset configurations-gollvm.toml to current directory
+Copied asset configurations-cronjob.toml to current directory
+Copied asset configurations-cmpjob.toml to current directory
+Copied asset configurations-pgo.toml to current directory
+Copied asset configurations-random.toml to current directory
+Copied asset suites.toml to current directory
+Copied asset configurations-llgo-size.toml to current directory
+Copied asset configurations-llgo-newgen.toml to current directory
+Copied asset benchmarks-llgo-size.toml to current directory
+Copied asset configurations-llgo-performance.toml to current directory
+Copied asset configurations-llgo-performance-newgen.toml to current directory
+Copied asset benchmarks-llgo-performance.toml to current directory
+Copied asset configurations-llgo-compatibility.toml to current directory
+Copied asset benchmarks-llgo-compatibility.toml to current directory
+Created Dockerfile
+[timing] Bent initialize run directory | real=0:00.00 user=0.00 sys=0.00 maxrss=3828KB
+::endgroup::
+::group::Bent dependency acquisition and native builds
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/toml; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/toml; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v github.com/BurntSushi/toml@v1.6.0 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/aws_restjson_v1; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/aws_restjson_v1; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v github.com/aws/aws-sdk-go/private/protocol/restjson@v1.41.1 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/dustin_humanize; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/dustin_humanize; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v github.com/dustin/go-humanize@v1.0.1 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/k8s_workqueue; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/k8s_workqueue; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v k8s.io/client-go/util/workqueue@v0.36.2 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/uber_zap; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/uber_zap; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v go.uber.org/zap/zapcore@v1.27.0 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/gorm_schema; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/gorm_schema; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v gorm.io/gorm/schema@v1.31.2 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/etcdctl; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/etcdctl; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v go.etcd.io/etcd/etcdctl/v3@v3.6.14 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/XGo; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/XGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v github.com/goplus/xgo/cmd/xgo@v1.7.5 )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/iXGo; cat <<EOF > go.mod
+module build
+
+go 1.25
+
+EOF)
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/iXGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GOROOT=/opt/hostedtoolcache/go/1.27.0/x64 GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run go get -t -v github.com/goplus/ixgo/cmd/ixgo@v1.2.11 )
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go
+Copying directory /opt/hostedtoolcache/go/1.27.0/x64/bin to /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin, error=<nil>
+Copying directory /opt/hostedtoolcache/go/1.27.0/x64/src to /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/src, error=<nil>
+Copying directory /opt/hostedtoolcache/go/1.27.0/x64/pkg to /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/pkg, error=<nil>
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go install -a std )
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/toml; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=toml BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' github.com/BurntSushi/toml )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkToml 1 25390581079 build-real-ns/op 93072686000 build-user-ns/op 4168028000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=toml BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_LLGoNoLTO Toml )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkToml 1 9875832 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkToml 1 9875832 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkToml 1 7630624 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkToml 1 4002153 text-bytes
+Unit data-bytes assume=exact
+BenchmarkToml 1 147168 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkToml 1 1000038 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkToml 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkToml 1 2214222 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/XGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=XGo BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_Go '-ldflags=-s=false -w=false' github.com/goplus/xgo/cmd/xgo )
+goarch: amd64
+toolchain: Go
+BenchmarkXGo 1 17089273167 build-real-ns/op 50145036000 build-user-ns/op 9247058000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=XGo BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_Go XGo )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkXGo 1 19565378 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkXGo 1 19565378 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkXGo 1 14344784 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkXGo 1 6494769 text-bytes
+Unit data-bytes assume=exact
+BenchmarkXGo 1 120242 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkXGo 1 395993 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkXGo 1 4748883 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkXGo 1 5206766 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/XGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=XGo BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' github.com/goplus/xgo/cmd/xgo )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkXGo 1 72414774612 build-real-ns/op 270873849000 build-user-ns/op 9693913000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=XGo BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_LLGoNoLTO XGo )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkXGo 1 26947224 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkXGo 1 26947224 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkXGo 1 21109984 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkXGo 1 12010572 text-bytes
+Unit data-bytes assume=exact
+BenchmarkXGo 1 421776 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkXGo 1 2169556 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkXGo 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkXGo 1 5731064 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/XGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=XGo BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' github.com/goplus/xgo/cmd/xgo )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkXGo 1 157007150106 build-real-ns/op 271236955000 build-user-ns/op 10037640000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=XGo BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/XGo_LLGoFullLTO XGo )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkXGo 1 23812176 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkXGo 1 23812176 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkXGo 1 18859288 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkXGo 1 11856890 text-bytes
+Unit data-bytes assume=exact
+BenchmarkXGo 1 318992 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkXGo 1 683276 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkXGo 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkXGo 1 4908430 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/etcdctl; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=etcdctl BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' go.etcd.io/etcd/etcdctl/v3 )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkEtcdctl 1 218430560906 build-real-ns/op 358169599000 build-user-ns/op 12463385000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=etcdctl BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_LLGoFullLTO Etcdctl )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkEtcdctl 1 34153104 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 34153104 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 27330720 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkEtcdctl 1 14984498 text-bytes
+Unit data-bytes assume=exact
+BenchmarkEtcdctl 1 713592 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkEtcdctl 1 1111568 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkEtcdctl 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkEtcdctl 1 6653796 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/gorm_schema; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=gorm_schema BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' gorm.io/gorm/schema )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkGorm_schema 1 34629473142 build-real-ns/op 129497476000 build-user-ns/op 5146486000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=gorm_schema BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_LLGoNoLTO Gorm_schema )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkGorm_schema 1 13834936 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 13834936 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 10805064 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkGorm_schema 1 5827939 text-bytes
+Unit data-bytes assume=exact
+BenchmarkGorm_schema 1 247640 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkGorm_schema 1 1123771 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkGorm_schema 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkGorm_schema 1 2963606 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/k8s_workqueue; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=k8s_workqueue BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_Go '-ldflags=-s=false -w=false' k8s.io/client-go/util/workqueue )
+goarch: amd64
+toolchain: Go
+BenchmarkK8s_workqueue 1 12726239262 build-real-ns/op 34610934000 build-user-ns/op 6587682000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=k8s_workqueue BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_Go K8s_workqueue )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkK8s_workqueue 1 11780612 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 11780612 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 8738328 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkK8s_workqueue 1 3663153 text-bytes
+Unit data-bytes assume=exact
+BenchmarkK8s_workqueue 1 65586 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkK8s_workqueue 1 198969 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkK8s_workqueue 1 3042978 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkK8s_workqueue 1 3039610 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/uber_zap; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=uber_zap BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_Go '-ldflags=-s=false -w=false' go.uber.org/zap/zapcore )
+goarch: amd64
+toolchain: Go
+BenchmarkUber_zap 1 12977585407 build-real-ns/op 34485394000 build-user-ns/op 6493084000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=uber_zap BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_Go Uber_zap )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkUber_zap 1 11005831 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 11005831 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 8182480 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkUber_zap 1 3520561 text-bytes
+Unit data-bytes assume=exact
+BenchmarkUber_zap 1 72306 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkUber_zap 1 243065 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkUber_zap 1 2718529 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkUber_zap 1 2823129 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/uber_zap; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=uber_zap BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' go.uber.org/zap/zapcore )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkUber_zap 1 47620020079 build-real-ns/op 178747793000 build-user-ns/op 7002621000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=uber_zap BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_LLGoNoLTO Uber_zap )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkUber_zap 1 17936344 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 17936344 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 13981608 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkUber_zap 1 7536124 text-bytes
+Unit data-bytes assume=exact
+BenchmarkUber_zap 1 369728 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkUber_zap 1 1495306 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkUber_zap 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkUber_zap 1 3876662 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/iXGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=iXGo BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/iXGo_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' github.com/goplus/ixgo/cmd/ixgo )
+There was an error running "/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build", output = llgo build: linker: /usr/lib/llvm-23/bin/clang failed: exit status 1
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.goid
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/ixgo.init#4$func2)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/ixgo.frame).runDefers)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/ixgo.newInterp)
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/abi.EncodeStructFieldName
+>>> referenced by rtype_llgo.go:107 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:107)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/reflectx.Context).StructOf)
+
+ld.lld: error: undefined symbol: reflect.closureOf
+>>> referenced by rtype_llgo.go:236 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:236)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/reflectx.newNamedFuncType)
+>>> referenced by rtype_llgo.go:224 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:224)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/reflectx.rtypeMethodX)
+>>> referenced by rtype_llgo.go:674 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:674)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/ixgo.TypesRecord).toNamedType)
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.interequal
+>>> referenced by ld-temp.o
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/xgo-dev/llgo/runtime/internal/runtime.interequal$fval)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.Panic
+>>> referenced by ld-temp.o
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/xgo-dev/llgo/runtime/internal/runtime.Panic$fval)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+ DISABLING build iXGo/LLGoFullLTO
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/iXGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=iXGo BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/iXGo_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' github.com/goplus/ixgo/cmd/ixgo )
+There was an error running "/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build", output = llgo build: linker: /usr/lib/llvm-23/bin/clang failed: exit status 1
+ld.lld: error: undefined symbol: reflect.closureOf
+>>> referenced by func_llgo.go:24 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/xtype@v0.3.3/func_llgo.go:24)
+>>>               /home/runner/.cache/llgo-cache/fe/fe5b2b4b08f975accbbd1aecd2b53d818a064e6ef570c9ebeed2639c1aa69bb6-d:(github.com/visualfc/xtype.ConvertFunc)
+>>> referenced by rtype_llgo.go:224 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:224)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/goplus/reflectx.rtypeMethodX)
+>>> referenced by rtype_llgo.go:236 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:236)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/goplus/reflectx.newNamedFuncType)
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/abi.EncodeStructFieldName
+>>> referenced by rtype_llgo.go:107 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:107)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:((*github.com/goplus/reflectx.Context).StructOf)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.interequal
+>>> referenced by reflectx
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/xgo-dev/llgo/runtime/internal/runtime.interequal$fval)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.goid
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/d6/d6fede1d99645076138abcbb54e0c5e55a432ac615eb1e28230724c8698b134b-d:((*github.com/goplus/ixgo.Interp).tryDeferFrame)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/57/5736d50cfab60e018b754603260c3a1f985569dc67c6f0f13ebc3bf8518d2aca-d:((*github.com/goplus/ixgo.frame).runDefers)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/22/2298956eabb9141ee9bcfb6d153d20825b30db0683383a5d38c7484dc12d01d1-d:((*github.com/goplus/ixgo.ExecutionTracker).enter)
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.Panic
+>>> referenced by ixgo#s0
+>>>               /home/runner/.cache/llgo-cache/57/5736d50cfab60e018b754603260c3a1f985569dc67c6f0f13ebc3bf8518d2aca-d:(github.com/xgo-dev/llgo/runtime/internal/runtime.Panic$fval)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+ DISABLING build iXGo/LLGoNoLTO
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/etcdctl; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=etcdctl BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' go.etcd.io/etcd/etcdctl/v3 )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkEtcdctl 1 89888377348 build-real-ns/op 336149931000 build-user-ns/op 12079506000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=etcdctl BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_LLGoNoLTO Etcdctl )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkEtcdctl 1 38254608 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 38254608 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 30487248 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkEtcdctl 1 15004621 text-bytes
+Unit data-bytes assume=exact
+BenchmarkEtcdctl 1 888368 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkEtcdctl 1 3376957 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkEtcdctl 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkEtcdctl 1 7517439 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/etcdctl; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=etcdctl BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_Go '-ldflags=-s=false -w=false' go.etcd.io/etcd/etcdctl/v3 )
+goarch: amd64
+toolchain: Go
+BenchmarkEtcdctl 1 18409575296 build-real-ns/op 54401882000 build-user-ns/op 10156921000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=etcdctl BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/etcdctl_Go Etcdctl )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkEtcdctl 1 26891251 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 26891251 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkEtcdctl 1 20635408 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkEtcdctl 1 8183121 text-bytes
+Unit data-bytes assume=exact
+BenchmarkEtcdctl 1 144274 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkEtcdctl 1 630265 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkEtcdctl 1 6921934 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkEtcdctl 1 6245612 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/k8s_workqueue; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=k8s_workqueue BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' k8s.io/client-go/util/workqueue )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkK8s_workqueue 1 51340342764 build-real-ns/op 193108345000 build-user-ns/op 7311136000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=k8s_workqueue BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_LLGoNoLTO K8s_workqueue )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkK8s_workqueue 1 20655832 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 20655832 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 16208592 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkK8s_workqueue 1 8656710 text-bytes
+Unit data-bytes assume=exact
+BenchmarkK8s_workqueue 1 369032 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkK8s_workqueue 1 1730842 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkK8s_workqueue 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkK8s_workqueue 1 4338976 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/gorm_schema; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=gorm_schema BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' gorm.io/gorm/schema )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkGorm_schema 1 74554914962 build-real-ns/op 125917985000 build-user-ns/op 4956218000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=gorm_schema BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_LLGoFullLTO Gorm_schema )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkGorm_schema 1 12296600 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 12296600 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 9639952 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkGorm_schema 1 5793846 text-bytes
+Unit data-bytes assume=exact
+BenchmarkGorm_schema 1 165536 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkGorm_schema 1 358240 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkGorm_schema 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkGorm_schema 1 2615543 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/toml; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=toml BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_Go '-ldflags=-s=false -w=false' github.com/BurntSushi/toml )
+goarch: amd64
+toolchain: Go
+BenchmarkToml 1 7866776658 build-real-ns/op 21424906000 build-user-ns/op 4194311000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=toml BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_Go Toml )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkToml 1 8195301 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkToml 1 8195301 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkToml 1 6092544 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkToml 1 2565777 text-bytes
+Unit data-bytes assume=exact
+BenchmarkToml 1 52370 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkToml 1 386337 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkToml 1 2006203 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkToml 1 2102352 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/dustin_humanize; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=dustin_humanize BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' github.com/dustin/go-humanize )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkDustin_humanize 1 16806598326 build-real-ns/op 61769433000 build-user-ns/op 3268041000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=dustin_humanize BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_LLGoNoLTO Dustin_humanize )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkDustin_humanize 1 5930816 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 5930816 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 4342944 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkDustin_humanize 1 2261949 text-bytes
+Unit data-bytes assume=exact
+BenchmarkDustin_humanize 1 145032 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkDustin_humanize 1 534557 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkDustin_humanize 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkDustin_humanize 1 1572109 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/aws_restjson_v1; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=aws_restjson BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' github.com/aws/aws-sdk-go/private/protocol/restjson )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkAws_restjson 1 97025246233 build-real-ns/op 170970368000 build-user-ns/op 7412136000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=aws_restjson BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_LLGoFullLTO Aws_restjson )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkAws_restjson 1 16868656 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 16868656 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 13609976 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkAws_restjson 1 7479366 text-bytes
+Unit data-bytes assume=exact
+BenchmarkAws_restjson 1 267184 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkAws_restjson 1 717080 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkAws_restjson 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkAws_restjson 1 3225164 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/aws_restjson_v1; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=aws_restjson BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_LLGoNoLTO -Os -lto=off '-ldflags=-s=false -w=false' github.com/aws/aws-sdk-go/private/protocol/restjson )
+goarch: amd64
+toolchain: LLGoNoLTO
+BenchmarkAws_restjson 1 47027083525 build-real-ns/op 174775512000 build-user-ns/op 7502527000 build-sys-ns/op
+toolchain: LLGoNoLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=aws_restjson BENT_CONFIG=LLGoNoLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_LLGoNoLTO Aws_restjson )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkAws_restjson 1 19069560 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 19069560 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 15180776 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkAws_restjson 1 7550034 text-bytes
+Unit data-bytes assume=exact
+BenchmarkAws_restjson 1 369496 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkAws_restjson 1 1743779 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkAws_restjson 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkAws_restjson 1 3816332 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/k8s_workqueue; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=k8s_workqueue BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' k8s.io/client-go/util/workqueue )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkK8s_workqueue 1 118797412426 build-real-ns/op 199784264000 build-user-ns/op 7631663000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=k8s_workqueue BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/k8s_workqueue_LLGoFullLTO K8s_workqueue )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkK8s_workqueue 1 18459552 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 18459552 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkK8s_workqueue 1 14446840 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkK8s_workqueue 1 8620905 text-bytes
+Unit data-bytes assume=exact
+BenchmarkK8s_workqueue 1 262008 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkK8s_workqueue 1 530232 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkK8s_workqueue 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkK8s_workqueue 1 3948189 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/toml; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=toml BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' github.com/BurntSushi/toml )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkToml 1 50946570377 build-real-ns/op 90026830000 build-user-ns/op 4186839000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=toml BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/toml_LLGoFullLTO Toml )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkToml 1 8595584 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkToml 1 8595584 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkToml 1 6718888 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkToml 1 3937973 text-bytes
+Unit data-bytes assume=exact
+BenchmarkToml 1 116840 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkToml 1 401960 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkToml 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkToml 1 1864854 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/dustin_humanize; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=dustin_humanize BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_Go '-ldflags=-s=false -w=false' github.com/dustin/go-humanize )
+goarch: amd64
+toolchain: Go
+BenchmarkDustin_humanize 1 6364749618 build-real-ns/op 17762688000 build-user-ns/op 3290385000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=dustin_humanize BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_Go Dustin_humanize )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkDustin_humanize 1 5309734 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 5309734 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 3869776 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkDustin_humanize 1 1621489 text-bytes
+Unit data-bytes assume=exact
+BenchmarkDustin_humanize 1 46514 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkDustin_humanize 1 124193 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkDustin_humanize 1 1365038 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkDustin_humanize 1 1440402 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/iXGo; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=iXGo BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go build -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/iXGo_Go '-ldflags=-s=false -w=false' github.com/goplus/ixgo/cmd/ixgo )
+goarch: amd64
+toolchain: Go
+BenchmarkIXGo 1 35083777014 build-real-ns/op 108766738000 build-user-ns/op 21746420000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=iXGo BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/iXGo_Go IXGo )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkIXGo 1 49206185 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkIXGo 1 49206185 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkIXGo 1 38505864 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkIXGo 1 16604817 text-bytes
+Unit data-bytes assume=exact
+BenchmarkIXGo 1 282490 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkIXGo 1 1360633 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkIXGo 1 13546927 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkIXGo 1 10670618 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/gorm_schema; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=gorm_schema BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_Go '-ldflags=-s=false -w=false' gorm.io/gorm/schema )
+goarch: amd64
+toolchain: Go
+BenchmarkGorm_schema 1 8475726337 build-real-ns/op 23284064000 build-user-ns/op 4334742000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=gorm_schema BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/gorm_schema_Go Gorm_schema )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkGorm_schema 1 10369168 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 10369168 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkGorm_schema 1 7727992 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkGorm_schema 1 3306737 text-bytes
+Unit data-bytes assume=exact
+BenchmarkGorm_schema 1 64978 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkGorm_schema 1 212353 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkGorm_schema 1 2648805 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkGorm_schema 1 2639204 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/aws_restjson_v1; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=aws_restjson BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go/bin/go test -vet=off -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_Go '-ldflags=-s=false -w=false' github.com/aws/aws-sdk-go/private/protocol/restjson )
+goarch: amd64
+toolchain: Go
+BenchmarkAws_restjson 1 13902107296 build-real-ns/op 38194539000 build-user-ns/op 7305027000 build-sys-ns/op
+toolchain: Go
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/goroots/Go BENT_BENCH=aws_restjson BENT_CONFIG=Go BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/aws_restjson_v1_Go Aws_restjson )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkAws_restjson 1 16281507 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 16281507 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkAws_restjson 1 12778136 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkAws_restjson 1 5623121 text-bytes
+Unit data-bytes assume=exact
+BenchmarkAws_restjson 1 89138 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkAws_restjson 1 507609 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkAws_restjson 1 4514634 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkAws_restjson 1 3500549 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/uber_zap; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=uber_zap BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' go.uber.org/zap/zapcore )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkUber_zap 1 100337531163 build-real-ns/op 175687165000 build-user-ns/op 6897447000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=uber_zap BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/uber_zap_LLGoFullLTO Uber_zap )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkUber_zap 1 15808184 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 15808184 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkUber_zap 1 12403808 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkUber_zap 1 7467216 text-bytes
+Unit data-bytes assume=exact
+BenchmarkUber_zap 1 267344 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkUber_zap 1 466048 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkUber_zap 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkUber_zap 1 3370318 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+(cd /home/runner/work/benchmarks/benchmarks/.ci/bent-run/build/dustin_humanize; LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=dustin_humanize BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout test -c -a -o /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_LLGoFullLTO -Os -lto=full '-ldflags=-s=false -w=false' github.com/dustin/go-humanize )
+goarch: amd64
+toolchain: LLGoFullLTO
+BenchmarkDustin_humanize 1 32041857367 build-real-ns/op 59116074000 build-user-ns/op 3325504000 build-sys-ns/op
+toolchain: LLGoFullLTO
+( LLGO_BUILD_TIMEOUT_SECONDS=1200 LLGO_COMMITTED_AT=2027-01-01T19:06:01+08:00 LLGO_BUILD_GO_VERSION=1.27.0 LLGO_TRACK=newgen LLGO_BIN=/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout GOROOT_1_27_X64=/opt/hostedtoolcache/go/1.27.4/x64 LLGO_BRANCH=dev BENT_TIMING_LOG=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/download-timings.log GOROOT_1_25_X64=/opt/hostedtoolcache/go/1.25.14/x64 LLGO_MAIN_INDEX=2421 LLGO_BUILD_KILL_GRACE_SECONDS=30 LLGO_COMMIT=780d2da04a9244252c6f4ed4d735d1539a207c8e GO_VERSION=1.27.0 LLGO_REPOSITORY=xgo-dev/llgo GOROOT_1_26_X64=/opt/hostedtoolcache/go/1.26.11/x64 BENT_REAL_GO=/opt/hostedtoolcache/go/1.27.0/x64/bin/go LLGO_ROOT=/home/runner/work/benchmarks/benchmarks/.ci/llgo LLGO_REAL_BIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/llgo LLGO_LTO_PLUGIN=/home/runner/work/benchmarks/benchmarks/.ci/llgo/ltoplugin/build/LLGOLTOPlugin.so GOPATH=/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath GOOS=linux GOARCH=amd64 GO111MODULE=auto ROOT=/home/runner/work/benchmarks/benchmarks/.ci/bent-run GOROOT=/opt/hostedtoolcache/go/1.27.0/x64/ BENT_BENCH=dustin_humanize BENT_CONFIG=LLGoFullLTO BENT_I=0 BENT_SIZE_DWARF_PAIRS=1 /home/runner/work/benchmarks/benchmarks/.ci/bent-run/benchsize /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/dustin_humanize_LLGoFullLTO Dustin_humanize )
+goos: linux
+goarch: amd64
+pkg:
+Unit total-bytes assume=exact
+BenchmarkDustin_humanize 1 4950504 total-bytes
+Unit with-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 4950504 with-dwarf-bytes
+Unit without-dwarf-bytes assume=exact
+BenchmarkDustin_humanize 1 3669888 without-dwarf-bytes
+Unit text-bytes assume=exact
+BenchmarkDustin_humanize 1 2192669 text-bytes
+Unit data-bytes assume=exact
+BenchmarkDustin_humanize 1 114528 data-bytes
+Unit rodata-bytes assume=exact
+BenchmarkDustin_humanize 1 125520 rodata-bytes
+Unit pclntab-bytes assume=exact
+BenchmarkDustin_humanize 1 0 pclntab-bytes
+Unit debug-bytes assume=exact
+BenchmarkDustin_humanize 1 1274220 debug-bytes
+
+rm -rf /home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/bin
+Get and build failures:
+There was an error running "/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build", output = llgo build: linker: /usr/lib/llvm-23/bin/clang failed: exit status 1
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.goid
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/ixgo.init#4$func2)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/ixgo.frame).runDefers)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/ixgo.newInterp)
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/abi.EncodeStructFieldName
+>>> referenced by rtype_llgo.go:107 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:107)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/reflectx.Context).StructOf)
+
+ld.lld: error: undefined symbol: reflect.closureOf
+>>> referenced by rtype_llgo.go:236 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:236)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/reflectx.newNamedFuncType)
+>>> referenced by rtype_llgo.go:224 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:224)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/goplus/reflectx.rtypeMethodX)
+>>> referenced by rtype_llgo.go:674 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:674)
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:((*github.com/goplus/ixgo.TypesRecord).toNamedType)
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.interequal
+>>> referenced by ld-temp.o
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/xgo-dev/llgo/runtime/internal/runtime.interequal$fval)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.Panic
+>>> referenced by ld-temp.o
+>>>               /home/runner/work/benchmarks/benchmarks/.ci/bent-run/testbin/.llgo-link-969997705/iXGo_LLGoFullLTO.lto.o:(github.com/xgo-dev/llgo/runtime/internal/runtime.Panic$fval)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+(iXGo)
+
+There was an error running "/home/runner/work/benchmarks/benchmarks/ci/llgo-size/bin/llgo-build-timeout build", output = llgo build: linker: /usr/lib/llvm-23/bin/clang failed: exit status 1
+ld.lld: error: undefined symbol: reflect.closureOf
+>>> referenced by func_llgo.go:24 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/xtype@v0.3.3/func_llgo.go:24)
+>>>               /home/runner/.cache/llgo-cache/fe/fe5b2b4b08f975accbbd1aecd2b53d818a064e6ef570c9ebeed2639c1aa69bb6-d:(github.com/visualfc/xtype.ConvertFunc)
+>>> referenced by rtype_llgo.go:224 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:224)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/goplus/reflectx.rtypeMethodX)
+>>> referenced by rtype_llgo.go:236 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:236)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/goplus/reflectx.newNamedFuncType)
+>>> referenced 3 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/abi.EncodeStructFieldName
+>>> referenced by rtype_llgo.go:107 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/goplus/reflectx@v1.8.6/rtype_llgo.go:107)
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:((*github.com/goplus/reflectx.Context).StructOf)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.interequal
+>>> referenced by reflectx
+>>>               /home/runner/.cache/llgo-cache/a2/a23a92dd6d28131687010be6e266c4d8e01e0e416b88fc87e6d773037b417e82-d:(github.com/xgo-dev/llgo/runtime/internal/runtime.interequal$fval)
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.goid
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/d6/d6fede1d99645076138abcbb54e0c5e55a432ac615eb1e28230724c8698b134b-d:((*github.com/goplus/ixgo.Interp).tryDeferFrame)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/57/5736d50cfab60e018b754603260c3a1f985569dc67c6f0f13ebc3bf8518d2aca-d:((*github.com/goplus/ixgo.frame).runDefers)
+>>> referenced by gid_llgo.go:12 (/home/runner/work/benchmarks/benchmarks/.ci/bent-run/gopath/pkg/mod/github.com/visualfc/gid@v0.3.6/gid_llgo.go:12)
+>>>               /home/runner/.cache/llgo-cache/22/2298956eabb9141ee9bcfb6d153d20825b30db0683383a5d38c7484dc12d01d1-d:((*github.com/goplus/ixgo.ExecutionTracker).enter)
+>>> referenced 2 more times
+
+ld.lld: error: undefined symbol: github.com/xgo-dev/llgo/runtime/internal/runtime.Panic
+>>> referenced by ixgo#s0
+>>>               /home/runner/.cache/llgo-cache/57/5736d50cfab60e018b754603260c3a1f985569dc67c6f0f13ebc3bf8518d2aca-d:(github.com/xgo-dev/llgo/runtime/internal/runtime.Panic$fval)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+(iXGo)
+
+Command exited with non-zero status 1
+[timing] Bent dependency acquisition and native builds | real=32:16.05 user=4532.57 sys=246.93 maxrss=3398756KB
