@@ -1,0 +1,502 @@
+{
+  "schemaVersion": 2,
+  "format": "bent-benchsize",
+  "run": {
+    "id": "53190185482",
+    "attempt": 1,
+    "number": 962,
+    "createdAt": "2027-01-01T20:44:08.756874Z",
+    "repository": "llgo-test/benchmarks",
+    "sourceCommit": "ed82b4041a0dbab9c72125b10b8420bc354a607d",
+    "ref": "main",
+    "llgoRepository": "xgo-dev/llgo",
+    "llgoCommit": "92a3cb2f530000a723dbff446a12348bf0b32fd3",
+    "llgoTrack": "newgen",
+    "llgoMainIndex": 2444,
+    "llgoCommittedAt": "2027-01-02T03:46:46+08:00",
+    "goVersion": "1.27.0",
+    "llvmVersion": "23",
+    "event": "repository_dispatch",
+    "workflowUrl": "https://github.com/llgo-test/benchmarks/actions/runs/53190185482",
+    "runnerOS": "Linux",
+    "runnerArch": "X64",
+    "runnerImage": "ubuntu24"
+  },
+  "configs": [
+    "Go",
+    "LLGoNoLTO",
+    "LLGoFullLTO"
+  ],
+  "metric": "total-bytes",
+  "buildTimeMetric": "user-plus-sys-ns",
+  "benchmarks": [
+    {
+      "name": "Aws_restjson",
+      "values": {
+        "Go": 16281507,
+        "LLGoNoLTO": 18736304,
+        "LLGoFullLTO": 17544912
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoFullLTO": {
+          "cpuNs": 232048976000,
+          "userNs": 222793375000,
+          "sysNs": 9255601000,
+          "wallNs": 132100658908
+        },
+        "LLGoNoLTO": {
+          "cpuNs": 230511575000,
+          "userNs": 221165322000,
+          "sysNs": 9346253000,
+          "wallNs": 59340263980
+        },
+        "Go": {
+          "cpuNs": 57070831000,
+          "userNs": 47857194000,
+          "sysNs": 9213637000,
+          "wallNs": 17289574953
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 16281507,
+          "LLGoNoLTO": 18736304,
+          "LLGoFullLTO": 17544912
+        },
+        "withoutDwarf": {
+          "Go": 12778136,
+          "LLGoNoLTO": 14880312,
+          "LLGoFullLTO": 13953392
+        }
+      }
+    },
+    {
+      "name": "Dustin_humanize",
+      "values": {
+        "Go": 5309734,
+        "LLGoNoLTO": 5835784,
+        "LLGoFullLTO": 5210024
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoNoLTO": {
+          "cpuNs": 78720531000,
+          "userNs": 74482186000,
+          "sysNs": 4238345000,
+          "wallNs": 20318105212
+        },
+        "LLGoFullLTO": {
+          "cpuNs": 76042366000,
+          "userNs": 72046453000,
+          "sysNs": 3995913000,
+          "wallNs": 40874903935
+        },
+        "Go": {
+          "cpuNs": 26262026000,
+          "userNs": 22287722000,
+          "sysNs": 3974304000,
+          "wallNs": 7822358869
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 5309734,
+          "LLGoNoLTO": 5835784,
+          "LLGoFullLTO": 5210024
+        },
+        "withoutDwarf": {
+          "Go": 3869776,
+          "LLGoNoLTO": 4247408,
+          "LLGoFullLTO": 3803552
+        }
+      }
+    },
+    {
+      "name": "Etcdctl",
+      "values": {
+        "Go": 26891251,
+        "LLGoNoLTO": 38022560,
+        "LLGoFullLTO": 35934688
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoFullLTO": {
+          "cpuNs": 473355347000,
+          "userNs": 457843664000,
+          "sysNs": 15511683000,
+          "wallNs": 286534251035
+        },
+        "LLGoNoLTO": {
+          "cpuNs": 438037440000,
+          "userNs": 423073101000,
+          "sysNs": 14964339000,
+          "wallNs": 113165194300
+        },
+        "Go": {
+          "cpuNs": 79860579000,
+          "userNs": 67279971000,
+          "sysNs": 12580608000,
+          "wallNs": 22722869769
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 26891251,
+          "LLGoNoLTO": 38022560,
+          "LLGoFullLTO": 35934688
+        },
+        "withoutDwarf": {
+          "Go": 20635408,
+          "LLGoNoLTO": 30420056,
+          "LLGoFullLTO": 28687808
+        }
+      }
+    },
+    {
+      "name": "Gorm_schema",
+      "values": {
+        "Go": 10369168,
+        "LLGoNoLTO": 13820008,
+        "LLGoFullLTO": 12980328
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoNoLTO": {
+          "cpuNs": 168943097000,
+          "userNs": 162493121000,
+          "sysNs": 6449976000,
+          "wallNs": 43410703071
+        },
+        "LLGoFullLTO": {
+          "cpuNs": 164761200000,
+          "userNs": 158348916000,
+          "sysNs": 6412284000,
+          "wallNs": 97856556987
+        },
+        "Go": {
+          "cpuNs": 35639410000,
+          "userNs": 30255244000,
+          "sysNs": 5384166000,
+          "wallNs": 10850887533
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 10369168,
+          "LLGoNoLTO": 13820008,
+          "LLGoFullLTO": 12980328
+        },
+        "withoutDwarf": {
+          "Go": 7727992,
+          "LLGoNoLTO": 10775992,
+          "LLGoFullLTO": 10060976
+        }
+      }
+    },
+    {
+      "name": "IXGo",
+      "values": {
+        "Go": 49206185,
+        "LLGoNoLTO": null,
+        "LLGoFullLTO": null
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "missing"
+        },
+        "LLGoFullLTO": {
+          "status": "missing"
+        }
+      },
+      "buildTimes": {
+        "Go": {
+          "cpuNs": 162351873000,
+          "userNs": 135227510000,
+          "sysNs": 27124363000,
+          "wallNs": 43485481260
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 49206185,
+          "LLGoNoLTO": null,
+          "LLGoFullLTO": null
+        },
+        "withoutDwarf": {
+          "Go": 38505864,
+          "LLGoNoLTO": null,
+          "LLGoFullLTO": null
+        }
+      }
+    },
+    {
+      "name": "K8s_workqueue",
+      "values": {
+        "Go": 11780612,
+        "LLGoNoLTO": 19258672,
+        "LLGoFullLTO": 18159056
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoFullLTO": {
+          "cpuNs": 245291091000,
+          "userNs": 236411627000,
+          "sysNs": 8879464000,
+          "wallNs": 144639246444
+        },
+        "LLGoNoLTO": {
+          "cpuNs": 237994735000,
+          "userNs": 229085762000,
+          "sysNs": 8908973000,
+          "wallNs": 60933717246
+        },
+        "Go": {
+          "cpuNs": 51140691000,
+          "userNs": 42933102000,
+          "sysNs": 8207589000,
+          "wallNs": 15627376442
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 11780612,
+          "LLGoNoLTO": 19258672,
+          "LLGoFullLTO": 18159056
+        },
+        "withoutDwarf": {
+          "Go": 8738328,
+          "LLGoNoLTO": 15068384,
+          "LLGoFullLTO": 14086088
+        }
+      }
+    },
+    {
+      "name": "Toml",
+      "values": {
+        "Go": 8195301,
+        "LLGoNoLTO": 9793664,
+        "LLGoFullLTO": 9089992
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoNoLTO": {
+          "cpuNs": 117173828000,
+          "userNs": 111954841000,
+          "sysNs": 5218987000,
+          "wallNs": 30217906405
+        },
+        "LLGoFullLTO": {
+          "cpuNs": 115512842000,
+          "userNs": 110409469000,
+          "sysNs": 5103373000,
+          "wallNs": 65581000180
+        },
+        "Go": {
+          "cpuNs": 33003871000,
+          "userNs": 27492917000,
+          "sysNs": 5510954000,
+          "wallNs": 10104991893
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 8195301,
+          "LLGoNoLTO": 9793664,
+          "LLGoFullLTO": 9089992
+        },
+        "withoutDwarf": {
+          "Go": 6092544,
+          "LLGoNoLTO": 7562408,
+          "LLGoFullLTO": 7004656
+        }
+      }
+    },
+    {
+      "name": "Uber_zap",
+      "values": {
+        "Go": 11005831,
+        "LLGoNoLTO": 17678176,
+        "LLGoFullLTO": 16601520
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoNoLTO": {
+          "cpuNs": 226885100000,
+          "userNs": 218154764000,
+          "sysNs": 8730336000,
+          "wallNs": 58227802784
+        },
+        "LLGoFullLTO": {
+          "cpuNs": 225928577000,
+          "userNs": 217455508000,
+          "sysNs": 8473069000,
+          "wallNs": 129825908717
+        },
+        "Go": {
+          "cpuNs": 51126969000,
+          "userNs": 43087897000,
+          "sysNs": 8039072000,
+          "wallNs": 15942844275
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 11005831,
+          "LLGoNoLTO": 17678176,
+          "LLGoFullLTO": 16601520
+        },
+        "withoutDwarf": {
+          "Go": 8182480,
+          "LLGoNoLTO": 13814968,
+          "LLGoFullLTO": 12903720
+        }
+      }
+    },
+    {
+      "name": "XGo",
+      "values": {
+        "Go": 19565378,
+        "LLGoNoLTO": 26457952,
+        "LLGoFullLTO": 24830392
+      },
+      "builds": {
+        "Go": {
+          "status": "success"
+        },
+        "LLGoNoLTO": {
+          "status": "success"
+        },
+        "LLGoFullLTO": {
+          "status": "success"
+        }
+      },
+      "buildTimes": {
+        "LLGoNoLTO": {
+          "cpuNs": 346477627000,
+          "userNs": 334086179000,
+          "sysNs": 12391448000,
+          "wallNs": 89267107847
+        },
+        "LLGoFullLTO": {
+          "cpuNs": 340764688000,
+          "userNs": 328667109000,
+          "sysNs": 12097579000,
+          "wallNs": 199082276074
+        },
+        "Go": {
+          "cpuNs": 73471735000,
+          "userNs": 62064230000,
+          "sysNs": 11407505000,
+          "wallNs": 21097251780
+        }
+      },
+      "sizes": {
+        "withDwarf": {
+          "Go": 19565378,
+          "LLGoNoLTO": 26457952,
+          "LLGoFullLTO": 24830392
+        },
+        "withoutDwarf": {
+          "Go": 14344784,
+          "LLGoNoLTO": 20762680,
+          "LLGoFullLTO": 19463792
+        }
+      }
+    }
+  ],
+  "native": {
+    "summary": "summary.md",
+    "tsv": "total-bytes.tsv",
+    "timingSummary": "timing-summary.md",
+    "buildTimes": "build-times.tsv",
+    "downloadTimings": "download-timings.log",
+    "rawDir": "raw",
+    "withDwarfTsv": "with-dwarf-bytes.tsv",
+    "withoutDwarfTsv": "without-dwarf-bytes.tsv"
+  },
+  "sizeProtocol": {
+    "buildsPerConfiguration": 1,
+    "ldflags": "-s=false -w=false",
+    "withDwarf": "ELF with nonempty .debug_info or .zdebug_info",
+    "withoutDwarf": "temporary copy with no .debug_* or .zdebug_* sections",
+    "stripCommand": [
+      "llvm-strip",
+      "--strip-debug"
+    ],
+    "symbolTable": "preserved"
+  }
+}
