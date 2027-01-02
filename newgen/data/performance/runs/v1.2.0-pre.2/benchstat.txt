@@ -1,0 +1,434 @@
+Compared 68/68 benchmarks with 5 repetitions per toolchain.
+
+shortname: benhoyt_goawk-BuiltinGsubAmpersand
+                     │     Go      │               LLGo                │            LLGoFullLTO             │
+                     │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+BuiltinGsubAmpersand   9.398µ ± 0%   8.564µ ± 0%  -8.87% (p=0.008 n=5)   7.768µ ± 1%  -17.34% (p=0.008 n=5)
+
+shortname: benhoyt_goawk-NativeFunc
+           │     Go      │               LLGo                │            LLGoFullLTO             │
+           │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+NativeFunc   5.161µ ± 0%   4.914µ ± 4%  -4.79% (p=0.008 n=5)   4.532µ ± 5%  -12.19% (p=0.008 n=5)
+
+shortname: benhoyt_goawk-RecursiveFunc
+              │     Go      │                LLGo                │            LLGoFullLTO             │
+              │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+RecursiveFunc   7.366µ ± 0%   9.615µ ± 3%  +30.53% (p=0.008 n=5)   9.673µ ± 1%  +31.32% (p=0.008 n=5)
+
+shortname: benhoyt_goawk-SimpleBuiltins
+               │     Go      │                LLGo                │            LLGoFullLTO             │
+               │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+SimpleBuiltins   336.5n ± 0%   584.4n ± 2%  +73.67% (p=0.008 n=5)   588.2n ± 5%  +74.80% (p=0.008 n=5)
+
+shortname: bloom_bits-BitSetExtractDeposit%2Fsize%3D64%2Ffn%3DDepositTo
+                     │     Go      │                LLGo                │            LLGoFullLTO             │
+                     │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+BitSetExtractDeposit   16.96n ± 1%   12.71n ± 0%  -25.06% (p=0.008 n=5)   12.32n ± 1%  -27.36% (p=0.008 n=5)
+
+                     │     Go     │             LLGo              │          LLGoFullLTO          │
+                     │    B/op    │    B/op     vs base           │    B/op     vs base           │
+BitSetExtractDeposit   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+                     │     Go     │             LLGo              │          LLGoFullLTO          │
+                     │ allocs/op  │ allocs/op   vs base           │ allocs/op   vs base           │
+BitSetExtractDeposit   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+shortname: capnproto2-Growth_MultiSegment
+                    │     Go      │                LLGo                │             LLGoFullLTO             │
+                    │   sec/op    │   sec/op     vs base               │    sec/op     vs base               │
+Growth_MultiSegment   8.115m ± 0%   4.308m ± 0%  -46.92% (p=0.008 n=5)   3.856m ± 11%  -52.49% (p=0.008 n=5)
+
+                    │      Go      │                LLGo                │            LLGoFullLTO             │
+                    │     B/op     │     B/op      vs base              │     B/op      vs base              │
+Growth_MultiSegment   1.572Mi ± 0%   1.596Mi ± 0%  +1.49% (p=0.008 n=5)   1.596Mi ± 0%  +1.49% (p=0.008 n=5)
+
+                    │     Go     │               LLGo               │           LLGoFullLTO            │
+                    │ allocs/op  │ allocs/op   vs base              │ allocs/op   vs base              │
+Growth_MultiSegment   21.00 ± 0%   20.00 ± 0%  -4.76% (p=0.008 n=5)   20.00 ± 0%  -4.76% (p=0.008 n=5)
+
+                    │      Go      │                LLGo                 │              LLGoFullLTO              │
+                    │     B/s      │     B/s       vs base               │      B/s       vs base                │
+Growth_MultiSegment   123.2Mi ± 0%   232.2Mi ± 0%  +88.38% (p=0.008 n=5)   259.4Mi ± 10%  +110.47% (p=0.008 n=5)
+
+shortname: capnproto2-Unmarshal_Reuse
+                │      Go      │                LLGo                 │            LLGoFullLTO             │
+                │    sec/op    │    sec/op     vs base               │   sec/op     vs base               │
+Unmarshal_Reuse   242.60n ± 0%   119.40n ± 1%  -50.78% (p=0.008 n=5)   97.67n ± 3%  -59.74% (p=0.008 n=5)
+
+                │     Go     │             LLGo              │          LLGoFullLTO          │
+                │    B/op    │    B/op     vs base           │    B/op     vs base           │
+Unmarshal_Reuse   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+                │     Go     │             LLGo              │          LLGoFullLTO          │
+                │ allocs/op  │ allocs/op   vs base           │ allocs/op   vs base           │
+Unmarshal_Reuse   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+shortname: commonmark_markdown-RenderSpecNoHTML
+                 │     Go      │               LLGo                │            LLGoFullLTO             │
+                 │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+RenderSpecNoHTML   3.340m ± 1%   3.064m ± 0%  -8.27% (p=0.008 n=5)   2.918m ± 0%  -12.63% (p=0.008 n=5)
+
+shortname: dustin_broadcast-ParallelBrodcast
+                 │      Go      │                LLGo                │            LLGoFullLTO             │
+                 │    sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+ParallelBrodcast   449.6n ± 10%   259.1n ± 1%  -42.37% (p=0.008 n=5)   250.8n ± 2%  -44.22% (p=0.008 n=5)
+
+shortname: dustin_humanize-BigCommas
+          │      Go      │               LLGo                │            LLGoFullLTO             │
+          │    sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+BigCommas   290.3n ± 15%   296.3n ± 0%  +2.07% (p=0.008 n=5)   238.9n ± 1%  -17.71% (p=0.008 n=5)
+
+shortname: dustin_humanize-Commaf
+       │     Go      │                LLGo                │            LLGoFullLTO             │
+       │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Commaf   149.1n ± 0%   119.7n ± 1%  -19.72% (p=0.008 n=5)   107.8n ± 1%  -27.70% (p=0.008 n=5)
+
+shortname: dustin_humanize-ParseBytes
+           │     Go      │               LLGo                │            LLGoFullLTO            │
+           │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+ParseBytes   51.30n ± 1%   53.72n ± 0%  +4.72% (p=0.008 n=5)   50.37n ± 0%  -1.81% (p=0.008 n=5)
+
+shortname: dustin_humanize-ParseSI
+        │     Go      │                LLGo                │            LLGoFullLTO            │
+        │   sec/op    │   sec/op     vs base               │   sec/op     vs base              │
+ParseSI   258.9n ± 4%   231.7n ± 1%  -10.51% (p=0.008 n=5)   234.2n ± 1%  -9.54% (p=0.008 n=5)
+
+shortname: ericlagergren_decimal-Mandelbrot_decimal_GDA_9
+                         │     Go     │               LLGo                │            LLGoFullLTO            │
+                         │   sec/op   │   sec/op    vs base               │   sec/op    vs base               │
+Mandelbrot_decimal_GDA_9   1.131 ± 0%   1.448 ± 0%  +28.00% (p=0.008 n=5)   1.339 ± 2%  +18.35% (p=0.008 n=5)
+
+shortname: ericlagergren_decimal-Pi%2Ffoo%3Dapmckinlay%2Fprec%3D19
+   │     Go      │               LLGo                │            LLGoFullLTO            │
+   │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Pi   1.153µ ± 0%   1.240µ ± 0%  +7.55% (p=0.008 n=5)   1.173µ ± 1%  +1.73% (p=0.008 n=5)
+
+shortname: ericlagergren_decimal-Pi%2Ffoo%3Dcockroachdb%2Fapd%2Fprec%3D100
+   │     Go      │                LLGo                │            LLGoFullLTO             │
+   │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Pi   3.174m ± 0%   4.258m ± 0%  +34.13% (p=0.008 n=5)   4.162m ± 1%  +31.12% (p=0.008 n=5)
+
+shortname: ericlagergren_decimal-Pi%2Ffoo%3Dgo-inf%2Fprec%3D100
+   │     Go      │                LLGo                │            LLGoFullLTO             │
+   │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Pi   62.71µ ± 1%   49.14µ ± 1%  -21.64% (p=0.008 n=5)   47.91µ ± 0%  -23.60% (p=0.008 n=5)
+
+shortname: gonum_community-NewDirectedLayers%2FgraphSize%3D10%2CnumGraphs%3D1
+                  │     Go      │                LLGo                │            LLGoFullLTO             │
+                  │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+NewDirectedLayers   840.6n ± 2%   739.9n ± 1%  -11.98% (p=0.008 n=5)   685.7n ± 1%  -18.43% (p=0.008 n=5)
+
+shortname: gonum_community-NewDirectedLayers%2FgraphSize%3D1000%2CnumGraphs%3D1
+                  │     Go      │               LLGo                │            LLGoFullLTO             │
+                  │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+NewDirectedLayers   87.83µ ± 2%   83.72µ ± 0%  -4.67% (p=0.008 n=5)   78.98µ ± 1%  -10.08% (p=0.008 n=5)
+
+shortname: gonum_community-NewUndirectedLayers%2FgraphSize%3D1000%2CnumGraphs%3D10
+                    │      Go      │               LLGo                │            LLGoFullLTO             │
+                    │    sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+NewUndirectedLayers   1075.4µ ± 0%   996.9µ ± 2%  -7.30% (p=0.008 n=5)   948.5µ ± 1%  -11.79% (p=0.008 n=5)
+
+shortname: gonum_lapack_native-Dgeev%2FCirculant5
+      │     Go      │               LLGo                │            LLGoFullLTO            │
+      │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Dgeev   5.029µ ± 3%   4.899µ ± 1%  -2.59% (p=0.008 n=5)   4.714µ ± 0%  -6.26% (p=0.008 n=5)
+
+shortname: gonum_mat-AddScaledVec10Inc1
+                   │     Go      │                LLGo                │            LLGoFullLTO            │
+                   │   sec/op    │   sec/op     vs base               │   sec/op     vs base              │
+AddScaledVec10Inc1   121.5n ± 0%   143.3n ± 0%  +17.94% (p=0.008 n=5)   125.8n ± 0%  +3.54% (p=0.008 n=5)
+
+shortname: gonum_mat-CholeskyFactorize%2Fn%3D10
+                  │     Go      │               LLGo                │            LLGoFullLTO            │
+                  │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+CholeskyFactorize   1.878µ ± 0%   1.928µ ± 0%  +2.66% (p=0.008 n=5)   1.710µ ± 1%  -8.95% (p=0.008 n=5)
+
+shortname: gonum_mat-CholeskyInverseTo%2Fn%3D100
+                  │     Go      │                LLGo                │            LLGoFullLTO             │
+                  │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+CholeskyInverseTo   215.4µ ± 0%   161.3µ ± 0%  -25.11% (p=0.008 n=5)   167.3µ ± 0%  -22.31% (p=0.008 n=5)
+
+shortname: gonum_mat-MarshalToVecDense10
+                    │     Go      │                LLGo                │            LLGoFullLTO             │
+                    │   sec/op    │   sec/op     vs base               │    sec/op     vs base              │
+MarshalToVecDense10   283.6n ± 1%   321.9n ± 3%  +13.50% (p=0.008 n=5)   302.4n ± 17%  +6.63% (p=0.008 n=5)
+
+shortname: gonum_mat-Pool100by100Uncleared
+                      │     Go      │               LLGo                │         LLGoFullLTO          │
+                      │   sec/op    │   sec/op     vs base              │   sec/op     vs base         │
+Pool100by100Uncleared   10.45n ± 1%   10.72n ± 1%  +2.58% (p=0.008 n=5)   10.43n ± 2%  ~ (p=1.000 n=5)
+
+shortname: gonum_mat-TriMulDiag%2FBenchmarkTriMulDiag100
+           │     Go      │                LLGo                │          LLGoFullLTO          │
+           │   sec/op    │   sec/op     vs base               │    sec/op     vs base         │
+TriMulDiag   29.05µ ± 0%   25.04µ ± 1%  -13.81% (p=0.008 n=5)   27.83µ ± 80%  ~ (p=0.151 n=5)
+
+shortname: gonum_mat-UnmarshalVecDense10
+                    │     Go      │                LLGo                │            LLGoFullLTO            │
+                    │   sec/op    │   sec/op     vs base               │   sec/op     vs base              │
+UnmarshalVecDense10   168.2n ± 1%   200.4n ± 1%  +19.14% (p=0.008 n=5)   181.0n ± 1%  +7.61% (p=0.008 n=5)
+
+shortname: gonum_topo-SortStabilizedPath_100000
+                          │     Go      │               LLGo                │         LLGoFullLTO          │
+                          │   sec/op    │   sec/op     vs base              │   sec/op     vs base         │
+SortStabilizedPath_100000   131.8m ± 5%   144.3m ± 2%  +9.47% (p=0.008 n=5)   136.2m ± 1%  ~ (p=0.151 n=5)
+
+shortname: gonum_traverse-WalkAllDepthFirstGnp_100_half
+                              │     Go      │               LLGo                │            LLGoFullLTO             │
+                              │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+WalkAllDepthFirstGnp_100_half   276.9µ ± 2%   257.5µ ± 4%  -7.00% (p=0.008 n=5)   237.9µ ± 7%  -14.08% (p=0.008 n=5)
+
+shortname: gproto_encoding-TextDecode
+           │     Go      │               LLGo                │            LLGoFullLTO            │
+           │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+TextDecode   21.36m ± 1%   21.17m ± 0%  -0.91% (p=0.016 n=5)   20.03m ± 0%  -6.26% (p=0.008 n=5)
+
+shortname: gproto_json-Bool
+     │     Go      │                LLGo                │            LLGoFullLTO             │
+     │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Bool   33.76n ± 0%   24.01n ± 2%  -28.88% (p=0.008 n=5)   22.52n ± 3%  -33.29% (p=0.008 n=5)
+
+shortname: gproto_json-Int
+    │     Go      │               LLGo                │            LLGoFullLTO            │
+    │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Int   135.4n ± 0%   140.8n ± 0%  +3.99% (p=0.008 n=5)   139.6n ± 0%  +3.10% (p=0.008 n=5)
+
+shortname: gproto_proto-Decode%2Fbasic_scalar_types_%28%2Atest.TestAllTypes%29
+       │     Go      │               LLGo                │            LLGoFullLTO            │
+       │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Decode   826.1n ± 1%   815.5n ± 0%  -1.28% (p=0.008 n=5)   810.7n ± 1%  -1.86% (p=0.008 n=5)
+
+shortname: gproto_proto-Decode%2Fjust_at_recursion_limit_%28%2Atest3.TestAllTypes%29
+       │     Go      │                LLGo                 │             LLGoFullLTO             │
+       │   sec/op    │    sec/op     vs base               │    sec/op     vs base               │
+Decode   947.8n ± 0%   1187.0n ± 1%  +25.24% (p=0.008 n=5)   1200.0n ± 1%  +26.61% (p=0.008 n=5)
+
+shortname: gproto_proto-EqualWithDeeplyNestedEqual
+                           │     Go      │                LLGo                │            LLGoFullLTO             │
+                           │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+EqualWithDeeplyNestedEqual   29.91µ ± 3%   39.44µ ± 3%  +31.86% (p=0.008 n=5)   38.10µ ± 4%  +27.40% (p=0.008 n=5)
+
+                           │     Go     │             LLGo              │          LLGoFullLTO          │
+                           │    B/op    │    B/op     vs base           │    B/op     vs base           │
+EqualWithDeeplyNestedEqual   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+                           │     Go     │             LLGo              │          LLGoFullLTO          │
+                           │ allocs/op  │ allocs/op   vs base           │ allocs/op   vs base           │
+EqualWithDeeplyNestedEqual   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+shortname: gproto_reflect-Value%2FInterface
+      │     Go      │                LLGo                │            LLGoFullLTO             │
+      │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Value   14.82n ± 1%   12.64n ± 0%  -14.71% (p=0.008 n=5)   11.74n ± 0%  -20.78% (p=0.008 n=5)
+
+      │     Go     │               LLGo               │           LLGoFullLTO            │
+      │    B/op    │    B/op     vs base              │    B/op     vs base              │
+Value   15.00 ± 0%   16.00 ± 0%  +6.67% (p=0.008 n=5)   16.00 ± 0%  +6.67% (p=0.008 n=5)
+
+      │     Go     │            LLGo             │         LLGoFullLTO         │
+      │ allocs/op  │ allocs/op   vs base         │ allocs/op   vs base         │
+Value   0.000 ± 0%   1.000 ± 0%  ? (p=0.008 n=5)   1.000 ± 0%  ? (p=0.008 n=5)
+
+shortname: k8s_cache-EachListItemWithAlloc%2FPodList
+                      │     Go      │                LLGo                │            LLGoFullLTO             │
+                      │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+EachListItemWithAlloc   52.21µ ± 1%   33.91µ ± 2%  -35.06% (p=0.008 n=5)   38.58µ ± 1%  -26.10% (p=0.008 n=5)
+
+shortname: k8s_workqueue-DelayingQueue_AddAfter
+                       │     Go      │               LLGo                │         LLGoFullLTO          │
+                       │   sec/op    │   sec/op     vs base              │   sec/op     vs base         │
+DelayingQueue_AddAfter   2.283µ ± 4%   2.213µ ± 3%  -3.07% (p=0.032 n=5)   2.255µ ± 5%  ~ (p=0.421 n=5)
+
+shortname: kanzi-ANS0
+     │     Go      │               LLGo                │            LLGoFullLTO            │
+     │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+ANS0   1.203m ± 0%   1.248m ± 0%  +3.73% (p=0.008 n=5)   1.209m ± 1%  +0.55% (p=0.008 n=5)
+
+shortname: kanzi-BWTSmallBlock
+              │     Go      │               LLGo                │            LLGoFullLTO            │
+              │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+BWTSmallBlock   25.94m ± 0%   27.71m ± 1%  +6.82% (p=0.008 n=5)   27.67m ± 2%  +6.66% (p=0.008 n=5)
+
+shortname: kanzi-CM
+   │     Go      │               LLGo                │         LLGoFullLTO          │
+   │   sec/op    │   sec/op     vs base              │   sec/op     vs base         │
+CM   30.19m ± 0%   28.60m ± 1%  -5.26% (p=0.008 n=5)   30.07m ± 1%  ~ (p=0.151 n=5)
+
+shortname: kanzi-Huffman
+        │     Go      │               LLGo                │            LLGoFullLTO            │
+        │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Huffman   1.232m ± 0%   1.162m ± 0%  -5.72% (p=0.008 n=5)   1.114m ± 0%  -9.60% (p=0.008 n=5)
+
+shortname: nelsam_gxui_interval-General
+        │     Go      │               LLGo                │            LLGoFullLTO             │
+        │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+General   193.0n ± 3%   202.3n ± 0%  +4.82% (p=0.008 n=5)   237.7n ± 2%  +23.16% (p=0.008 n=5)
+
+shortname: rcrowley_metrics-Histogram
+          │     Go      │                LLGo                │            LLGoFullLTO            │
+          │   sec/op    │   sec/op     vs base               │   sec/op     vs base              │
+Histogram   18.59n ± 0%   22.54n ± 7%  +21.25% (p=0.008 n=5)   19.79n ± 1%  +6.46% (p=0.008 n=5)
+
+shortname: rcrowley_metrics-Timer
+      │     Go      │               LLGo                │            LLGoFullLTO            │
+      │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Timer   224.1n ± 1%   231.4n ± 1%  +3.26% (p=0.008 n=5)   228.2n ± 0%  +1.83% (p=0.008 n=5)
+
+shortname: semver-CheckVersionRange
+                  │     Go      │                LLGo                │            LLGoFullLTO             │
+                  │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+CheckVersionRange   25.50n ± 2%   22.81n ± 1%  -10.55% (p=0.008 n=5)   20.55n ± 0%  -19.41% (p=0.008 n=5)
+
+                  │     Go     │             LLGo              │          LLGoFullLTO          │
+                  │    B/op    │    B/op     vs base           │    B/op     vs base           │
+CheckVersionRange   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+                  │     Go     │             LLGo              │          LLGoFullLTO          │
+                  │ allocs/op  │ allocs/op   vs base           │ allocs/op   vs base           │
+CheckVersionRange   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=5) ¹   0.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+shortname: semver-CoerceNewVersionSimple
+                       │      Go      │                LLGo                │            LLGoFullLTO             │
+                       │    sec/op    │    sec/op     vs base              │   sec/op     vs base               │
+CoerceNewVersionSimple   106.00n ± 2%   100.20n ± 0%  -5.47% (p=0.008 n=5)   78.40n ± 1%  -26.04% (p=0.008 n=5)
+
+                       │     Go     │               LLGo                │            LLGoFullLTO            │
+                       │    B/op    │    B/op     vs base               │    B/op     vs base               │
+CoerceNewVersionSimple   128.0 ± 0%   144.0 ± 0%  +12.50% (p=0.008 n=5)   144.0 ± 0%  +12.50% (p=0.008 n=5)
+
+                       │     Go     │             LLGo              │          LLGoFullLTO          │
+                       │ allocs/op  │ allocs/op   vs base           │ allocs/op   vs base           │
+CoerceNewVersionSimple   2.000 ± 0%   2.000 ± 0%  ~ (p=1.000 n=5) ¹   2.000 ± 0%  ~ (p=1.000 n=5) ¹
+¹ all samples are equal
+
+shortname: semver-ValidateVersionRangeFail
+                         │     Go      │               LLGo                │            LLGoFullLTO             │
+                         │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+ValidateVersionRangeFail   387.6n ± 1%   363.0n ± 0%  -6.35% (p=0.008 n=5)   331.8n ± 1%  -14.40% (p=0.008 n=5)
+
+                         │     Go     │               LLGo                │            LLGoFullLTO            │
+                         │    B/op    │    B/op     vs base               │    B/op     vs base               │
+ValidateVersionRangeFail   189.0 ± 0%   280.0 ± 0%  +48.15% (p=0.008 n=5)   280.0 ± 0%  +48.15% (p=0.008 n=5)
+
+                         │     Go     │               LLGo                │            LLGoFullLTO            │
+                         │ allocs/op  │ allocs/op   vs base               │ allocs/op   vs base               │
+ValidateVersionRangeFail   7.000 ± 0%   9.000 ± 0%  +28.57% (p=0.008 n=5)   9.000 ± 0%  +28.57% (p=0.008 n=5)
+
+shortname: shopify_sarama-ZstdMemoryConsumption%2Fno_drain
+                      │     Go      │                LLGo                │            LLGoFullLTO             │
+                      │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+ZstdMemoryConsumption   319.1µ ± 1%   276.5µ ± 1%  -13.36% (p=0.008 n=5)   280.6µ ± 1%  -12.06% (p=0.008 n=5)
+
+                      │      Go      │                LLGo                 │             LLGoFullLTO             │
+                      │     B/op     │     B/op      vs base               │     B/op      vs base               │
+ZstdMemoryConsumption   14.82Ki ± 1%   12.39Ki ± 1%  -16.37% (p=0.008 n=5)   12.49Ki ± 1%  -15.73% (p=0.008 n=5)
+
+                      │     Go     │                LLGo                 │             LLGoFullLTO             │
+                      │ allocs/op  │  allocs/op   vs base                │  allocs/op   vs base                │
+ZstdMemoryConsumption   4.000 ± 0%   16.000 ± 0%  +300.00% (p=0.008 n=5)   16.000 ± 0%  +300.00% (p=0.008 n=5)
+
+shortname: shopify_sarama-_getMetricNameForTopic
+                       │     Go      │               LLGo                │            LLGoFullLTO             │
+                       │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+_getMetricNameForTopic   52.36n ± 1%   47.52n ± 3%  -9.24% (p=0.008 n=5)   32.46n ± 1%  -38.01% (p=0.008 n=5)
+
+                       │     Go     │                LLGo                │            LLGoFullLTO             │
+                       │    B/op    │    B/op     vs base                │    B/op     vs base                │
+_getMetricNameForTopic   16.00 ± 0%   72.00 ± 0%  +350.00% (p=0.008 n=5)   72.00 ± 0%  +350.00% (p=0.008 n=5)
+
+                       │     Go     │                LLGo                │            LLGoFullLTO             │
+                       │ allocs/op  │ allocs/op   vs base                │ allocs/op   vs base                │
+_getMetricNameForTopic   1.000 ± 0%   3.000 ± 0%  +200.00% (p=0.008 n=5)   3.000 ± 0%  +200.00% (p=0.008 n=5)
+
+shortname: thriftrw_gen-RoundTrip%2FContainersOfContainers%2FDecode
+          │     Go      │                LLGo                │            LLGoFullLTO             │
+          │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+RoundTrip   28.53µ ± 1%   34.57µ ± 0%  +21.16% (p=0.008 n=5)   34.35µ ± 1%  +20.39% (p=0.008 n=5)
+
+shortname: thriftrw_gen-RoundTrip%2FContainersOfContainers%2FEncode
+          │     Go      │                LLGo                │            LLGoFullLTO             │
+          │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+RoundTrip   12.25µ ± 1%   16.99µ ± 2%  +38.75% (p=0.008 n=5)   16.42µ ± 3%  +34.11% (p=0.008 n=5)
+
+shortname: thriftrw_gen-RoundTrip%2FPrimitiveOptionalStruct%2FStreaming_Decode
+          │     Go      │                LLGo                │            LLGoFullLTO             │
+          │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+RoundTrip   539.9n ± 0%   475.7n ± 3%  -11.89% (p=0.008 n=5)   604.2n ± 2%  +11.91% (p=0.008 n=5)
+
+shortname: uber_zap-JSONLogMarshalerFunc
+                     │     Go      │                LLGo                │            LLGoFullLTO             │
+                     │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+JSONLogMarshalerFunc   325.6n ± 1%   196.8n ± 1%  -39.56% (p=0.008 n=5)   179.1n ± 2%  -44.99% (p=0.008 n=5)
+
+shortname: uuid-New
+    │     Go      │             LLGo             │            LLGoFullLTO            │
+    │   sec/op    │   sec/op     vs base         │   sec/op     vs base              │
+New   66.22n ± 4%   68.43n ± 1%  ~ (p=0.095 n=5)   63.81n ± 1%  -3.64% (p=0.008 n=5)
+
+shortname: uuid-UUID_MarshalJSON
+                 │     Go      │               LLGo                │            LLGoFullLTO            │
+                 │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+UUID_MarshalJSON   228.7n ± 0%   225.7n ± 0%  -1.31% (p=0.008 n=5)   207.7n ± 1%  -9.18% (p=0.008 n=5)
+
+shortname: uuid-UUID_UnmarshalJSON
+                   │     Go      │                LLGo                │            LLGoFullLTO             │
+                   │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+UUID_UnmarshalJSON   262.7n ± 0%   340.0n ± 0%  +29.43% (p=0.008 n=5)   326.4n ± 0%  +24.25% (p=0.008 n=5)
+
+shortname: workiva_augmentedtree-AddItems
+         │      Go      │                LLGo                │            LLGoFullLTO             │
+         │    sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+AddItems   126.05µ ± 1%   74.00µ ± 0%  -41.29% (p=0.008 n=5)   74.04µ ± 1%  -41.26% (p=0.008 n=5)
+
+shortname: workiva_avl-ImmutableInsert
+                │     Go      │                LLGo                │            LLGoFullLTO             │
+                │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+ImmutableInsert   2.024µ ± 3%   2.447µ ± 3%  +20.90% (p=0.008 n=5)   2.468µ ± 4%  +21.94% (p=0.008 n=5)
+
+shortname: workiva_bitarray-CompressedIntersects
+                     │     Go      │                LLGo                │            LLGoFullLTO             │
+                     │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+CompressedIntersects   30.27n ± 0%   19.86n ± 1%  -34.39% (p=0.008 n=5)   19.29n ± 0%  -36.27% (p=0.008 n=5)
+
+shortname: workiva_hilbert-BulkUpdatePoints
+                 │     Go      │               LLGo                │            LLGoFullLTO            │
+                 │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+BulkUpdatePoints   197.8µ ± 0%   212.7µ ± 0%  +7.51% (p=0.008 n=5)   180.1µ ± 0%  -8.95% (p=0.008 n=5)
+
+shortname: workiva_queue-PriorityQueue
+              │      Go      │                LLGo                │            LLGoFullLTO             │
+              │    sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+PriorityQueue   545.5n ± 22%   629.2n ± 3%  +15.34% (p=0.008 n=5)   609.0n ± 5%  +11.64% (p=0.008 n=5)
+
+shortname: workiva_rangetree-Apply
+      │     Go      │                LLGo                 │            LLGoFullLTO            │
+      │   sec/op    │    sec/op     vs base               │   sec/op     vs base              │
+Apply   8.290µ ± 0%   15.814µ ± 5%  +90.76% (p=0.008 n=5)   9.060µ ± 4%  +9.29% (p=0.008 n=5)
+
+shortname: workiva_rangetree-ImmutableInsertSecondDimension
+                               │     Go      │               LLGo                │            LLGoFullLTO             │
+                               │   sec/op    │   sec/op     vs base              │   sec/op     vs base               │
+ImmutableInsertSecondDimension   22.87m ± 2%   20.62m ± 3%  -9.84% (p=0.008 n=5)   18.77m ± 2%  -17.94% (p=0.008 n=5)
+
+shortname: workiva_set-Clear
+      │     Go      │                LLGo                │            LLGoFullLTO             │
+      │   sec/op    │   sec/op     vs base               │   sec/op     vs base               │
+Clear   42.43n ± 0%   33.27n ± 0%  -21.59% (p=0.008 n=5)   31.24n ± 0%  -26.37% (p=0.008 n=5)
+
+shortname: workiva_set-Exists
+       │     Go      │               LLGo                │            LLGoFullLTO            │
+       │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Exists   18.23n ± 1%   17.94n ± 0%  -1.59% (p=0.008 n=5)   17.72n ± 0%  -2.80% (p=0.008 n=5)
+
+shortname: workiva_triey-Iterator
+         │     Go      │               LLGo                │            LLGoFullLTO            │
+         │   sec/op    │   sec/op     vs base              │   sec/op     vs base              │
+Iterator   1.219µ ± 0%   1.304µ ± 0%  +6.97% (p=0.008 n=5)   1.116µ ± 1%  -8.45% (p=0.008 n=5)
