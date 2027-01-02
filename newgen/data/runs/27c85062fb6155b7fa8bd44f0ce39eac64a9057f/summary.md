@@ -1,0 +1,33 @@
+# LLGo binary-size CI
+
+Each configuration is built once with `-ldflags='-s=false -w=false'`. The second size comes from `llvm-strip --strip-debug` on a copy. DWARF presence/absence is checked; ordinary symbol tables are preserved. All values are complete ELF file sizes in bytes.
+
+## With DWARF (verified)
+
+| Benchmark | Go | LLGoNoLTO | LLGoFullLTO |
+| --- | ---: | ---: | ---: |
+| Aws_restjson | 16281507 | 16539464 | 15455072 |
+| Dustin_humanize | 5309734 | 5521568 | 4899240 |
+| Etcdctl | 26891251 | 34876888 | 33048888 |
+| Gorm_schema | 10369168 | 12787912 | 12028960 |
+| IXGo | 49206185 | — | — |
+| K8s_workqueue | 11780612 | 17806112 | 16786248 |
+| Toml | 8195301 | 9054888 | 8372624 |
+| Uber_zap | 11005831 | 14679440 | 13725008 |
+| XGo | 19565378 | 23550880 | 22118000 |
+
+## Without DWARF (strip --strip-debug)
+
+| Benchmark | Go | LLGoNoLTO | LLGoFullLTO |
+| --- | ---: | ---: | ---: |
+| Aws_restjson | 12778136 | 12951352 | 12113632 |
+| Dustin_humanize | 3869776 | 3962616 | 3524824 |
+| Etcdctl | 20635408 | 27639512 | 26150960 |
+| Gorm_schema | 7727992 | 9848112 | 9212016 |
+| IXGo | 38505864 | — | — |
+| K8s_workqueue | 8738328 | 13778192 | 12894448 |
+| Toml | 6092544 | 6902032 | 6375456 |
+| Uber_zap | 8182480 | 11294592 | 10497896 |
+| XGo | 14344784 | 18286016 | 17137544 |
+
+4 paired size measurements are missing; excluded from DWARF comparisons.
